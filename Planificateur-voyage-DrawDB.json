@@ -1,0 +1,3711 @@
+{
+  "tables": [
+    {
+      "id": "4d0ec71825c649168c3bd",
+      "name": "User",
+      "x": 605,
+      "y": 145,
+      "color": "#ed8790",
+      "comment": "Compte par e-mail et mot de passe ; ne stocker que le mot de passe haché.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "7cb4f70abaf04caea816c",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "c946242fb8ed4213a310f",
+          "name": "display_name",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "73cfdd45c35845ce99a96",
+          "name": "email",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "5a81c261bb974a829e88e",
+          "name": "password_hash",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "4bcfed690fc04a749a848",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "1a784f6949214f27b5262",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "id": "11cc0a1978f94ab6ad236",
+      "name": "Session",
+      "x": 105,
+      "y": 145,
+      "color": "#ed8790",
+      "comment": "Session serveur ; jeton conservé sous forme de hachage.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "14d5f133cc83496d84a54",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "68115c346fbe4a65aeca7",
+          "name": "user_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "a36f6364af404c6faa1d5",
+          "name": "token_hash",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "4f0447e86b6140adbceb1",
+          "name": "expires_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "51dad72062b54a959f38f",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "id": "d766b1565e7144ed9af2b",
+      "name": "PasswordReset",
+      "x": 1105,
+      "y": 145,
+      "color": "#ed8790",
+      "comment": "Lien de réinitialisation temporaire, jeton haché.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "5422a6ab914c41b3a02c2",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "8826deea063349669a6c7",
+          "name": "user_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "ef5369ff28184ce0b8edd",
+          "name": "token_hash",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "918ad5bc558f47338baa7",
+          "name": "expires_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "33a64deeeab64878986ef",
+          "name": "used_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "a7a9927e7bd14a0ab00d5",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "id": "b5e87ca4bea34a72878fc",
+      "name": "TravelPreference",
+      "x": 105,
+      "y": 595,
+      "color": "#ed8790",
+      "comment": "Valeur prédéfinie : activité, transport ou fourchette de budget total en euros par voyage.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "6e4a1dd75d9f463791ea8",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "b774c4daa00c4c839764e",
+          "name": "category",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "7f115e6d1f7a474c80f03",
+          "name": "label",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "67f553f3cb324ed990298",
+          "name": "minimum_eur",
+          "type": "DECIMAL",
+          "size": "12,2",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "a1d9db2999464a6b88e46",
+          "name": "maximum_eur",
+          "type": "DECIMAL",
+          "size": "12,2",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "id": "ec6eac2015eb4175b5682",
+      "name": "UserPreference",
+      "x": 605,
+      "y": 595,
+      "color": "#ed8790",
+      "comment": "Plusieurs choix possibles dans chaque catégorie.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "1aed88fd4e1e4c68be00b",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "b7de9920a30648368c978",
+          "name": "user_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "0d59a9c89d524cbca52c3",
+          "name": "preference_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [
+        {
+          "id": 0,
+          "name": "uq_userpreference_0",
+          "fields": [
+            "b7de9920a30648368c978",
+            "0d59a9c89d524cbca52c3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cf9970a0c8cd4baab4b02",
+      "name": "Trip",
+      "x": 1775,
+      "y": 145,
+      "color": "#a890d4",
+      "comment": "Un seul itinéraire partagé. Un propriétaire unique doit être membre actif ; transfert requis avant son départ.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "48f8f67c7317481aa816e",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "09e51c506e6e4d5f9f29e",
+          "name": "title",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "ace577381e8e4f2893279",
+          "name": "description",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "a399943168c64d94afb6a",
+          "name": "departure_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "0f90394285af4253a6f4e",
+          "name": "owner_user_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "7bff8a64ce884f569fbeb",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "id": "a6e0e864192640b28236a",
+      "name": "TripMembership",
+      "x": 2275,
+      "y": 145,
+      "color": "#a890d4",
+      "comment": "Historique des participations. Unicité partielle à prévoir : au plus une participation active (left_at IS NULL) par utilisateur et voyage. Rôle admin ou membre.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "aefe2d2d013e457eb375a",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "277787c049ce4757a6f12",
+          "name": "trip_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "e49bd162a354443e88f1c",
+          "name": "user_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "e2f1d8129fc7465285280",
+          "name": "role",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "e25f28d26da34775a4eda",
+          "name": "joined_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "d5378b87a57140cd9cfb3",
+          "name": "left_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "id": "a0aac769ae8b440783851",
+      "name": "Invitation",
+      "x": 2775,
+      "y": 145,
+      "color": "#a890d4",
+      "comment": "Lien réutilisable, créé et révoqué par le propriétaire ; expiration, jeton haché.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "a028718e83574723af328",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "35b8c6d2ac814bb482e07",
+          "name": "trip_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "7b471dd3cddd44fda0738",
+          "name": "created_by_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "c603f36944ad4df5ae768",
+          "name": "token_hash",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "93e2083496914a83a27ef",
+          "name": "expires_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "e9f1568e70f24dd1aa93b",
+          "name": "revoked_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "59d8f9f7e97a4f7e86a10",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "id": "582af79ba0894e8ca750d",
+      "name": "Message",
+      "x": 1775,
+      "y": 595,
+      "color": "#a890d4",
+      "comment": "Visible de tous les membres ; auteur anonymisé après suppression du compte.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "b27431a46d4446928fe4a",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "98dede7325cc4a46a13c9",
+          "name": "trip_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "9547f37155434d7d8b459",
+          "name": "author_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "a08afdfa7de44bdda00f2",
+          "name": "content",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "8a349ec454b04c12962bb",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "289ef6e15de84858900db",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "id": "5268a33fbfc34f9eaf3a6",
+      "name": "Task",
+      "x": 2275,
+      "y": 595,
+      "color": "#a890d4",
+      "comment": "Tâche partagée ou personnelle ; l’étape facultative doit appartenir au même voyage. Utilisateur propriétaire uniquement pour une tâche personnelle.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "82a43a6bd7a644998c434",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "517198ee8b244401bfe89",
+          "name": "trip_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "b0c173d4a45641e48b5c3",
+          "name": "stop_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "82549fc827bc4345b2e11",
+          "name": "creator_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "bb7bc1ec5a2c490790b4b",
+          "name": "private_owner_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "e9d6b0a1a07043e0884e7",
+          "name": "title",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "9d4cec98f0f24c6bad72b",
+          "name": "is_done",
+          "type": "BOOLEAN",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "97d88080e0784186ad41c",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "id": "55561eda84ed48ecb9f12",
+      "name": "TaskAssignee",
+      "x": 2775,
+      "y": 595,
+      "color": "#a890d4",
+      "comment": "Une tâche partagée peut être attribuée à plusieurs membres.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "bb1309a33a044c80ba719",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "25dbf22fe8ff4518925bc",
+          "name": "task_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "b0adeb24962445d5a8af7",
+          "name": "user_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [
+        {
+          "id": 0,
+          "name": "uq_taskassignee_0",
+          "fields": [
+            "25dbf22fe8ff4518925bc",
+            "b0adeb24962445d5a8af7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ed05dfd53ba546c891767",
+      "name": "TripStop",
+      "x": 1775,
+      "y": 1215,
+      "color": "#6fbfb2",
+      "comment": "Une occurrence du lieu dans le voyage ; ordre modifiable ; lieu et dates à compléter avant le départ.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "4bab145cd56b41d48a373",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "4c85042980db492eaee4d",
+          "name": "trip_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "b5531afa82254a979890d",
+          "name": "position",
+          "type": "INTEGER",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "948b00d16e124ca4bbda4",
+          "name": "name",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "a62e428e0159479dbde9e",
+          "name": "arrival_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "9eeef92d2416472481cc4",
+          "name": "departure_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "7b6fd0a9d1834793a05d8",
+          "name": "latitude",
+          "type": "DECIMAL",
+          "size": "9,6",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "12e4bc629ab34a7e9a16f",
+          "name": "longitude",
+          "type": "DECIMAL",
+          "size": "9,6",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [
+        {
+          "id": 0,
+          "name": "uq_stop_0",
+          "fields": [
+            "4c85042980db492eaee4d",
+            "b5531afa82254a979890d"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f7f42e500cf74622a1030",
+      "name": "TripSegment",
+      "x": 2275,
+      "y": 1215,
+      "color": "#6fbfb2",
+      "comment": "Relie deux étapes successives distinctes du même voyage ; vérifier la chronologie. Confirmation avant retrait lors d’une réorganisation.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "b6dc4b1b7763479b807a6",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "8ab5266efe5f468c9199f",
+          "name": "trip_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "b004e7b8cbce4497862db",
+          "name": "from_stop_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "68140771a65347d580574",
+          "name": "to_stop_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [
+        {
+          "id": 0,
+          "name": "uq_leg_0",
+          "fields": [
+            "b004e7b8cbce4497862db",
+            "68140771a65347d580574"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9b342bee877d44c4ad26d",
+      "name": "TransportSegment",
+      "x": 2775,
+      "y": 1215,
+      "color": "#6fbfb2",
+      "comment": "Un trajet comprend un ou plusieurs moyens de transport, dans un ordre donné.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "c3fe7a751fb545a4bd596",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "c201f08177eb44509dd3c",
+          "name": "leg_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "ac68c57d6fa24703b5413",
+          "name": "position",
+          "type": "INTEGER",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "2857978880014b6f9c90b",
+          "name": "transport_mode",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "9d1aa03c72ba4f7f96cd7",
+          "name": "departure_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "e77e4ceef7ab48718ec23",
+          "name": "arrival_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "d8071c72ceba4e24913e2",
+          "name": "notes",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [
+        {
+          "id": 0,
+          "name": "uq_legtransport_0",
+          "fields": [
+            "c201f08177eb44509dd3c",
+            "ac68c57d6fa24703b5413"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d5bdd6a301654600bdb0b",
+      "name": "Activity",
+      "x": 1775,
+      "y": 1665,
+      "color": "#6fbfb2",
+      "comment": "Plusieurs activités possibles par étape ; chaque activité a son lieu et sa date propres. Coordonnées obligatoires pour placer le lieu sur la carte.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "29d365edd43c4b16abe5f",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "714b3c43110041feac454",
+          "name": "stop_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "a595c376a6bb4a69993ef",
+          "name": "title",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "ace2bedd90df49f69fee5",
+          "name": "location",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "612b8f05e0b1411ab03cd",
+          "name": "starts_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "4472e329c0734aca8a086",
+          "name": "ends_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "d07f18d3902a419183465",
+          "name": "booking_reference",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "b6d03807717841388b87d",
+          "name": "description",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "1a42f116fa644f40a21e6",
+          "name": "latitude",
+          "type": "DECIMAL",
+          "size": "9,6",
+          "default": "",
+          "check": "latitude >= -90 AND latitude <= 90",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "Coordonnée obligatoire pour situer le lieu sur la carte.",
+          "values": []
+        },
+        {
+          "id": "21723fc096484bed8c554",
+          "name": "longitude",
+          "type": "DECIMAL",
+          "size": "9,6",
+          "default": "",
+          "check": "longitude >= -180 AND longitude <= 180",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "Coordonnée obligatoire pour situer le lieu sur la carte.",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "id": "6afe890a97194eedbeb43",
+      "name": "Accommodation",
+      "x": 2275,
+      "y": 1665,
+      "color": "#6fbfb2",
+      "comment": "Zéro à plusieurs hébergements par étape ; lieux et dates à compléter. Coordonnées obligatoires pour placer le lieu sur la carte.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "643f8f49f0254d6da31b0",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "6a728bcd5bf64effb559a",
+          "name": "stop_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "812ea370f9c84b9caa00a",
+          "name": "name",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "58aceb15dece4b2e940ec",
+          "name": "address",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "aafbffea7d074ab8b69fa",
+          "name": "check_in_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "55c721f2c60c4fa394fa2",
+          "name": "check_out_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "c7c902163929459ca44d9",
+          "name": "booking_reference",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "882ea6b92f3d4f09978c2",
+          "name": "latitude",
+          "type": "DECIMAL",
+          "size": "9,6",
+          "default": "",
+          "check": "latitude >= -90 AND latitude <= 90",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "Coordonnée obligatoire pour situer le lieu sur la carte.",
+          "values": []
+        },
+        {
+          "id": "bcb70e1a1cb84a9cb1e42",
+          "name": "longitude",
+          "type": "DECIMAL",
+          "size": "9,6",
+          "default": "",
+          "check": "longitude >= -180 AND longitude <= 180",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "Coordonnée obligatoire pour situer le lieu sur la carte.",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "id": "f64ca699b21d4322b67c6",
+      "name": "PersonalBudget",
+      "x": 105,
+      "y": 2285,
+      "color": "#82c68e",
+      "comment": "Budget strictement privé par personne et voyage, conservé entre participations ; consultation et modification réservées au membre actif concerné.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "b1f10364a6084c39a637e",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "6117d08d97a0403493742",
+          "name": "trip_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "8d5b8519b96a4bed84577",
+          "name": "user_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "f89c399f5c584846b8a20",
+          "name": "show_local_currency",
+          "type": "BOOLEAN",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [
+        {
+          "id": 0,
+          "name": "uq_personalbudget_0",
+          "fields": [
+            "6117d08d97a0403493742",
+            "8d5b8519b96a4bed84577"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4671f2314fb04388a45dd",
+      "name": "BudgetCategory",
+      "x": 1105,
+      "y": 2285,
+      "color": "#82c68e",
+      "comment": "Catégories du sujet : transport, visa, assurance, équipement, hébergement, repas, activité.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "61ae5dd4e7ce4fb1a6ac6",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "6a5a7c21a87e4f348f3e5",
+          "name": "name",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "8cff905e04074d53ada99",
+          "name": "parent_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "id": "75bfa4078194499a9ae7a",
+      "name": "PersonalBudgetItem",
+      "x": 605,
+      "y": 2285,
+      "color": "#82c68e",
+      "comment": "Montants privés en euros ; devise locale facultative. Au plus un élément lié. En cas de suppression de l’élément, conserver la ligne et retirer son lien. Tous les liens doivent concerner le même voyage et le même budget si applicable.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "738993baacbf43568bd08",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "adbc8f2b45ae4db6a45c4",
+          "name": "budget_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "198f9999c87e425b81d9a",
+          "name": "category_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "62638fb000ca4f9b8a607",
+          "name": "title",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "5b35c8db4f924c73bf9cc",
+          "name": "planned_eur",
+          "type": "DECIMAL",
+          "size": "12,2",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "81f3aedc1d9940b3bc600",
+          "name": "actual_eur",
+          "type": "DECIMAL",
+          "size": "12,2",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "144b3a2925c0429097777",
+          "name": "local_currency",
+          "type": "VARCHAR",
+          "size": "3",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "82d45d948aa843a1b5347",
+          "name": "activity_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "num_nonnulls(activity_id, leg_id, accommodation_id, personal_equipment_id) <= 1",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "Au plus un des quatre liens vers un élément du voyage ou un équipement personnel.",
+          "values": []
+        },
+        {
+          "id": "a0a9809db6c745fda35d7",
+          "name": "leg_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "6a34117d1fba4b80a032a",
+          "name": "accommodation_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "72195716937248e5a0a7a",
+          "name": "personal_equipment_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "id": "2d9946598d294e8bbcf32",
+      "name": "EquipmentSuggestion",
+      "x": 2275,
+      "y": 2285,
+      "color": "#e5b970",
+      "comment": "Suggestion officielle des organisateurs. Sans étape associée : concerne tout le voyage.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "0bfd7223aa424dd39da2f",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "edf989c2236348bdb2b8a",
+          "name": "trip_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "eff9c93917824a88b9ddb",
+          "name": "name",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "f7012c9b10c14f08a59ba",
+          "name": "description",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "9c261c9d5e0f4125b5b1f",
+          "name": "recommended_solution",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "5ebf38ce517f4806be2b6",
+          "name": "location",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "id": "795731ca3f114f3c88a7e",
+      "name": "EquipmentSuggestionStop",
+      "x": 1775,
+      "y": 2285,
+      "color": "#e5b970",
+      "comment": "Une suggestion peut concerner plusieurs étapes du même voyage.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "f1f16b370f9c4d489d3dd",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "0fd6ad44d37a4c34bcd4f",
+          "name": "suggestion_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "42c98793e8104c4896804",
+          "name": "stop_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [
+        {
+          "id": 0,
+          "name": "uq_suggestionstop_0",
+          "fields": [
+            "0fd6ad44d37a4c34bcd4f",
+            "42c98793e8104c4896804"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8c11980d584a42529d5cd",
+      "name": "PersonalEquipmentItem",
+      "x": 1775,
+      "y": 2735,
+      "color": "#e5b970",
+      "comment": "Liste privée : achat, location ou affaires à emporter ; un choix au plus par suggestion et budget. Suppression de la suggestion : conserver le choix et retirer son lien.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "60e6ea4478e8432abd2fe",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "b0afdc8f56a6484ead2c3",
+          "name": "budget_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "2fe7166b47734479866c6",
+          "name": "suggestion_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "a9f1bee415014798a375e",
+          "name": "name",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "857c356974cc4e56af4eb",
+          "name": "status",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "status IN ('a_acheter', 'achete', 'deja_possede', 'a_louer', 'loue', 'a_preparer', 'pret')",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "États : à acheter, acheté, déjà possédé, à louer, loué, à préparer, prêt.",
+          "values": []
+        },
+        {
+          "id": "f0031b0718ea4977838d9",
+          "name": "notes",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": [
+        {
+          "id": 0,
+          "name": "uq_personalequipment_0",
+          "fields": [
+            "b0afdc8f56a6484ead2c3",
+            "2fe7166b47734479866c6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5e2ae934e5a440a7872b7",
+      "name": "RentalProposal",
+      "x": 2775,
+      "y": 2285,
+      "color": "#e5b970",
+      "comment": "Proposition de location visible des membres ; statut en attente, validée ou refusée. Lien avec suggestion validée si applicable.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "de1b20e40e044f0cbc059",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "3e7f471ecca54c519a980",
+          "name": "trip_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "4c1f72c41191428c8d514",
+          "name": "stop_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "93e28c9c68894ff383af1",
+          "name": "author_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "fbb84d381fbb4744a3c61",
+          "name": "title",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "1063c95ae9d04676a6adb",
+          "name": "location",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "c66cb96d987f46188353e",
+          "name": "description",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "3c58b1856f7848ff8fc7f",
+          "name": "status",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "ac27b8404aa24277b4186",
+          "name": "validated_suggestion_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "86ade090416f401cafa5d",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "id": "3243bc34f59a4b33a22eb",
+      "name": "SharedBudget",
+      "x": 105,
+      "y": 2735,
+      "color": "#82c68e",
+      "comment": "Budget commun estimatif : visible des membres ; modifiable par le propriétaire et les administrateurs. Indépendant des budgets personnels.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "442d25b8b77e4b2fb5222",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "aeaa00500bdb405e86c19",
+          "name": "trip_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    },
+    {
+      "id": "5d84bd31a8ef49dbaa661",
+      "name": "SharedBudgetItem",
+      "x": 605,
+      "y": 2735,
+      "color": "#82c68e",
+      "comment": "Estimation collective en euros. Les liens optionnels concernent le même voyage. Ne révèle ni ne totalise les budgets personnels.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "d404b5f60c6e4d579302c",
+          "name": "id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "ada8ebb05b524e269b3fd",
+          "name": "shared_budget_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "7129cce02e534249ad1a4",
+          "name": "category_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "296ae6ce85064ad396e95",
+          "name": "title",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "36aaf9d3a0494b42bbdfb",
+          "name": "estimated_eur",
+          "type": "DECIMAL",
+          "size": "12,2",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "4c3c191335ec403e9c6fa",
+          "name": "notes",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "ff2765f3d79348549a80b",
+          "name": "activity_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "bdd51a80476940c1b98e4",
+          "name": "leg_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "672431ed39fb426aa5bee",
+          "name": "accommodation_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "98f0206161704d218fe37",
+          "name": "suggestion_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
+    }
+  ],
+  "relationships": [
+    {
+      "id": "a41f2f364db94984ad1f6",
+      "name": "fk_Session_user_id_User",
+      "startTableId": "11cc0a1978f94ab6ad236",
+      "startFieldId": "68115c346fbe4a65aeca7",
+      "endTableId": "4d0ec71825c649168c3bd",
+      "endFieldId": "7cb4f70abaf04caea816c",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "68115c346fbe4a65aeca7",
+          "endFieldId": "7cb4f70abaf04caea816c"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "6cd19637ef34475fb1cec",
+      "name": "fk_PasswordReset_user_id_User",
+      "startTableId": "d766b1565e7144ed9af2b",
+      "startFieldId": "8826deea063349669a6c7",
+      "endTableId": "4d0ec71825c649168c3bd",
+      "endFieldId": "7cb4f70abaf04caea816c",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "8826deea063349669a6c7",
+          "endFieldId": "7cb4f70abaf04caea816c"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "d24f69f022c043fca6786",
+      "name": "fk_UserPreference_user_id_User",
+      "startTableId": "ec6eac2015eb4175b5682",
+      "startFieldId": "b7de9920a30648368c978",
+      "endTableId": "4d0ec71825c649168c3bd",
+      "endFieldId": "7cb4f70abaf04caea816c",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "b7de9920a30648368c978",
+          "endFieldId": "7cb4f70abaf04caea816c"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "4aa62c3cb03d414786429",
+      "name": "fk_UserPreference_preference_id_TravelPreference",
+      "startTableId": "ec6eac2015eb4175b5682",
+      "startFieldId": "0d59a9c89d524cbca52c3",
+      "endTableId": "b5e87ca4bea34a72878fc",
+      "endFieldId": "6e4a1dd75d9f463791ea8",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "0d59a9c89d524cbca52c3",
+          "endFieldId": "6e4a1dd75d9f463791ea8"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "93250185fd40466dbd0c3",
+      "name": "fk_Trip_owner_user_id_User",
+      "startTableId": "cf9970a0c8cd4baab4b02",
+      "startFieldId": "0f90394285af4253a6f4e",
+      "endTableId": "4d0ec71825c649168c3bd",
+      "endFieldId": "7cb4f70abaf04caea816c",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "0f90394285af4253a6f4e",
+          "endFieldId": "7cb4f70abaf04caea816c"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "11157a86301d4c799e6d7",
+      "name": "fk_TripMembership_trip_id_Trip",
+      "startTableId": "a6e0e864192640b28236a",
+      "startFieldId": "277787c049ce4757a6f12",
+      "endTableId": "cf9970a0c8cd4baab4b02",
+      "endFieldId": "48f8f67c7317481aa816e",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "277787c049ce4757a6f12",
+          "endFieldId": "48f8f67c7317481aa816e"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "1e4602ef22c04930a915a",
+      "name": "fk_TripMembership_user_id_User",
+      "startTableId": "a6e0e864192640b28236a",
+      "startFieldId": "e49bd162a354443e88f1c",
+      "endTableId": "4d0ec71825c649168c3bd",
+      "endFieldId": "7cb4f70abaf04caea816c",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "e49bd162a354443e88f1c",
+          "endFieldId": "7cb4f70abaf04caea816c"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "3a6d9a29c9e44d8fb0080",
+      "name": "fk_Invitation_trip_id_Trip",
+      "startTableId": "a0aac769ae8b440783851",
+      "startFieldId": "35b8c6d2ac814bb482e07",
+      "endTableId": "cf9970a0c8cd4baab4b02",
+      "endFieldId": "48f8f67c7317481aa816e",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "35b8c6d2ac814bb482e07",
+          "endFieldId": "48f8f67c7317481aa816e"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "3f629a12490d48e6ae221",
+      "name": "fk_Invitation_created_by_id_User",
+      "startTableId": "a0aac769ae8b440783851",
+      "startFieldId": "7b471dd3cddd44fda0738",
+      "endTableId": "4d0ec71825c649168c3bd",
+      "endFieldId": "7cb4f70abaf04caea816c",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "7b471dd3cddd44fda0738",
+          "endFieldId": "7cb4f70abaf04caea816c"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "5bcdeaae736443669f85c",
+      "name": "fk_Message_trip_id_Trip",
+      "startTableId": "582af79ba0894e8ca750d",
+      "startFieldId": "98dede7325cc4a46a13c9",
+      "endTableId": "cf9970a0c8cd4baab4b02",
+      "endFieldId": "48f8f67c7317481aa816e",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "98dede7325cc4a46a13c9",
+          "endFieldId": "48f8f67c7317481aa816e"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "cb7abc11d0194f64866e8",
+      "name": "fk_Message_author_id_User",
+      "startTableId": "582af79ba0894e8ca750d",
+      "startFieldId": "9547f37155434d7d8b459",
+      "endTableId": "4d0ec71825c649168c3bd",
+      "endFieldId": "7cb4f70abaf04caea816c",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "9547f37155434d7d8b459",
+          "endFieldId": "7cb4f70abaf04caea816c"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "23e5f17466af4902b3d72",
+      "name": "fk_Task_trip_id_Trip",
+      "startTableId": "5268a33fbfc34f9eaf3a6",
+      "startFieldId": "517198ee8b244401bfe89",
+      "endTableId": "cf9970a0c8cd4baab4b02",
+      "endFieldId": "48f8f67c7317481aa816e",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "517198ee8b244401bfe89",
+          "endFieldId": "48f8f67c7317481aa816e"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "c776bcad9e614cf59d9db",
+      "name": "fk_Task_stop_id_TripStop",
+      "startTableId": "5268a33fbfc34f9eaf3a6",
+      "startFieldId": "b0c173d4a45641e48b5c3",
+      "endTableId": "ed05dfd53ba546c891767",
+      "endFieldId": "4bab145cd56b41d48a373",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "b0c173d4a45641e48b5c3",
+          "endFieldId": "4bab145cd56b41d48a373"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "81aeaa10da7f40beac5ce",
+      "name": "fk_Task_creator_id_User",
+      "startTableId": "5268a33fbfc34f9eaf3a6",
+      "startFieldId": "82549fc827bc4345b2e11",
+      "endTableId": "4d0ec71825c649168c3bd",
+      "endFieldId": "7cb4f70abaf04caea816c",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "82549fc827bc4345b2e11",
+          "endFieldId": "7cb4f70abaf04caea816c"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "ab40a7ad7db247639f53a",
+      "name": "fk_Task_private_owner_id_User",
+      "startTableId": "5268a33fbfc34f9eaf3a6",
+      "startFieldId": "bb7bc1ec5a2c490790b4b",
+      "endTableId": "4d0ec71825c649168c3bd",
+      "endFieldId": "7cb4f70abaf04caea816c",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "bb7bc1ec5a2c490790b4b",
+          "endFieldId": "7cb4f70abaf04caea816c"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "fc59dfaa37914544bff15",
+      "name": "fk_TaskAssignee_task_id_Task",
+      "startTableId": "55561eda84ed48ecb9f12",
+      "startFieldId": "25dbf22fe8ff4518925bc",
+      "endTableId": "5268a33fbfc34f9eaf3a6",
+      "endFieldId": "82a43a6bd7a644998c434",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "25dbf22fe8ff4518925bc",
+          "endFieldId": "82a43a6bd7a644998c434"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "54d38102a2934a17b4ed3",
+      "name": "fk_TaskAssignee_user_id_User",
+      "startTableId": "55561eda84ed48ecb9f12",
+      "startFieldId": "b0adeb24962445d5a8af7",
+      "endTableId": "4d0ec71825c649168c3bd",
+      "endFieldId": "7cb4f70abaf04caea816c",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "b0adeb24962445d5a8af7",
+          "endFieldId": "7cb4f70abaf04caea816c"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "5ac1a91831a24f04bc844",
+      "name": "fk_TripStop_trip_id_Trip",
+      "startTableId": "ed05dfd53ba546c891767",
+      "startFieldId": "4c85042980db492eaee4d",
+      "endTableId": "cf9970a0c8cd4baab4b02",
+      "endFieldId": "48f8f67c7317481aa816e",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "4c85042980db492eaee4d",
+          "endFieldId": "48f8f67c7317481aa816e"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "532ace80abbb4f08ad406",
+      "name": "fk_TripSegment_trip_id_Trip",
+      "startTableId": "f7f42e500cf74622a1030",
+      "startFieldId": "8ab5266efe5f468c9199f",
+      "endTableId": "cf9970a0c8cd4baab4b02",
+      "endFieldId": "48f8f67c7317481aa816e",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "8ab5266efe5f468c9199f",
+          "endFieldId": "48f8f67c7317481aa816e"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "0a19c8bc191948dea5e80",
+      "name": "fk_TripSegment_from_stop_id_TripStop",
+      "startTableId": "f7f42e500cf74622a1030",
+      "startFieldId": "b004e7b8cbce4497862db",
+      "endTableId": "ed05dfd53ba546c891767",
+      "endFieldId": "4bab145cd56b41d48a373",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "b004e7b8cbce4497862db",
+          "endFieldId": "4bab145cd56b41d48a373"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "3d80928e21294b0882644",
+      "name": "fk_TripSegment_to_stop_id_TripStop",
+      "startTableId": "f7f42e500cf74622a1030",
+      "startFieldId": "68140771a65347d580574",
+      "endTableId": "ed05dfd53ba546c891767",
+      "endFieldId": "4bab145cd56b41d48a373",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "68140771a65347d580574",
+          "endFieldId": "4bab145cd56b41d48a373"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "304bad888ad44cd5a5d4f",
+      "name": "fk_TransportSegment_leg_id_TripSegment",
+      "startTableId": "9b342bee877d44c4ad26d",
+      "startFieldId": "c201f08177eb44509dd3c",
+      "endTableId": "f7f42e500cf74622a1030",
+      "endFieldId": "b6dc4b1b7763479b807a6",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "c201f08177eb44509dd3c",
+          "endFieldId": "b6dc4b1b7763479b807a6"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "72d8f0de0b204f05b84b3",
+      "name": "fk_Activity_stop_id_TripStop",
+      "startTableId": "d5bdd6a301654600bdb0b",
+      "startFieldId": "714b3c43110041feac454",
+      "endTableId": "ed05dfd53ba546c891767",
+      "endFieldId": "4bab145cd56b41d48a373",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "714b3c43110041feac454",
+          "endFieldId": "4bab145cd56b41d48a373"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "d9ab5f9e05484096b8c83",
+      "name": "fk_Accommodation_stop_id_TripStop",
+      "startTableId": "6afe890a97194eedbeb43",
+      "startFieldId": "6a728bcd5bf64effb559a",
+      "endTableId": "ed05dfd53ba546c891767",
+      "endFieldId": "4bab145cd56b41d48a373",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "6a728bcd5bf64effb559a",
+          "endFieldId": "4bab145cd56b41d48a373"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "2c6d17b68ba74517a6bff",
+      "name": "fk_PersonalBudget_trip_id_Trip",
+      "startTableId": "f64ca699b21d4322b67c6",
+      "startFieldId": "6117d08d97a0403493742",
+      "endTableId": "cf9970a0c8cd4baab4b02",
+      "endFieldId": "48f8f67c7317481aa816e",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "6117d08d97a0403493742",
+          "endFieldId": "48f8f67c7317481aa816e"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "cb30d57e0e744612917e3",
+      "name": "fk_PersonalBudget_user_id_User",
+      "startTableId": "f64ca699b21d4322b67c6",
+      "startFieldId": "8d5b8519b96a4bed84577",
+      "endTableId": "4d0ec71825c649168c3bd",
+      "endFieldId": "7cb4f70abaf04caea816c",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "8d5b8519b96a4bed84577",
+          "endFieldId": "7cb4f70abaf04caea816c"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "57c9d95996754346a7b47",
+      "name": "fk_BudgetCategory_parent_id_BudgetCategory",
+      "startTableId": "4671f2314fb04388a45dd",
+      "startFieldId": "8cff905e04074d53ada99",
+      "endTableId": "4671f2314fb04388a45dd",
+      "endFieldId": "61ae5dd4e7ce4fb1a6ac6",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "8cff905e04074d53ada99",
+          "endFieldId": "61ae5dd4e7ce4fb1a6ac6"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "c6255ceebe6b419fab9d8",
+      "name": "fk_PersonalBudgetItem_budget_id_PersonalBudget",
+      "startTableId": "75bfa4078194499a9ae7a",
+      "startFieldId": "adbc8f2b45ae4db6a45c4",
+      "endTableId": "f64ca699b21d4322b67c6",
+      "endFieldId": "b1f10364a6084c39a637e",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "adbc8f2b45ae4db6a45c4",
+          "endFieldId": "b1f10364a6084c39a637e"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "1089e4e547354eeb8241f",
+      "name": "fk_PersonalBudgetItem_category_id_BudgetCategory",
+      "startTableId": "75bfa4078194499a9ae7a",
+      "startFieldId": "198f9999c87e425b81d9a",
+      "endTableId": "4671f2314fb04388a45dd",
+      "endFieldId": "61ae5dd4e7ce4fb1a6ac6",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "198f9999c87e425b81d9a",
+          "endFieldId": "61ae5dd4e7ce4fb1a6ac6"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "5b4452f784104fa9b499a",
+      "name": "fk_PersonalBudgetItem_activity_id_Activity",
+      "startTableId": "75bfa4078194499a9ae7a",
+      "startFieldId": "82d45d948aa843a1b5347",
+      "endTableId": "d5bdd6a301654600bdb0b",
+      "endFieldId": "29d365edd43c4b16abe5f",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "82d45d948aa843a1b5347",
+          "endFieldId": "29d365edd43c4b16abe5f"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "c1d926601b2947ea90137",
+      "name": "fk_PersonalBudgetItem_leg_id_TripSegment",
+      "startTableId": "75bfa4078194499a9ae7a",
+      "startFieldId": "a0a9809db6c745fda35d7",
+      "endTableId": "f7f42e500cf74622a1030",
+      "endFieldId": "b6dc4b1b7763479b807a6",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "a0a9809db6c745fda35d7",
+          "endFieldId": "b6dc4b1b7763479b807a6"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "bb9450a75be947edb46af",
+      "name": "fk_PersonalBudgetItem_accommodation_id_Accommodation",
+      "startTableId": "75bfa4078194499a9ae7a",
+      "startFieldId": "6a34117d1fba4b80a032a",
+      "endTableId": "6afe890a97194eedbeb43",
+      "endFieldId": "643f8f49f0254d6da31b0",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "6a34117d1fba4b80a032a",
+          "endFieldId": "643f8f49f0254d6da31b0"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "2e6ad23e6b3b4f82bdcd2",
+      "name": "fk_PersonalBudgetItem_personal_equipment_id_PersonalEquipmentItem",
+      "startTableId": "75bfa4078194499a9ae7a",
+      "startFieldId": "72195716937248e5a0a7a",
+      "endTableId": "8c11980d584a42529d5cd",
+      "endFieldId": "60e6ea4478e8432abd2fe",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "72195716937248e5a0a7a",
+          "endFieldId": "60e6ea4478e8432abd2fe"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "7a6498012ab743f8b4a4b",
+      "name": "fk_EquipmentSuggestion_trip_id_Trip",
+      "startTableId": "2d9946598d294e8bbcf32",
+      "startFieldId": "edf989c2236348bdb2b8a",
+      "endTableId": "cf9970a0c8cd4baab4b02",
+      "endFieldId": "48f8f67c7317481aa816e",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "edf989c2236348bdb2b8a",
+          "endFieldId": "48f8f67c7317481aa816e"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "2ab533de3940436193f20",
+      "name": "fk_EquipmentSuggestionStop_suggestion_id_EquipmentSuggestion",
+      "startTableId": "795731ca3f114f3c88a7e",
+      "startFieldId": "0fd6ad44d37a4c34bcd4f",
+      "endTableId": "2d9946598d294e8bbcf32",
+      "endFieldId": "0bfd7223aa424dd39da2f",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "0fd6ad44d37a4c34bcd4f",
+          "endFieldId": "0bfd7223aa424dd39da2f"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "18174bc689d046ba93acc",
+      "name": "fk_EquipmentSuggestionStop_stop_id_TripStop",
+      "startTableId": "795731ca3f114f3c88a7e",
+      "startFieldId": "42c98793e8104c4896804",
+      "endTableId": "ed05dfd53ba546c891767",
+      "endFieldId": "4bab145cd56b41d48a373",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "42c98793e8104c4896804",
+          "endFieldId": "4bab145cd56b41d48a373"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "34e0d3d66fe64ba4abc33",
+      "name": "fk_PersonalEquipmentItem_budget_id_PersonalBudget",
+      "startTableId": "8c11980d584a42529d5cd",
+      "startFieldId": "b0afdc8f56a6484ead2c3",
+      "endTableId": "f64ca699b21d4322b67c6",
+      "endFieldId": "b1f10364a6084c39a637e",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "b0afdc8f56a6484ead2c3",
+          "endFieldId": "b1f10364a6084c39a637e"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "d03fc81eae5542f58e50b",
+      "name": "fk_PersonalEquipmentItem_suggestion_id_EquipmentSuggestion",
+      "startTableId": "8c11980d584a42529d5cd",
+      "startFieldId": "2fe7166b47734479866c6",
+      "endTableId": "2d9946598d294e8bbcf32",
+      "endFieldId": "0bfd7223aa424dd39da2f",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "2fe7166b47734479866c6",
+          "endFieldId": "0bfd7223aa424dd39da2f"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "71b124678e634e61a1490",
+      "name": "fk_RentalProposal_trip_id_Trip",
+      "startTableId": "5e2ae934e5a440a7872b7",
+      "startFieldId": "3e7f471ecca54c519a980",
+      "endTableId": "cf9970a0c8cd4baab4b02",
+      "endFieldId": "48f8f67c7317481aa816e",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "3e7f471ecca54c519a980",
+          "endFieldId": "48f8f67c7317481aa816e"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "2a824d389c7742d684cef",
+      "name": "fk_RentalProposal_stop_id_TripStop",
+      "startTableId": "5e2ae934e5a440a7872b7",
+      "startFieldId": "4c1f72c41191428c8d514",
+      "endTableId": "ed05dfd53ba546c891767",
+      "endFieldId": "4bab145cd56b41d48a373",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "4c1f72c41191428c8d514",
+          "endFieldId": "4bab145cd56b41d48a373"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "deb34c19ced94784b4276",
+      "name": "fk_RentalProposal_author_id_User",
+      "startTableId": "5e2ae934e5a440a7872b7",
+      "startFieldId": "93e28c9c68894ff383af1",
+      "endTableId": "4d0ec71825c649168c3bd",
+      "endFieldId": "7cb4f70abaf04caea816c",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "93e28c9c68894ff383af1",
+          "endFieldId": "7cb4f70abaf04caea816c"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "ed0bd9fd50be4d708885a",
+      "name": "fk_RentalProposal_validated_suggestion_id_EquipmentSuggestion",
+      "startTableId": "5e2ae934e5a440a7872b7",
+      "startFieldId": "ac27b8404aa24277b4186",
+      "endTableId": "2d9946598d294e8bbcf32",
+      "endFieldId": "0bfd7223aa424dd39da2f",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "ac27b8404aa24277b4186",
+          "endFieldId": "0bfd7223aa424dd39da2f"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "bf76b99691b44076beab2",
+      "name": "fk_SharedBudget_trip_id_Trip",
+      "startTableId": "3243bc34f59a4b33a22eb",
+      "startFieldId": "aeaa00500bdb405e86c19",
+      "endTableId": "cf9970a0c8cd4baab4b02",
+      "endFieldId": "48f8f67c7317481aa816e",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "aeaa00500bdb405e86c19",
+          "endFieldId": "48f8f67c7317481aa816e"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "8faa342b40654b2ea0017",
+      "name": "fk_SharedBudgetItem_shared_budget_id_SharedBudget",
+      "startTableId": "5d84bd31a8ef49dbaa661",
+      "startFieldId": "ada8ebb05b524e269b3fd",
+      "endTableId": "3243bc34f59a4b33a22eb",
+      "endFieldId": "442d25b8b77e4b2fb5222",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "ada8ebb05b524e269b3fd",
+          "endFieldId": "442d25b8b77e4b2fb5222"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "c7f4cfa2184445789ffa8",
+      "name": "fk_SharedBudgetItem_category_id_BudgetCategory",
+      "startTableId": "5d84bd31a8ef49dbaa661",
+      "startFieldId": "7129cce02e534249ad1a4",
+      "endTableId": "4671f2314fb04388a45dd",
+      "endFieldId": "61ae5dd4e7ce4fb1a6ac6",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "7129cce02e534249ad1a4",
+          "endFieldId": "61ae5dd4e7ce4fb1a6ac6"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "68ae35ddc19f4933bcd24",
+      "name": "fk_SharedBudgetItem_activity_id_Activity",
+      "startTableId": "5d84bd31a8ef49dbaa661",
+      "startFieldId": "ff2765f3d79348549a80b",
+      "endTableId": "d5bdd6a301654600bdb0b",
+      "endFieldId": "29d365edd43c4b16abe5f",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "ff2765f3d79348549a80b",
+          "endFieldId": "29d365edd43c4b16abe5f"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "5ba84d3c39634efa9a55d",
+      "name": "fk_SharedBudgetItem_leg_id_TripSegment",
+      "startTableId": "5d84bd31a8ef49dbaa661",
+      "startFieldId": "bdd51a80476940c1b98e4",
+      "endTableId": "f7f42e500cf74622a1030",
+      "endFieldId": "b6dc4b1b7763479b807a6",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "bdd51a80476940c1b98e4",
+          "endFieldId": "b6dc4b1b7763479b807a6"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "68d9f5038c314736b8382",
+      "name": "fk_SharedBudgetItem_accommodation_id_Accommodation",
+      "startTableId": "5d84bd31a8ef49dbaa661",
+      "startFieldId": "672431ed39fb426aa5bee",
+      "endTableId": "6afe890a97194eedbeb43",
+      "endFieldId": "643f8f49f0254d6da31b0",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "672431ed39fb426aa5bee",
+          "endFieldId": "643f8f49f0254d6da31b0"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "6ecb6760048141d5ba512",
+      "name": "fk_SharedBudgetItem_suggestion_id_EquipmentSuggestion",
+      "startTableId": "5d84bd31a8ef49dbaa661",
+      "startFieldId": "98f0206161704d218fe37",
+      "endTableId": "2d9946598d294e8bbcf32",
+      "endFieldId": "0bfd7223aa424dd39da2f",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "98f0206161704d218fe37",
+          "endFieldId": "0bfd7223aa424dd39da2f"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    }
+  ],
+  "subjectAreas": [
+    {
+      "id": 1,
+      "name": "01 · COMPTES ET PRÉFÉRENCES",
+      "x": 40,
+      "y": 40,
+      "width": 1590,
+      "height": 1000,
+      "color": "#FCEFF0",
+      "locked": false
+    },
+    {
+      "id": 2,
+      "name": "02 · VOYAGES ET COLLABORATION",
+      "x": 1710,
+      "y": 40,
+      "width": 1590,
+      "height": 1000,
+      "color": "#F3EEFC",
+      "locked": false
+    },
+    {
+      "id": 3,
+      "name": "03 · ITINÉRAIRE ET CARTE",
+      "x": 1710,
+      "y": 1110,
+      "width": 1590,
+      "height": 1000,
+      "color": "#EAF7F5",
+      "locked": false
+    },
+    {
+      "id": 4,
+      "name": "04 · BUDGETS PERSONNELS ET COMMUN",
+      "x": 40,
+      "y": 2180,
+      "width": 1590,
+      "height": 1000,
+      "color": "#EFF9EE",
+      "locked": false
+    },
+    {
+      "id": 5,
+      "name": "05 · ÉQUIPEMENTS",
+      "x": 1710,
+      "y": 2180,
+      "width": 1590,
+      "height": 1000,
+      "color": "#FFF7E3",
+      "locked": false
+    }
+  ],
+  "database": "postgresql",
+  "types": [],
+  "enums": [],
+  "title": "Planificateur de voyage - MLD issu des choix",
+  "lastModified": "2026-12-14T12:25:41.970481+00:00",
+  "gistId": "",
+  "loadedFromGistId": "",
+  "notes": [],
+  "views": [],
+  "pan": {
+    "x": 0,
+    "y": 0
+  },
+  "zoom": 0.35
+}

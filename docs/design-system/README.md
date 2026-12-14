@@ -1,0 +1,91 @@
+# Design system « Altitudes »
+
+Décisions visuelles validées. Les valeurs réelles (couleurs, polices, échelle de texte) sont définies une seule fois dans `apps/web/src/styles/design-system/` ; ce document n'en recopie pas les valeurs.
+
+## Sources
+
+- Fichier Figma : https://www.figma.com/design/7gpRvkpeUJQrQE7M5JzTnW/SAE_501_Bryan_Menoux?node-id=0-1
+- Frame « Design system · Altitudes » : node 38:8. Palette d'origine : frame « Altitudes · Palette de couleurs », node 35:2.
+- Inspiration : Moodboard (node 2:3) et tableau Pinterest de référence https://fr.pinterest.com/bryanmenoux/sae-501/
+
+## Où sont les valeurs
+
+| Sujet | Fichier |
+|---|---|
+| Palette et rôles (fond, texte, action, bordure, focus, graphiques) | `apps/web/src/styles/design-system/tokens.css` |
+| Échelle de texte H1 à H5 et corps, par breakpoint | `apps/web/src/styles/design-system/typography.css` |
+| Ordre d'import du système | `apps/web/src/styles/design-system/index.css` |
+| Mapping vers Tailwind v4 (polices, rayons) | `apps/web/src/styles/global.css` (bloc `@theme inline`) |
+
+## Choix validés
+
+- **Palette** : cinq couleurs de la frame Figma. Le texte courant est Nuit alpine sur fond clair. Le rouge est uniquement Vermillon.
+- **Titres** : Barlow Condensed Black. Condensée et très grasse.
+- **Corps et interface** : Nunito. Arrondie et fluide.
+- **Forme** : une seule unité de rayon, dans `tokens.css` (`--radius`). Tous les rayons sont dérivés de cette valeur dans `global.css`. Les boutons, champs et alertes utilisent `rounded-lg`, les cartes et panneaux `rounded-xl`, et les pastilles `rounded-full`.
+- **Destructif** : fond Vermillon, traits et icônes Vermillon. Le texte d'erreur reste en Nuit alpine, pour garder le contraste AAA.
+
+## Fonds et blancs
+
+Le fond de page et les cartes sont des blancs cassés, sans blanc pur. Recherche faite sur les pratiques courantes : un fond légèrement chaud, proche de la teinte de Neige, réduit l'éblouissement sur les grandes surfaces ; les éléments en relief restent un cran plus clairs que le fond. Sources : [Harvard, contraste suffisant](https://accessibility.huit.harvard.edu/use-sufficient-color-contrast), [Applet Studio, palettes off-white](https://www.applet.studio/blog/off-white-color-palettes), [Media.io, off white](https://www.media.io/colors/off-white-color.html).
+
+- **Fond de page** : blanc cassé hors palette, teinte de Neige. Ce n'est pas une valeur de la frame Figma.
+- **Cartes** : blanc cassé un cran plus clair que le fond, avec une bordure.
+- **Neige** : réservé aux surfaces atténuées et à la barre latérale.
+
+## Élévations
+
+Deux niveaux d'ombre, teintés de Nuit alpine pour rester dans la palette. Les valeurs sont dans `tokens.css`.
+
+- **Carte** (`shadow-card`) : ombre douce au repos, pour les cartes et les panneaux.
+- **Relevé** (`shadow-raised`) : utilisé au survol d'une carte cliquable, et pour les éléments au-dessus du contenu (menus, popovers).
+
+- **Contrôle** (`shadow-control`) : ombre très légère sous les boutons pleins (primaire, secondaire, accent, destructif). Les boutons contour, fantôme et les champs n'en ont pas : leur relief vient de la bordure.
+
+## Contrastes (cible AAA)
+
+Texte courant : 7:1 minimum. Grand texte (14 pt gras ou 18 pt, soit 18,67 px en gras ou 24 px) : 4,5:1 minimum. Source : [WCAG, critère 1.4.6](https://w3c.github.io/wcag/understanding/contrast-enhanced.html).
+
+| Paire | Ratio | Niveau |
+|---|---|---|
+| Texte Nuit alpine / fond | 14,29:1 | AAA |
+| Texte Nuit alpine / carte | 14,81:1 | AAA |
+| Texte atténué / fond | 7,87:1 | AAA |
+| Texte atténué / carte | 8,16:1 | AAA |
+| Texte Neige / bouton primaire Nuit alpine | 13,42:1 | AAA |
+| Texte Nuit alpine / bouton secondaire Brume | 8,62:1 | AAA |
+| Texte Nuit alpine / bouton accent Lichen | 10,91:1 | AAA |
+| Texte fond / bouton destructif Vermillon, en gras à 18,67 px | 4,54:1 | AAA pour grand texte uniquement |
+| Trait Vermillon / fond (élément graphique) | 4,54:1 | 3:1 requis, OK |
+
+**Limite à connaître.** Vermillon ne peut pas atteindre 7:1 avec du texte normal, même sur blanc. Le bouton destructif n'est donc AAA que si son libellé fait au moins 18,67 px en gras. Le texte d'erreur reste en Nuit alpine, avec un point Vermillon à côté.
+
+Lichen sur carte blanche ne fait que 1,4:1. Il ne doit donc jamais servir de trait sur fond clair. Dans les badges, il porte un texte Nuit alpine, qui porte le sens.
+
+## Règles d'usage
+
+- Mobile d'abord : les tailles de base sont mobiles, puis `md:` (tablette) et `lg:` (ordinateur) les agrandissent. Les valeurs ordinateur reprennent la frame Figma.
+- **Interactions** : `interactions.css` pose le curseur main sur tout ce qui réagit au clic, le curseur interdit sur les éléments désactivés, et des transitions communes (150 ms). Le mouvement est réduit pour les utilisateurs qui le demandent (`prefers-reduced-motion`). Les cartes cliquables ne bougent pas au survol : seule l'ombre passe au niveau relevé, en 300 ms. Seuls les boutons se soulèvent.. Le soulignement des liens passe de Nuit alpine à Accent (Lichen) avec GSAP, au survol et au focus, en 450 ms avec une courbe de sortie douce. Si le mouvement est réduit, le changement est instantané. Au repos, le lien reste souligné en Nuit alpine ; Lichen n'est qu'un état de survol, donc un changement décoratif et non le seul signe du lien.
+- **Mouvement d'apparition : deux niveaux** (`motion.css` pour les valeurs, `apps/web/src/scripts/reveal.ts` pour le comportement). Le niveau se choisit avec `data-motion-level` sur un conteneur ; sans attribut, c'est le niveau léger.
+  - Tableau des niveaux :
+
+    | | Léger (défaut : application, configurateur) | Expressif (`data-motion-level="expressive"` : landing page) |
+    |---|---|---|
+    | Durée | 0,35 s | 0,9 s |
+    | Déplacement | 8 px | 48 px |
+    | Cascade entre éléments | 0,05 s | 0,12 s |
+    | Échelle | aucune | départ à 0,85 avec léger rebond |
+    | Titres | remontée simple | mot par mot |
+    | Déclenchement | à 90 % de la hauteur d'écran | à 60 % |
+
+  - Attributs : `data-reveal="fade | up | words | pop | count"` sur un élément, `data-reveal-group` sur un conteneur dont les enfants `data-reveal-item` apparaissent en cascade, `data-count-to` pour un compteur. Les valeurs sont des variables CSS (`--reveal-duration`, `--reveal-distance`, `--reveal-stagger`, `--reveal-scale`, `--reveal-split`, `--reveal-start`) : aucune valeur de mouvement n'est écrite dans les pages.
+  - Règles du niveau léger : une apparition ne fait que faire gagner un peu de lisibilité. Pas de parallaxe, d'épinglage, de boucle, de rotation, de rebond ni de découpe de texte. Une seule apparition par bloc, jouée une fois. Les contrôles, les formulaires et les messages d'erreur ne sont pas animés à l'entrée.
+  - Les effets spectaculaires (parallaxe, tracé animé, bandeau défilant, section épinglée) relèvent du niveau expressif et d'une landing page. Ils ne se réutilisent pas dans l'application.
+  - Dans les deux niveaux : une seule fois, ScrollTrigger avec `clamp()` pour qu'un bloc en bas de page apparaisse toujours, et aucun mouvement avec `prefers-reduced-motion`. Les cartes et les boutons ne bougent toujours pas au survol.
+- **Boutons** : aucun déplacement. Au survol, la couleur change et l'ombre passe au niveau relevé. La classe `btn-lift` porte ce comportement, dans `interactions.css`.
+  - Règle de couleur : au survol, tout bouton plein ou contour passe sur Accent (Lichen) avec texte Nuit alpine. Ce contraste est de 10,9:1.
+  - Exception 1 : le bouton Accent passe sur Nuit alpine, puisqu'il ne peut pas changer vers sa propre couleur.
+  - Exception 2 : le bouton destructif ne change pas de couleur de rôle : Vermillon s'assombrit vers Nuit alpine (`--destructive-hover`, texte Fond 5,9:1). Jamais de soulignement sur un bouton.
+  - Exception 3 : le bouton d'annulation (`Annuler`, formulaire) passe en gris foncé (`--neutral-hover`, Nuit alpine éclaircie vers Neige) avec texte Fond. Il n'a aucune ombre, ni au repos ni au survol (`shadow-none`).
+- Dans le markup, utiliser les rôles sémantiques (`bg-primary`, `text-foreground`, etc.) et jamais une couleur brute.
+- Le thème sombre (`.dark`) n'est pas repris par ce système. Il reste la base shadcn tant qu'il n'est pas validé.

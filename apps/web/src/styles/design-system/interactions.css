@@ -1,0 +1,64 @@
+@layer base {
+    :root {
+        --motion-fast: 150ms;
+        --motion-base: 240ms;
+        --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    a[href],
+    button,
+    summary,
+    select,
+    label[for],
+    input[type="checkbox"],
+    input[type="radio"],
+    input[type="range"],
+    [role="button"],
+    [role="link"],
+    [role="tab"] {
+        cursor: pointer;
+    }
+
+    :disabled,
+    [aria-disabled="true"] {
+        cursor: not-allowed;
+    }
+
+    a,
+    button,
+    input,
+    textarea,
+    select,
+    label {
+        transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+        transition-duration: var(--motion-fast);
+        transition-timing-function: var(--motion-ease);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+@layer components {
+    .btn-lift {
+        transition-property: box-shadow, background-color, color, border-color;
+        transition-duration: 240ms;
+        transition-timing-function: var(--motion-ease);
+    }
+
+    .btn-lift:not(:disabled):hover {
+        box-shadow: var(--elevation-raised);
+    }
+
+    .btn-lift:not(:disabled):active {
+        box-shadow: var(--elevation-card);
+    }
+}

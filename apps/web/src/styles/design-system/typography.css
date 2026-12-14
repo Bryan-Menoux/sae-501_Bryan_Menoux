@@ -1,0 +1,90 @@
+@layer base {
+    :root {
+        --text-h1-size: 2.75rem;
+        --text-h1-leading: 3rem;
+        --text-h2-size: 2.25rem;
+        --text-h2-leading: 2.5rem;
+        --text-h3-size: 1.75rem;
+        --text-h3-leading: 2rem;
+        --text-h4-size: 1.5rem;
+        --text-h4-leading: 1.75rem;
+        --text-h5-size: 1.25rem;
+        --text-h5-leading: 1.625rem;
+        --text-body-size: 1rem;
+        --text-body-leading: 1.625rem;
+    }
+
+    @media (min-width: 48rem) {
+        :root {
+            --text-h1-size: 3.5rem;
+            --text-h1-leading: 3.75rem;
+            --text-h2-size: 2.75rem;
+            --text-h2-leading: 3rem;
+            --text-h3-size: 2.125rem;
+            --text-h3-leading: 2.5rem;
+            --text-h4-size: 1.75rem;
+            --text-h4-leading: 2.125rem;
+            --text-body-size: 1.0625rem;
+            --text-body-leading: 1.75rem;
+        }
+    }
+
+    @media (min-width: 64rem) {
+        :root {
+            --text-h1-size: 4.5rem;
+            --text-h1-leading: 4.75rem;
+            --text-h2-size: 3.5rem;
+            --text-h2-leading: 3.875rem;
+            --text-h3-size: 2.5rem;
+            --text-h3-leading: 2.875rem;
+            --text-h4-size: 1.75rem;
+            --text-h4-leading: 2.125rem;
+            --text-h5-size: 1.25rem;
+            --text-h5-leading: 1.625rem;
+            --text-body-size: 1.125rem;
+            --text-body-leading: 1.75rem;
+        }
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5 {
+        font-family: var(--font-heading);
+        font-weight: 900;
+        letter-spacing: 0;
+        text-wrap: balance;
+    }
+
+    h1 {
+        font-size: var(--text-h1-size);
+        line-height: var(--text-h1-leading);
+    }
+
+    h2 {
+        font-size: var(--text-h2-size);
+        line-height: var(--text-h2-leading);
+    }
+
+    h3 {
+        font-size: var(--text-h3-size);
+        line-height: var(--text-h3-leading);
+    }
+
+    h4 {
+        font-size: var(--text-h4-size);
+        line-height: var(--text-h4-leading);
+    }
+
+    h5 {
+        font-size: var(--text-h5-size);
+        line-height: var(--text-h5-leading);
+    }
+
+    p {
+        font-family: var(--font-sans);
+        font-size: var(--text-body-size);
+        line-height: var(--text-body-leading);
+    }
+}

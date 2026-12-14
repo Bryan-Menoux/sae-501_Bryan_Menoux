@@ -1,0 +1,59 @@
+:root {
+    --altitudes-neige: #f3f1e7;
+    --altitudes-brume: #afc8c7;
+    --altitudes-nuit: #182736;
+    --altitudes-lichen: #cde660;
+    --altitudes-vermillon: #c74632;
+
+    --altitudes-fond: #f9f8f3;
+    --altitudes-carte: #fdfcf9;
+
+    --background: var(--altitudes-fond);
+    --foreground: var(--altitudes-nuit);
+    --card: var(--altitudes-carte);
+    --card-foreground: var(--altitudes-nuit);
+    --popover: var(--altitudes-carte);
+    --popover-foreground: var(--altitudes-nuit);
+
+    --primary: var(--altitudes-nuit);
+    --primary-foreground: var(--altitudes-neige);
+    --secondary: var(--altitudes-brume);
+    --secondary-foreground: var(--altitudes-nuit);
+    --accent: var(--altitudes-lichen);
+    --accent-foreground: var(--altitudes-nuit);
+
+    --destructive: var(--altitudes-vermillon);
+    --destructive-foreground: var(--altitudes-fond);
+    --destructive-accent: var(--altitudes-vermillon);
+    --destructive-hover: color-mix(in oklab, var(--altitudes-vermillon) 80%, var(--altitudes-nuit));
+    --neutral-hover: color-mix(in oklab, var(--altitudes-nuit) 85%, var(--altitudes-neige));
+
+    --muted: var(--altitudes-neige);
+    --muted-foreground: color-mix(in oklab, var(--altitudes-nuit) 80%, var(--altitudes-neige));
+
+    --border: color-mix(in oklab, var(--altitudes-nuit) 16%, var(--altitudes-fond));
+    --input: var(--border);
+    --ring: var(--altitudes-nuit);
+
+    --chart-1: var(--altitudes-brume);
+    --chart-2: var(--altitudes-nuit);
+    --chart-3: var(--altitudes-lichen);
+    --chart-4: var(--altitudes-vermillon);
+    --chart-5: color-mix(in oklab, var(--altitudes-nuit) 55%, var(--altitudes-fond));
+
+    --sidebar: var(--altitudes-neige);
+    --sidebar-foreground: var(--altitudes-nuit);
+    --sidebar-primary: var(--altitudes-nuit);
+    --sidebar-primary-foreground: var(--altitudes-neige);
+    --sidebar-accent: var(--altitudes-brume);
+    --sidebar-accent-foreground: var(--altitudes-nuit);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--altitudes-nuit);
+
+    --radius: 0.625rem;
+
+    --elevation-card: 0 1px 2px color-mix(in oklab, var(--altitudes-nuit) 6%, transparent),
+        0 6px 14px -8px color-mix(in oklab, var(--altitudes-nuit) 14%, transparent);
+    --elevation-raised: 0 2px 4px color-mix(in oklab, var(--altitudes-nuit) 6%, transparent),
+        0 18px 32px -14px color-mix(in oklab, var(--altitudes-nuit) 20%, transparent);
+}
