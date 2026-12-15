@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { SessionStore } from '@fastify/session';
-import type { FastifyRequest } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { Prisma } from '../../generated/prisma/client.js';
 import type { Database } from '../db.js';
 import { sessionMaxAgeMs } from './session.js';
@@ -11,6 +11,7 @@ type SessionLoad = (error: Error | null, session?: FastifySession) => void;
 
 const generationPath = ['__fastifySessionMetadata', 'generation'];
 const notFoundMessage = 'The session does not exist or has changed';
+const purgeIntervalMs = 60 * 60 * 1000;
 
 export class DatabaseSessionStore implements SessionStore {
   constructor(private readonly database: Database) {}
@@ -37,6 +38,10 @@ export class DatabaseSessionStore implements SessionStore {
 
   destroy(sessionId: string, callback: SessionDone): void {
     settle(this.database.session.deleteMany({ where: { tokenHash: hashSessionId(sessionId) } }), callback);
+  }
+
+  async purgeExpired(): Promise<void> {
+    await this.database.session.deleteMany({ where: { expiresAt: { lte: new Date() } } });
   }
 
   private async writeSession(sessionId: string, session: FastifySession): Promise<void> {
@@ -69,6 +74,18 @@ export class DatabaseSessionStore implements SessionStore {
     }
     await this.writeSession(sessionId, session);
   }
+}
+
+export function registerSessionPurge(app: FastifyInstance, store: DatabaseSessionStore): void {
+  const purge = (): void => {
+    store.purgeExpired().catch((error: unknown) => app.log.error(error));
+  };
+  purge();
+  const timer = setInterval(purge, purgeIntervalMs);
+  timer.unref();
+  app.addHook('onClose', () => {
+    clearInterval(timer);
+  });
 }
 
 function settle(operation: Promise<unknown>, callback: SessionDone): void {

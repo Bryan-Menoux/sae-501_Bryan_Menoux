@@ -10,7 +10,7 @@ import {
 } from '@fastify/type-provider-typebox';
 import { authRoutes } from './auth/auth.routes.js';
 import { registerOriginGuard } from './auth/origin-guard.js';
-import { DatabaseSessionStore } from './auth/session-store.js';
+import { DatabaseSessionStore, registerSessionPurge } from './auth/session-store.js';
 import { sessionCookieName, sessionMaxAgeMs } from './auth/session.js';
 import type { AppConfig } from './config.js';
 import type { Database } from './db.js';
@@ -24,12 +24,14 @@ export async function buildApp(config: AppConfig, database: Database) {
     origin: config.webOrigin,
     credentials: true,
   });
+  const sessionStore = new DatabaseSessionStore(database);
+  registerSessionPurge(app, sessionStore);
   await app.register(cookie);
   await app.register(rateLimit, { global: false });
   await app.register(session, {
     secret: config.sessionSecret,
     cookieName: sessionCookieName,
-    store: new DatabaseSessionStore(database),
+    store: sessionStore,
     saveUninitialized: false,
     rolling: true,
     cookie: {
