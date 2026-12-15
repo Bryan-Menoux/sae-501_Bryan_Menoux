@@ -25,40 +25,36 @@ export class EmailAlreadyUsedError extends Error {
   }
 }
 
-export class UserAccounts {
-  constructor(private readonly database: Database) {}
-
-  async create(account: NewAccount): Promise<PublicUser> {
-    try {
-      return await this.database.user.create({
-        data: {
-          displayName: account.displayName,
-          email: normalizeEmail(account.email),
-          passwordHash: account.passwordHash,
-        },
-        select: { id: true, displayName: true, email: true },
-      });
-    } catch (error) {
-      if (isUniqueEmailViolation(error)) {
-        throw new EmailAlreadyUsedError();
-      }
-      throw error;
-    }
-  }
-
-  findByEmail(email: string): Promise<StoredAccount | null> {
-    return this.database.user.findUnique({
-      where: { email: normalizeEmail(email) },
-      select: { id: true, displayName: true, email: true, passwordHash: true },
-    });
-  }
-
-  findById(id: string): Promise<PublicUser | null> {
-    return this.database.user.findUnique({
-      where: { id },
+export async function createAccount(database: Database, account: NewAccount): Promise<PublicUser> {
+  try {
+    return await database.user.create({
+      data: {
+        displayName: account.displayName,
+        email: normalizeEmail(account.email),
+        passwordHash: account.passwordHash,
+      },
       select: { id: true, displayName: true, email: true },
     });
+  } catch (error) {
+    if (isUniqueEmailViolation(error)) {
+      throw new EmailAlreadyUsedError();
+    }
+    throw error;
   }
+}
+
+export function findAccountByEmail(database: Database, email: string): Promise<StoredAccount | null> {
+  return database.user.findUnique({
+    where: { email: normalizeEmail(email) },
+    select: { id: true, displayName: true, email: true, passwordHash: true },
+  });
+}
+
+export function findAccountById(database: Database, id: string): Promise<PublicUser | null> {
+  return database.user.findUnique({
+    where: { id },
+    select: { id: true, displayName: true, email: true },
+  });
 }
 
 function normalizeEmail(email: string): string {

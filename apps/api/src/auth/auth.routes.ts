@@ -8,7 +8,7 @@ import {
   registerBodySchema,
   userMessageSchema,
 } from './auth.schemas.js';
-import { EmailAlreadyUsedError, UserAccounts } from './user-accounts.js';
+import { EmailAlreadyUsedError, createAccount, findAccountByEmail, findAccountById } from './user-accounts.js';
 import { hashPassword, isWithinBcryptByteLimit, verifyPassword } from './password.js';
 import { sessionCookieName } from './session.js';
 
@@ -23,8 +23,6 @@ const notLoggedInMessage = 'Vous devez être connecté.';
 const authRateLimit = { max: 10, timeWindow: '15 minutes' };
 
 export const authRoutes: FastifyPluginAsyncTypebox<AuthRoutesOptions> = async (app, { database }) => {
-  const accounts = new UserAccounts(database);
-
   app.post(
     '/register',
     {
@@ -49,7 +47,7 @@ export const authRoutes: FastifyPluginAsyncTypebox<AuthRoutesOptions> = async (a
         return reply.code(400).send({ error: passwordTooLongMessage });
       }
       try {
-        const user = await accounts.create({
+        const user = await createAccount(database, {
           displayName,
           email: request.body.email,
           passwordHash: await hashPassword(password),
@@ -87,7 +85,7 @@ export const authRoutes: FastifyPluginAsyncTypebox<AuthRoutesOptions> = async (a
         return reply.code(401).send({ error: invalidCredentialsMessage });
       }
       try {
-        const account = await accounts.findByEmail(request.body.email);
+        const account = await findAccountByEmail(database, request.body.email);
         if (account === null || !(await verifyPassword(password, account.passwordHash))) {
           return reply.code(401).send({ error: invalidCredentialsMessage });
         }
@@ -121,7 +119,7 @@ export const authRoutes: FastifyPluginAsyncTypebox<AuthRoutesOptions> = async (a
         return reply.code(401).send({ error: notLoggedInMessage });
       }
       try {
-        const user = await accounts.findById(userId);
+        const user = await findAccountById(database, userId);
         if (user === null) {
           await request.session.destroy();
           return reply.code(401).send({ error: 'Ce compte n’existe plus. Reconnectez-vous.' });
