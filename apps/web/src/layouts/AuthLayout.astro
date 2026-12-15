@@ -1,5 +1,6 @@
 ---
 import Layout from "./Layout.astro";
+import roadImage from "../assets/img/road-forest.webp";
 
 interface Props {
   title: string;
@@ -10,7 +11,11 @@ const { title } = Astro.props;
 
 <Layout title={title} showHeader={false}>
   <main class="grid min-h-dvh grid-cols-1 lg:grid-cols-2">
-    <aside class="hidden flex-col justify-between bg-black bg-[linear-gradient(rgb(0_0_0/0.6),rgb(0_0_0/0.6)),url('../assets/road-forest.webp')] bg-[length:100%_auto] bg-center bg-no-repeat p-12 text-primary-foreground lg:flex">
+    <aside class="relative hidden flex-col justify-between overflow-hidden bg-black p-12 text-primary-foreground lg:flex">
+      <div class="absolute inset-x-0 top-1/2 aspect-square -translate-y-1/2">
+        <img src={roadImage.src} alt="" class="size-full object-cover" />
+        <div class="absolute inset-0 bg-black/60"></div>
+      </div>
       <a href="/" class="relative inline-block self-start pb-3 font-heading text-6xl font-black uppercase after:absolute after:inset-x-0 after:bottom-0 after:h-2 after:origin-right after:scale-x-0 after:bg-accent after:content-[''] after:transition-transform after:duration-500 after:ease-out motion-reduce:after:transition-none hover:after:origin-left hover:after:scale-x-100">Etavia</a>
       <p class="max-w-md text-lg">
         Un itinéraire partagé avec tes compagnons de voyage : vols, trains, bus, ferry, taxi et budget de chacun.
