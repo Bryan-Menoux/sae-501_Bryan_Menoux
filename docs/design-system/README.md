@@ -66,7 +66,7 @@ Lichen sur carte blanche ne fait que 1,4:1. Il ne doit donc jamais servir de tra
 
 - Mobile d'abord : les tailles de base sont mobiles, puis `md:` (tablette) et `lg:` (ordinateur) les agrandissent. Les valeurs ordinateur reprennent la frame Figma.
 - **Interactions** : `interactions.css` pose le curseur main sur tout ce qui réagit au clic, le curseur interdit sur les éléments désactivés, et des transitions communes (150 ms). Le mouvement est réduit pour les utilisateurs qui le demandent (`prefers-reduced-motion`). Les cartes cliquables ne bougent pas au survol : seule l'ombre passe au niveau relevé, en 300 ms. Seuls les boutons se soulèvent.. Le soulignement des liens passe de Nuit alpine à Accent (Lichen) avec GSAP, au survol et au focus, en 450 ms avec une courbe de sortie douce. Si le mouvement est réduit, le changement est instantané. Au repos, le lien reste souligné en Nuit alpine ; Lichen n'est qu'un état de survol, donc un changement décoratif et non le seul signe du lien.
-- **Mouvement d'apparition : deux niveaux** (`motion.css` pour les valeurs, `apps/web/src/scripts/reveal.ts` pour le comportement). Le niveau se choisit avec `data-motion-level` sur un conteneur ; sans attribut, c'est le niveau léger.
+- **Mouvement d'apparition : spécification non implémentée.** Aucun code d'apparition n'existe pour l'instant ; cette section est la référence à reprendre avec la landing page. Deux niveaux prévus. Le niveau se choisirait avec `data-motion-level` sur un conteneur ; sans attribut, ce serait le niveau léger.
   - Tableau des niveaux :
 
     | | Léger (défaut : application, configurateur) | Expressif (`data-motion-level="expressive"` : landing page) |
@@ -82,6 +82,7 @@ Lichen sur carte blanche ne fait que 1,4:1. Il ne doit donc jamais servir de tra
   - Règles du niveau léger : une apparition ne fait que faire gagner un peu de lisibilité. Pas de parallaxe, d'épinglage, de boucle, de rotation, de rebond ni de découpe de texte. Une seule apparition par bloc, jouée une fois. Les contrôles, les formulaires et les messages d'erreur ne sont pas animés à l'entrée.
   - Les effets spectaculaires (parallaxe, tracé animé, bandeau défilant, section épinglée) relèvent du niveau expressif et d'une landing page. Ils ne se réutilisent pas dans l'application.
   - Dans les deux niveaux : une seule fois, ScrollTrigger avec `clamp()` pour qu'un bloc en bas de page apparaisse toujours, et aucun mouvement avec `prefers-reduced-motion`. Les cartes et les boutons ne bougent toujours pas au survol.
+- **Quantité de mouvement par page** : la page d'accueil peut comporter davantage d'animations d'apparition (GSAP) que le reste du site. Les autres pages (connexion, inscription, application) gardent un mouvement léger, sur moins d'éléments. Le soulignement des liens et les transitions communes restent identiques partout.
 - **Boutons** : aucun déplacement. Au survol, la couleur change et l'ombre passe au niveau relevé. La classe `btn-lift` porte ce comportement, dans `interactions.css`.
   - Règle de couleur : au survol, tout bouton plein ou contour passe sur Accent (Lichen) avec texte Nuit alpine. Ce contraste est de 10,9:1.
   - Exception 1 : le bouton Accent passe sur Nuit alpine, puisqu'il ne peut pas changer vers sa propre couleur.
