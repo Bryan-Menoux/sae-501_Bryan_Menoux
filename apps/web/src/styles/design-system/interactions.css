@@ -48,17 +48,111 @@
 }
 
 @layer components {
-    .btn-lift {
+    .btn-primary,
+    .btn-secondary,
+    .btn-accent,
+    .btn-destructive,
+    .btn-outline,
+    .btn-ghost,
+    .btn-cancel {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 3rem;
+        padding-inline: 1.5rem;
+        border: 1px solid transparent;
+        border-radius: var(--radius-lg);
+        font-size: 1rem;
+        font-weight: 700;
         transition-property: box-shadow, background-color, color, border-color;
         transition-duration: 240ms;
         transition-timing-function: var(--motion-ease);
     }
 
-    .btn-lift:not(:disabled):hover {
+    .btn-primary:focus-visible,
+    .btn-secondary:focus-visible,
+    .btn-accent:focus-visible,
+    .btn-destructive:focus-visible,
+    .btn-outline:focus-visible,
+    .btn-ghost:focus-visible,
+    .btn-cancel:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    .btn-primary:disabled,
+    .btn-secondary:disabled,
+    .btn-accent:disabled,
+    .btn-destructive:disabled,
+    .btn-outline:disabled,
+    .btn-ghost:disabled,
+    .btn-cancel:disabled {
+        opacity: 0.6;
+    }
+
+    .btn-primary {
+        background-color: var(--primary);
+        color: var(--primary-foreground);
+    }
+
+    .btn-secondary {
+        background-color: var(--secondary);
+        color: var(--secondary-foreground);
+    }
+
+    .btn-accent {
+        background-color: var(--accent);
+        color: var(--accent-foreground);
+    }
+
+    .btn-destructive {
+        background-color: var(--destructive);
+        color: var(--destructive-foreground);
+    }
+
+    .btn-outline {
+        border-color: var(--primary);
+        background-color: transparent;
+        color: var(--primary);
+    }
+
+    .btn-ghost {
+        background-color: transparent;
+        color: var(--primary);
+    }
+
+    .btn-cancel {
+        background-color: var(--muted);
+        color: var(--foreground);
+    }
+
+    .btn-primary:not(:disabled):hover,
+    .btn-secondary:not(:disabled):hover,
+    .btn-accent:not(:disabled):hover {
         box-shadow: var(--elevation-raised);
     }
 
-    .btn-lift:not(:disabled):active {
-        box-shadow: var(--elevation-card);
+    .btn-primary:not(:disabled):hover,
+    .btn-secondary:not(:disabled):hover,
+    .btn-outline:not(:disabled):hover,
+    .btn-ghost:not(:disabled):hover {
+        background-color: var(--accent);
+        color: var(--accent-foreground);
+    }
+
+    .btn-accent:not(:disabled):hover {
+        background-color: var(--primary);
+        color: var(--primary-foreground);
+    }
+
+    .btn-destructive:not(:disabled):hover {
+        background-color: var(--destructive-hover);
+        color: var(--destructive-foreground);
+        box-shadow: var(--elevation-raised);
+    }
+
+    .btn-cancel:not(:disabled):hover {
+        background-color: var(--neutral-hover);
+        color: var(--background);
     }
 }

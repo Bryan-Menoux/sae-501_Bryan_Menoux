@@ -83,7 +83,7 @@ Lichen sur carte blanche ne fait que 1,4:1. Il ne doit donc jamais servir de tra
   - Les effets spectaculaires (parallaxe, tracé animé, bandeau défilant, section épinglée) relèvent du niveau expressif et d'une landing page. Ils ne se réutilisent pas dans l'application.
   - Dans les deux niveaux : une seule fois, ScrollTrigger avec `clamp()` pour qu'un bloc en bas de page apparaisse toujours, et aucun mouvement avec `prefers-reduced-motion`. Les cartes et les boutons ne bougent toujours pas au survol.
 - **Quantité de mouvement par page** : la page d'accueil peut comporter davantage d'animations d'apparition (GSAP) que le reste du site. Les autres pages (connexion, inscription, application) gardent un mouvement léger, sur moins d'éléments. Le soulignement des liens et les transitions communes restent identiques partout.
-- **Boutons** : aucun déplacement. Au survol, la couleur change et l'ombre passe au niveau relevé. La classe `btn-lift` porte ce comportement, dans `interactions.css`.
+- **Boutons** : aucun déplacement. Au survol, la couleur change et l'ombre passe au niveau relevé. La classe `btn-primary` porte ce comportement et le style du bouton plein principal, dans `interactions.css`. Les autres variantes de bouton auront leur propre classe.
   - Règle de couleur : au survol, tout bouton plein ou contour passe sur Accent (Lichen) avec texte Nuit alpine. Ce contraste est de 10,9:1.
   - Exception 1 : le bouton Accent passe sur Nuit alpine, puisqu'il ne peut pas changer vers sa propre couleur.
   - Exception 2 : le bouton destructif ne change pas de couleur de rôle : Vermillon s'assombrit vers Nuit alpine (`--destructive-hover`, texte Fond 5,9:1). Jamais de soulignement sur un bouton.
