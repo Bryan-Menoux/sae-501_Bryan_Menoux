@@ -31,6 +31,7 @@ export async function buildApp(config: AppConfig, database: Database) {
     cookieName: sessionCookieName,
     store: new DatabaseSessionStore(database),
     saveUninitialized: false,
+    rolling: true,
     cookie: {
       httpOnly: true,
       secure: config.isProduction,
