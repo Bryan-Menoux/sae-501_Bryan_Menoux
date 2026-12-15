@@ -14,6 +14,7 @@ import { DatabaseSessionStore, registerSessionPurge } from './auth/session-store
 import { sessionCookieName, sessionMaxAgeMs } from './auth/session.js';
 import type { AppConfig } from './config.js';
 import type { Database } from './db.js';
+import { profileRoutes } from './profile/profile.routes.js';
 
 export async function buildApp(config: AppConfig, database: Database) {
   registerAjvFormats();
@@ -23,6 +24,7 @@ export async function buildApp(config: AppConfig, database: Database) {
   await app.register(cors, {
     origin: config.webOrigin,
     credentials: true,
+    methods: ['GET', 'HEAD', 'POST', 'PUT'],
   });
   const sessionStore = new DatabaseSessionStore(database);
   registerSessionPurge(app, sessionStore);
@@ -47,6 +49,7 @@ export async function buildApp(config: AppConfig, database: Database) {
 
   app.get('/health', async () => ({ status: 'ok' }));
   await app.register(authRoutes, { prefix: '/auth', database });
+  await app.register(profileRoutes, { prefix: '/profile', database });
 
   return app;
 }

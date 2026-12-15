@@ -1,0 +1,94 @@
+import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import type { FastifyBaseLogger } from 'fastify';
+import { errorSchema } from '../auth/auth.schemas.js';
+import type { Database } from '../db.js';
+import { profileSchema, updateProfileBodySchema } from './profile.schemas.js';
+import { countKnownPreferences, findProfile, saveProfile } from './profile-data.js';
+
+type ProfileRoutesOptions = {
+  database: Database;
+};
+
+const notLoggedInMessage = 'Vous devez être connecté.';
+const accountMissingMessage = 'Ce compte n’existe plus. Reconnectez-vous.';
+const displayNameRequiredMessage = 'Le nom affiché est obligatoire.';
+const unknownPreferenceMessage = 'Une préférence sélectionnée est inconnue.';
+const loadErrorMessage = 'Impossible de charger le profil.';
+const saveErrorMessage = 'Impossible d’enregistrer le profil.';
+
+export const profileRoutes: FastifyPluginAsyncTypebox<ProfileRoutesOptions> = async (app, { database }) => {
+  app.get(
+    '/',
+    {
+      schema: {
+        response: {
+          200: profileSchema,
+          401: errorSchema,
+          500: errorSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      const userId = request.session.userId;
+      if (userId === undefined) {
+        return reply.code(401).send({ error: notLoggedInMessage });
+      }
+      try {
+        const profile = await findProfile(database, userId);
+        if (profile === null) {
+          await request.session.destroy();
+          return reply.code(401).send({ error: accountMissingMessage });
+        }
+        return reply.send(profile);
+      } catch (error) {
+        return reply.code(500).send(serverErrorBody(request.log, loadErrorMessage, error));
+      }
+    },
+  );
+
+  app.put(
+    '/',
+    {
+      schema: {
+        body: updateProfileBodySchema,
+        response: {
+          200: profileSchema,
+          400: errorSchema,
+          401: errorSchema,
+          500: errorSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      const userId = request.session.userId;
+      if (userId === undefined) {
+        return reply.code(401).send({ error: notLoggedInMessage });
+      }
+      const displayName = request.body.displayName.trim();
+      if (displayName === '') {
+        return reply.code(400).send({ error: displayNameRequiredMessage });
+      }
+      const { preferenceIds } = request.body;
+      try {
+        const knownCount = await countKnownPreferences(database, preferenceIds);
+        if (knownCount !== preferenceIds.length) {
+          return reply.code(400).send({ error: unknownPreferenceMessage });
+        }
+        await saveProfile(database, userId, { displayName, preferenceIds });
+        const profile = await findProfile(database, userId);
+        if (profile === null) {
+          await request.session.destroy();
+          return reply.code(401).send({ error: accountMissingMessage });
+        }
+        return reply.send(profile);
+      } catch (error) {
+        return reply.code(500).send(serverErrorBody(request.log, saveErrorMessage, error));
+      }
+    },
+  );
+};
+
+function serverErrorBody(log: FastifyBaseLogger, message: string, error: unknown): { error: string } {
+  log.error(error);
+  return { error: message };
+}
