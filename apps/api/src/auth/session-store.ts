@@ -17,7 +17,7 @@ export class DatabaseSessionStore implements SessionStore {
   constructor(private readonly database: Database) {}
 
   set(sessionId: string, session: FastifySession, callback: SessionDone): void {
-    settle(this.writeSession(sessionId, session), callback);
+    promiseToCallback(this.writeSession(sessionId, session), callback);
   }
 
   get(sessionId: string, callback: SessionLoad): void {
@@ -33,11 +33,11 @@ export class DatabaseSessionStore implements SessionStore {
   }
 
   compareAndSet(sessionId: string, expectedGeneration: string, session: FastifySession, callback: SessionDone): void {
-    settle(this.replaceGeneration(sessionId, expectedGeneration, session), callback);
+    promiseToCallback(this.replaceGeneration(sessionId, expectedGeneration, session), callback);
   }
 
   destroy(sessionId: string, callback: SessionDone): void {
-    settle(this.database.session.deleteMany({ where: { tokenHash: hashSessionId(sessionId) } }), callback);
+    promiseToCallback(this.database.session.deleteMany({ where: { tokenHash: hashSessionId(sessionId) } }), callback);
   }
 
   async purgeExpired(): Promise<void> {
@@ -51,7 +51,7 @@ export class DatabaseSessionStore implements SessionStore {
     }
     const tokenHash = hashSessionId(sessionId);
     const data = toJsonObject(session);
-    const expiresAt = expiresAtOf(session);
+    const expiresAt = sessionExpiresAt(session);
     await this.database.session.upsert({
       where: { tokenHash },
       create: { userId, tokenHash, data, expiresAt },
@@ -63,7 +63,7 @@ export class DatabaseSessionStore implements SessionStore {
     const tokenHash = hashSessionId(sessionId);
     const { count } = await this.database.session.updateMany({
       where: { tokenHash, data: { path: generationPath, equals: expectedGeneration } },
-      data: { data: toJsonObject(session), expiresAt: expiresAtOf(session) },
+      data: { data: toJsonObject(session), expiresAt: sessionExpiresAt(session) },
     });
     if (count > 0) {
       return;
@@ -88,7 +88,7 @@ export function registerSessionPurge(app: FastifyInstance, store: DatabaseSessio
   });
 }
 
-function settle(operation: Promise<unknown>, callback: SessionDone): void {
+function promiseToCallback(operation: Promise<unknown>, callback: SessionDone): void {
   operation.then(() => callback(null), (error: unknown) => callback(toError(error)));
 }
 
@@ -96,7 +96,7 @@ function hashSessionId(sessionId: string): string {
   return createHash('sha256').update(sessionId).digest('hex');
 }
 
-function expiresAtOf(session: FastifySession): Date {
+function sessionExpiresAt(session: FastifySession): Date {
   return session.cookie.expires ?? new Date(Date.now() + sessionMaxAgeMs);
 }
 
