@@ -47,6 +47,35 @@ export async function findProfile(database: Database, userId: string): Promise<P
   };
 }
 
+export type PublicProfileView = {
+  user: { id: string; displayName: string; createdAt: string };
+  preferences: { id: string; category: string; label: string }[];
+};
+
+export async function findPublicProfile(database: Database, userId: string): Promise<PublicProfileView | null> {
+  const user = await database.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      displayName: true,
+      createdAt: true,
+      preferences: {
+        select: { preference: { select: { id: true, category: true, label: true } } },
+      },
+    },
+  });
+  if (user === null) {
+    return null;
+  }
+  const preferences = user.preferences
+    .map((entry) => entry.preference)
+    .sort((first, second) => first.category.localeCompare(second.category) || first.label.localeCompare(second.label));
+  return {
+    user: { id: user.id, displayName: user.displayName, createdAt: user.createdAt.toISOString() },
+    preferences,
+  };
+}
+
 export function countKnownPreferences(database: Database, preferenceIds: string[]): Promise<number> {
   return database.travelPreference.count({ where: { id: { in: preferenceIds } } });
 }

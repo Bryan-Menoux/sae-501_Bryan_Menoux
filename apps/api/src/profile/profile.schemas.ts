@@ -10,6 +10,19 @@ const preferenceOptionSchema = Type.Object({
   label: Type.String(),
 });
 
+export const userIdParamsSchema = Type.Object({
+  id: Type.String({ format: 'uuid' }),
+});
+
+export const publicProfileSchema = Type.Object({
+  user: Type.Object({
+    id: Type.String(),
+    displayName: Type.String(),
+    createdAt: Type.String(),
+  }),
+  preferences: Type.Array(preferenceOptionSchema),
+});
+
 export const profileSchema = Type.Object({
   user: Type.Object({
     id: Type.String(),

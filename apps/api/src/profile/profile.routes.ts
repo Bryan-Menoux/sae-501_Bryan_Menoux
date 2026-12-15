@@ -2,8 +2,8 @@ import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import type { FastifyBaseLogger } from 'fastify';
 import { errorSchema } from '../auth/auth.schemas.js';
 import type { Database } from '../db.js';
-import { profileSchema, updateProfileBodySchema } from './profile.schemas.js';
-import { countKnownPreferences, findProfile, saveProfile } from './profile-data.js';
+import { profileSchema, publicProfileSchema, updateProfileBodySchema, userIdParamsSchema } from './profile.schemas.js';
+import { countKnownPreferences, findProfile, findPublicProfile, saveProfile } from './profile-data.js';
 
 type ProfileRoutesOptions = {
   database: Database;
@@ -14,6 +14,7 @@ const accountMissingMessage = 'Ce compte n’existe plus. Reconnectez-vous.';
 const displayNameRequiredMessage = 'Le nom affiché est obligatoire.';
 const unknownPreferenceMessage = 'Une préférence sélectionnée est inconnue.';
 const loadErrorMessage = 'Impossible de charger le profil.';
+const userNotFoundMessage = 'Utilisateur introuvable.';
 const saveErrorMessage = 'Impossible d’enregistrer le profil.';
 
 export const profileRoutes: FastifyPluginAsyncTypebox<ProfileRoutesOptions> = async (app, { database }) => {
@@ -38,6 +39,35 @@ export const profileRoutes: FastifyPluginAsyncTypebox<ProfileRoutesOptions> = as
         if (profile === null) {
           await request.session.destroy();
           return reply.code(401).send({ error: accountMissingMessage });
+        }
+        return reply.send(profile);
+      } catch (error) {
+        return reply.code(500).send(serverErrorBody(request.log, loadErrorMessage, error));
+      }
+    },
+  );
+
+  app.get(
+    '/:id',
+    {
+      schema: {
+        params: userIdParamsSchema,
+        response: {
+          200: publicProfileSchema,
+          401: errorSchema,
+          404: errorSchema,
+          500: errorSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      if (request.session.userId === undefined) {
+        return reply.code(401).send({ error: notLoggedInMessage });
+      }
+      try {
+        const profile = await findPublicProfile(database, request.params.id);
+        if (profile === null) {
+          return reply.code(404).send({ error: userNotFoundMessage });
         }
         return reply.send(profile);
       } catch (error) {
