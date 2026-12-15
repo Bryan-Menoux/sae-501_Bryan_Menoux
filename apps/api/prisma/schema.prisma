@@ -8,13 +8,33 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(uuid())
-  displayName  String   @map("display_name")
-  email        String   @unique
-  passwordHash String   @map("password_hash")
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz()
-  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+  id           String           @id @default(uuid())
+  displayName  String           @map("display_name")
+  email        String           @unique
+  passwordHash String           @map("password_hash")
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz()
   sessions     Session[]
+  preferences  UserPreference[]
+}
+
+model TravelPreference {
+  id              String           @id @default(uuid())
+  category        String
+  label           String
+  minimumEur      Decimal?         @map("minimum_eur") @db.Decimal(12, 2)
+  maximumEur      Decimal?         @map("maximum_eur") @db.Decimal(12, 2)
+  userPreferences UserPreference[]
+}
+
+model UserPreference {
+  id           String           @id @default(uuid())
+  userId       String           @map("user_id")
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  preferenceId String           @map("preference_id")
+  preference   TravelPreference @relation(fields: [preferenceId], references: [id])
+
+  @@unique([userId, preferenceId])
 }
 
 model Session {
