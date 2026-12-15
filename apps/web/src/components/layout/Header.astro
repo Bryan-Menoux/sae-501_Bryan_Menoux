@@ -6,15 +6,15 @@ import BtnLogout from "../auth/BtnLogout.astro";
 const user = await getCurrentUser(Astro.request);
 ---
 
-<header class="sticky top-0 z-50 flex items-center justify-between gap-4 px-8 py-4">
+<header class="sticky top-0 z-50 flex items-center justify-between gap-3 px-4 py-4 md:px-8">
   <a
     href="/"
-    class="relative inline-block pb-3 font-heading text-5xl font-black uppercase text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-2 after:origin-right after:scale-x-0 after:bg-accent after:content-[''] after:transition-transform after:duration-500 after:ease-out motion-reduce:after:transition-none hover:after:origin-left hover:after:scale-x-100"
+    class="relative inline-block pb-3 font-heading text-2xl font-black uppercase sm:text-3xl md:text-5xl text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-2 after:origin-right after:scale-x-0 after:bg-accent after:content-[''] after:transition-transform after:duration-500 after:ease-out motion-reduce:after:transition-none hover:after:origin-left hover:after:scale-x-100"
   >
     Etavia
   </a>
   {user ? (
-    <div class="flex items-center gap-4">
+    <div class="flex items-center gap-2 md:gap-4">
       <BtnLogout />
       <a
         href="/profile"
