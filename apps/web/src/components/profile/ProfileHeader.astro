@@ -1,0 +1,52 @@
+---
+import Avatar from "./Avatar.astro";
+
+interface Props {
+  displayName: string;
+  initial: string;
+  avatarUrl: string | null;
+  memberSince: string;
+  countryName: string | null;
+  bio: string | null;
+  preferenceCount: number;
+  editHref: string | null;
+}
+
+const { displayName, initial, avatarUrl, memberSince, countryName, bio, preferenceCount, editHref } = Astro.props;
+---
+
+<header class="flex flex-col">
+  <div class="h-36 bg-secondary md:h-56" aria-hidden="true"></div>
+  <div class="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 md:px-8">
+    <div class="-mt-14 flex items-end justify-between gap-4 md:-mt-20">
+      <div class="rounded-full border-4 border-background bg-background">
+        <Avatar src={avatarUrl} initial={initial} size="xl" />
+      </div>
+      {
+        editHref && (
+          <a
+            href={editHref}
+            class="btn-outline mb-2 inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold"
+          >
+            Modifier le profil
+          </a>
+        )
+      }
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <h1 class="break-words font-heading text-4xl leading-none font-black uppercase md:text-6xl">{displayName}</h1>
+      <p class="text-sm text-muted-foreground">
+        Membre depuis le {memberSince}{countryName && <span> · {countryName}</span>}
+      </p>
+      {bio && <p class="max-w-prose pt-2 text-base whitespace-pre-line text-foreground">{bio}</p>}
+    </div>
+
+    <dl class="flex gap-10 rounded-xl bg-card p-5">
+      <div class="flex flex-col gap-1">
+        <dt class="text-sm text-muted-foreground">Préférences</dt>
+        <dd class="font-heading text-3xl leading-none font-black text-foreground" data-selected-count>{preferenceCount}</dd>
+      </div>
+    </dl>
+  </div>
+</header>

@@ -2,21 +2,23 @@
 interface Props {
   src: string | null;
   initial: string;
+  size?: "md" | "xl";
 }
 
-const { src, initial } = Astro.props;
+const { src, initial, size = "md" } = Astro.props;
+const sizeClass = size === "xl" ? "size-28 text-5xl md:size-36 md:text-6xl" : "size-16 text-3xl";
 ---
 
 <div
   data-avatar-frame
   aria-hidden="true"
-  class="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary"
+  class:list={["flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary", sizeClass]}
 >
   {
     src ? (
       <img src={src} alt="" class="size-full object-cover" />
     ) : (
-      <span data-profile-initial class="font-heading text-3xl font-black text-secondary-foreground">{initial}</span>
+      <span data-profile-initial class="font-heading font-black text-secondary-foreground">{initial}</span>
     )
   }
 </div>
