@@ -1,0 +1,101 @@
+---
+import Layout from "../layouts/Layout.astro";
+import FormError from "../components/auth/FormError.astro";
+import FormField from "../components/auth/FormField.astro";
+import SubmitButton from "../components/auth/SubmitButton.astro";
+import { getProfile } from "../lib/profile";
+
+const profile = await getProfile(Astro.request);
+if (profile === null) {
+  return Astro.redirect("/login");
+}
+
+const categoryTitles: Record<string, string> = { activity: "Activités", transport: "Transports" };
+const selectedIds = new Set(profile.preferences.selectedIds);
+const categories = [...new Set(profile.preferences.options.map((option) => option.category))];
+const groups = categories.map((category) => ({
+  title: categoryTitles[category] ?? category,
+  options: profile.preferences.options.filter((option) => option.category === category),
+}));
+const memberSince = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" }).format(new Date(profile.user.createdAt));
+const initial = profile.user.displayName.trim().charAt(0).toUpperCase();
+---
+
+<Layout title="Profil · Altitudes">
+  <main class="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-8 md:px-8 md:py-12">
+    <header class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+      <div class="flex min-w-0 items-center gap-5">
+        <span
+          aria-hidden="true"
+          data-profile-initial
+          class="flex size-16 shrink-0 items-center justify-center rounded-full bg-secondary font-heading text-3xl font-black text-secondary-foreground"
+        >{initial}</span>
+        <div class="flex min-w-0 flex-col gap-1">
+          <p class="text-sm text-muted-foreground">Membre depuis le {memberSince}</p>
+          <h1 data-profile-name class="break-words font-heading text-4xl leading-none font-black uppercase md:text-[length:var(--text-h2-size)]">
+            {profile.user.displayName}
+          </h1>
+          <p class="break-all text-muted-foreground">{profile.user.email}</p>
+        </div>
+      </div>
+      <p class="flex items-baseline gap-3 md:flex-col md:items-end md:gap-0">
+        <span data-selected-count class="font-heading text-6xl leading-none font-black text-foreground">{selectedIds.size}</span>
+        <span class="text-base text-muted-foreground">préférences choisies</span>
+      </p>
+    </header>
+
+    <form id="profile-form" class="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+      <section class="flex min-w-0 flex-col gap-6 rounded-xl border border-border bg-card p-6 text-card-foreground md:p-8">
+        <h2 class="font-heading text-2xl font-black uppercase">Informations</h2>
+        <FormField id="displayName" label="Nom affiché" type="text" autocomplete="name" value={profile.user.displayName} />
+      </section>
+
+      <section class="min-w-0 rounded-xl border border-border bg-card p-6 text-card-foreground md:p-8">
+        <fieldset class="flex min-w-0 flex-col gap-6 border-0 p-0">
+        <legend class="mb-2 font-heading text-2xl font-black uppercase">Préférences de voyage</legend>
+        {
+          groups.map((group) => (
+            <div class="flex flex-col gap-3">
+              <h3 class="text-sm font-semibold text-muted-foreground">{group.title}</h3>
+              <ul class="flex flex-wrap gap-2">
+                {group.options.map((option) => (
+                  <li>
+                    <label class="inline-flex cursor-pointer">
+                      <input
+                        type="checkbox"
+                        name="preferenceIds"
+                        value={option.id}
+                        checked={selectedIds.has(option.id)}
+                        class="peer sr-only"
+                      />
+                      <span class="inline-flex h-10 items-center rounded-full border border-input px-4 text-base font-semibold text-foreground transition-colors duration-150 peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                        {option.label}
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+        </fieldset>
+      </section>
+
+      <div class="flex min-w-0 flex-col gap-4 md:col-span-2 md:flex-row md:items-center md:justify-between">
+        <div class="flex flex-col gap-3 md:max-w-md">
+          <FormError />
+          <p data-form-success role="status" hidden class="text-base font-semibold text-foreground">Profil enregistré.</p>
+        </div>
+        <div class="md:w-64">
+          <SubmitButton>Enregistrer</SubmitButton>
+        </div>
+      </div>
+    </form>
+  </main>
+</Layout>
+
+<script>
+  import { initProfileForm } from "../scripts/profile-form";
+
+  initProfileForm();
+</script>

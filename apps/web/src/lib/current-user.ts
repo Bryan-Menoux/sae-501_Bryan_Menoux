@@ -20,7 +20,7 @@ export async function getCurrentUser(request: Request): Promise<CurrentUser | nu
   return body.user;
 }
 
-function readSessionCookie(request: Request): string {
+export function readSessionCookie(request: Request): string {
   const cookies = request.headers.get("cookie")?.split(";") ?? [];
   const sessionCookie = cookies.map((cookie) => cookie.trim()).find((cookie) => cookie.startsWith(`${sessionCookieName}=`));
   return sessionCookie ?? "";
