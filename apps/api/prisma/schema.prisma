@@ -8,18 +8,17 @@ datasource db {
 }
 
 model User {
-  id                String           @id @default(uuid())
-  displayName       String           @map("display_name")
-  email             String           @unique
-  passwordHash      String           @map("password_hash")
-  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz()
-  updatedAt         DateTime         @updatedAt @map("updated_at") @db.Timestamptz()
-  bio               String?          @db.Text
-  homeCountry       String?          @map("home_country") @db.Char(2)
-  preferredLanguage String           @default("fr") @map("preferred_language") @db.Char(2)
-  sessions          Session[]
-  preferences       UserPreference[]
-  avatar            UserAvatar?
+  id           String           @id @default(uuid())
+  displayName  String           @map("display_name")
+  email        String           @unique
+  passwordHash String           @map("password_hash")
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz()
+  bio          String?          @db.Text
+  homeCountry  String?          @map("home_country") @db.Char(2)
+  sessions     Session[]
+  preferences  UserPreference[]
+  avatar       UserAvatar?
 }
 
 model UserAvatar {

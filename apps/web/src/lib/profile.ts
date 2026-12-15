@@ -11,7 +11,6 @@ export type Profile = {
     createdAt: string;
     bio: string | null;
     homeCountry: string | null;
-    preferredLanguage: string;
     hasAvatar: boolean;
   };
   preferences: { options: PreferenceOption[]; selectedIds: string[] };

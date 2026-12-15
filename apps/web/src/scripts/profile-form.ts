@@ -10,7 +10,6 @@ type ProfilePayload = {
   displayName: string;
   bio: string;
   homeCountry: string;
-  preferredLanguage: string;
   preferenceIds: string[];
 };
 type SaveResult = { ok: true } | { ok: false; status: number; message: string };
@@ -71,7 +70,6 @@ function readPayload(form: HTMLFormElement): ProfilePayload {
     displayName: String(data.get("displayName") ?? ""),
     bio: String(data.get("bio") ?? ""),
     homeCountry: String(data.get("homeCountry") ?? ""),
-    preferredLanguage: String(data.get("preferredLanguage") ?? "fr"),
     preferenceIds: data.getAll("preferenceIds").map(String),
   };
 }

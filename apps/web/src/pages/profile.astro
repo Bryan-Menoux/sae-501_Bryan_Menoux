@@ -13,10 +13,6 @@ if (profile === null) {
 }
 
 const categoryTitles: Record<string, string> = { activity: "Activités", transport: "Transports" };
-const languageOptions = [
-  { code: "fr", label: "Français" },
-  { code: "en", label: "English" },
-];
 const selectedIds = new Set(profile.preferences.selectedIds);
 const categories = [...new Set(profile.preferences.options.map((option) => option.category))];
 const groups = categories.map((category) => ({
@@ -89,22 +85,6 @@ const avatarUrl = profile.user.hasAvatar ? `${apiBaseUrl}/profile/${profile.user
             class="h-12 w-full rounded-lg border border-input bg-background px-4 text-base uppercase text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
           />
           <p id="homeCountry-hint" class="text-sm text-muted-foreground">Code à deux lettres, par exemple FR.</p>
-        </div>
-        <div class="flex flex-col gap-2">
-          <label for="preferredLanguage" class="text-base font-semibold text-foreground">Langue</label>
-          <select
-            id="preferredLanguage"
-            name="preferredLanguage"
-            class="h-12 w-full rounded-lg border border-input bg-background px-4 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
-          >
-            {
-              languageOptions.map((option) => (
-                <option value={option.code} selected={option.code === profile.user.preferredLanguage}>
-                  {option.label}
-                </option>
-              ))
-            }
-          </select>
         </div>
       </section>
 

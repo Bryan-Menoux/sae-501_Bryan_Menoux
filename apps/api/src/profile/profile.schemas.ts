@@ -44,7 +44,6 @@ export const profileSchema = Type.Object({
     createdAt: Type.String(),
     bio: nullableString,
     homeCountry: nullableString,
-    preferredLanguage: Type.String(),
     hasAvatar: Type.Boolean(),
   }),
   preferences: Type.Object({
@@ -57,7 +56,6 @@ export const updateProfileBodySchema = Type.Object({
   displayName: Type.String({ maxLength: displayNameMaxLength }),
   bio: Type.String({ maxLength: bioMaxLength }),
   homeCountry: Type.String({ pattern: countryCodePattern }),
-  preferredLanguage: Type.Union([Type.Literal('fr'), Type.Literal('en')]),
   preferenceIds: Type.Array(Type.String({ maxLength: preferenceIdMaxLength }), {
     maxItems: maxPreferenceCount,
     uniqueItems: true,

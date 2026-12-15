@@ -186,7 +186,7 @@ export const profileRoutes: FastifyPluginAsyncTypebox<ProfileRoutesOptions> = as
       if (displayName === '') {
         return reply.code(400).send({ error: displayNameRequiredMessage });
       }
-      const { preferenceIds, preferredLanguage } = request.body;
+      const { preferenceIds } = request.body;
       const bio = request.body.bio.trim() || null;
       const homeCountry = request.body.homeCountry.trim().toUpperCase() || null;
       try {
@@ -194,7 +194,7 @@ export const profileRoutes: FastifyPluginAsyncTypebox<ProfileRoutesOptions> = as
         if (knownCount !== preferenceIds.length) {
           return reply.code(400).send({ error: unknownPreferenceMessage });
         }
-        await saveProfile(database, userId, { displayName, bio, homeCountry, preferredLanguage, preferenceIds });
+        await saveProfile(database, userId, { displayName, bio, homeCountry, preferenceIds });
         const profile = await findProfile(database, userId);
         if (profile === null) {
           await request.session.destroy();

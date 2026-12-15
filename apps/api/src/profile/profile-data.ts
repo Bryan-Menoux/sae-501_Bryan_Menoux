@@ -8,7 +8,6 @@ export type ProfileView = {
     createdAt: string;
     bio: string | null;
     homeCountry: string | null;
-    preferredLanguage: string;
     hasAvatar: boolean;
   };
   preferences: {
@@ -21,7 +20,6 @@ export type ProfileUpdate = {
   displayName: string;
   bio: string | null;
   homeCountry: string | null;
-  preferredLanguage: string;
   preferenceIds: string[];
 };
 
@@ -48,7 +46,6 @@ export async function findProfile(database: Database, userId: string): Promise<P
         createdAt: true,
         bio: true,
         homeCountry: true,
-        preferredLanguage: true,
         avatar: { select: { userId: true } },
         preferences: { select: { preferenceId: true } },
       },
@@ -69,7 +66,6 @@ export async function findProfile(database: Database, userId: string): Promise<P
       createdAt: user.createdAt.toISOString(),
       bio: user.bio,
       homeCountry: user.homeCountry,
-      preferredLanguage: user.preferredLanguage.trim(),
       hasAvatar: user.avatar !== null,
     },
     preferences: {
@@ -125,7 +121,6 @@ export async function saveProfile(database: Database, userId: string, update: Pr
         displayName: update.displayName,
         bio: update.bio,
         homeCountry: update.homeCountry,
-        preferredLanguage: update.preferredLanguage,
       },
     }),
     database.userPreference.deleteMany({ where: { userId } }),

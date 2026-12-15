@@ -130,21 +130,6 @@
           "unsigned": false,
           "comment": "Code pays ISO 3166-1 alpha-2, par exemple FR.",
           "values": []
-        },
-        {
-          "id": "ff94551f04804b39ab648",
-          "name": "preferred_language",
-          "type": "CHAR",
-          "size": "2",
-          "default": "fr",
-          "check": "",
-          "primary": false,
-          "unique": false,
-          "notNull": true,
-          "increment": false,
-          "unsigned": false,
-          "comment": "Code de langue à deux lettres.",
-          "values": []
         }
       ],
       "indices": [],
