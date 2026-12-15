@@ -4,9 +4,9 @@ import { prefersReducedMotion, queryAll } from "./dom";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const EASE = "power3.out";
-const CLEAR_PROPS = "transform,opacity";
-const BOUNCE_EASE = "back.out(1.7)";
+const defaultEase = "power3.out";
+const revealClearProps = "transform,opacity";
+const bounceEase = "back.out(1.7)";
 
 type Tokens = {
   duration: number;
@@ -97,19 +97,19 @@ export class Reveal {
 
   private revealFade(element: HTMLElement, tokens: Tokens): void {
     this.addTimeline(element, tokens, (timeline) => {
-      timeline.from(element, { opacity: 0, clearProps: CLEAR_PROPS });
+      timeline.from(element, { opacity: 0, clearProps: revealClearProps });
     });
   }
 
   private revealUp(element: HTMLElement, tokens: Tokens): void {
     this.addTimeline(element, tokens, (timeline) => {
-      timeline.from(element, { opacity: 0, y: tokens.distance, clearProps: CLEAR_PROPS });
+      timeline.from(element, { opacity: 0, y: tokens.distance, clearProps: revealClearProps });
     });
   }
 
   private revealPop(element: HTMLElement, tokens: Tokens): void {
     this.addTimeline(element, tokens, (timeline) => {
-      timeline.from(element, { opacity: 0, scale: tokens.scale, ease: BOUNCE_EASE, clearProps: CLEAR_PROPS });
+      timeline.from(element, { opacity: 0, scale: tokens.scale, ease: bounceEase, clearProps: revealClearProps });
     });
   }
 
@@ -121,7 +121,7 @@ export class Reveal {
         opacity: 0,
         y: tokens.distance * 0.6,
         stagger: tokens.stagger * 0.6,
-        clearProps: CLEAR_PROPS,
+        clearProps: revealClearProps,
       });
     });
   }
@@ -154,7 +154,7 @@ export class Reveal {
         y: tokens.distance,
         scale: tokens.scale,
         stagger: tokens.stagger,
-        clearProps: CLEAR_PROPS,
+        clearProps: revealClearProps,
       });
     });
   }
@@ -162,8 +162,7 @@ export class Reveal {
   private addTimeline(trigger: Element, tokens: Tokens, build: BuildTimeline): void {
     const timeline = gsap.timeline({
       paused: true,
-      defaults: { ease: EASE, duration: tokens.duration },
-      // clamp() garde le déclencheur atteignable même pour un bloc situé en bas de page.
+      defaults: { ease: defaultEase, duration: tokens.duration },
       scrollTrigger: { trigger, start: `clamp(top ${tokens.start}%)`, once: true },
     });
 

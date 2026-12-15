@@ -1,8 +1,8 @@
 import { gsap } from "gsap";
 import { prefersReducedMotion, queryAll } from "./dom";
 
-const DURATION = 0.45;
-const EASE = "power3.out";
+const underlineDuration = 0.45;
+const underlineEase = "power3.out";
 
 class LinkUnderline {
   private readonly link: HTMLElement;
@@ -29,8 +29,8 @@ class LinkUnderline {
   private tweenTo(color: string): void {
     gsap.to(this.link, {
       textDecorationColor: color,
-      duration: this.instant ? 0 : DURATION,
-      ease: EASE,
+      duration: this.instant ? 0 : underlineDuration,
+      ease: underlineEase,
       overwrite: "auto",
     });
   }
