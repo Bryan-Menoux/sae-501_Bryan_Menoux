@@ -3,11 +3,12 @@ import { apiBaseUrl } from "../scripts/api-client";
 export type CurrentUser = { id: string; displayName: string; email: string };
 
 const mePath = "/auth/me";
+const sessionCookieName = "sid";
 const unavailableMessage = "Impossible de vérifier la connexion.";
 
 export async function getCurrentUser(request: Request): Promise<CurrentUser | null> {
   const response = await fetch(`${apiBaseUrl}${mePath}`, {
-    headers: { cookie: request.headers.get("cookie") ?? "" },
+    headers: { cookie: readSessionCookie(request) },
   });
   if (response.status === 401) {
     return null;
@@ -20,6 +21,12 @@ export async function getCurrentUser(request: Request): Promise<CurrentUser | nu
     throw new Error(unavailableMessage);
   }
   return body.user;
+}
+
+function readSessionCookie(request: Request): string {
+  const cookies = request.headers.get("cookie")?.split(";") ?? [];
+  const sessionCookie = cookies.map((cookie) => cookie.trim()).find((cookie) => cookie.startsWith(`${sessionCookieName}=`));
+  return sessionCookie ?? "";
 }
 
 function isCurrentUserBody(body: unknown): body is { user: CurrentUser } {
