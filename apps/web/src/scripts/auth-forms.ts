@@ -61,15 +61,11 @@ async function postJson(path: string, payload: Payload): Promise<SubmitResult> {
     if (response.ok) {
       return { ok: true };
     }
-    return { ok: false, message: await readErrorMessage(response) };
+    const body: unknown = await response.json().catch(() => undefined);
+    return { ok: false, message: isErrorBody(body) ? body.error : fallbackErrorMessage };
   } catch {
     return { ok: false, message: networkErrorMessage };
   }
-}
-
-async function readErrorMessage(response: Response): Promise<string> {
-  const body: unknown = await response.json().catch(() => undefined);
-  return isErrorBody(body) ? body.error : fallbackErrorMessage;
 }
 
 function isErrorBody(body: unknown): body is { error: string } {
