@@ -1,7 +1,16 @@
 import type { Database } from '../db.js';
 
 export type ProfileView = {
-  user: { id: string; displayName: string; email: string; createdAt: string };
+  user: {
+    id: string;
+    displayName: string;
+    email: string;
+    createdAt: string;
+    bio: string | null;
+    homeCountry: string | null;
+    preferredLanguage: string;
+    hasAvatar: boolean;
+  };
   preferences: {
     options: { id: string; category: string; label: string }[];
     selectedIds: string[];
@@ -10,7 +19,22 @@ export type ProfileView = {
 
 export type ProfileUpdate = {
   displayName: string;
+  bio: string | null;
+  homeCountry: string | null;
+  preferredLanguage: string;
   preferenceIds: string[];
+};
+
+export type PublicProfileView = {
+  user: {
+    id: string;
+    displayName: string;
+    createdAt: string;
+    bio: string | null;
+    homeCountry: string | null;
+    hasAvatar: boolean;
+  };
+  preferences: { id: string; category: string; label: string }[];
 };
 
 export async function findProfile(database: Database, userId: string): Promise<ProfileView | null> {
@@ -22,6 +46,10 @@ export async function findProfile(database: Database, userId: string): Promise<P
         displayName: true,
         email: true,
         createdAt: true,
+        bio: true,
+        homeCountry: true,
+        preferredLanguage: true,
+        avatar: { select: { userId: true } },
         preferences: { select: { preferenceId: true } },
       },
     }),
@@ -39,6 +67,10 @@ export async function findProfile(database: Database, userId: string): Promise<P
       displayName: user.displayName,
       email: user.email,
       createdAt: user.createdAt.toISOString(),
+      bio: user.bio,
+      homeCountry: user.homeCountry,
+      preferredLanguage: user.preferredLanguage.trim(),
+      hasAvatar: user.avatar !== null,
     },
     preferences: {
       options,
@@ -47,11 +79,6 @@ export async function findProfile(database: Database, userId: string): Promise<P
   };
 }
 
-export type PublicProfileView = {
-  user: { id: string; displayName: string; createdAt: string };
-  preferences: { id: string; category: string; label: string }[];
-};
-
 export async function findPublicProfile(database: Database, userId: string): Promise<PublicProfileView | null> {
   const user = await database.user.findUnique({
     where: { id: userId },
@@ -59,6 +86,9 @@ export async function findPublicProfile(database: Database, userId: string): Pro
       id: true,
       displayName: true,
       createdAt: true,
+      bio: true,
+      homeCountry: true,
+      avatar: { select: { userId: true } },
       preferences: {
         select: { preference: { select: { id: true, category: true, label: true } } },
       },
@@ -71,7 +101,14 @@ export async function findPublicProfile(database: Database, userId: string): Pro
     .map((entry) => entry.preference)
     .sort((first, second) => first.category.localeCompare(second.category) || first.label.localeCompare(second.label));
   return {
-    user: { id: user.id, displayName: user.displayName, createdAt: user.createdAt.toISOString() },
+    user: {
+      id: user.id,
+      displayName: user.displayName,
+      createdAt: user.createdAt.toISOString(),
+      bio: user.bio,
+      homeCountry: user.homeCountry?.trim() ?? null,
+      hasAvatar: user.avatar !== null,
+    },
     preferences,
   };
 }
@@ -84,7 +121,12 @@ export async function saveProfile(database: Database, userId: string, update: Pr
   await database.$transaction([
     database.user.update({
       where: { id: userId },
-      data: { displayName: update.displayName },
+      data: {
+        displayName: update.displayName,
+        bio: update.bio,
+        homeCountry: update.homeCountry,
+        preferredLanguage: update.preferredLanguage,
+      },
     }),
     database.userPreference.deleteMany({ where: { userId } }),
     database.userPreference.createMany({

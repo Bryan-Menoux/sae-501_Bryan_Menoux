@@ -98,13 +98,15 @@ export const profileRoutes: FastifyPluginAsyncTypebox<ProfileRoutesOptions> = as
       if (displayName === '') {
         return reply.code(400).send({ error: displayNameRequiredMessage });
       }
-      const { preferenceIds } = request.body;
+      const { preferenceIds, preferredLanguage } = request.body;
+      const bio = request.body.bio.trim() || null;
+      const homeCountry = request.body.homeCountry.trim().toUpperCase() || null;
       try {
         const knownCount = await countKnownPreferences(database, preferenceIds);
         if (knownCount !== preferenceIds.length) {
           return reply.code(400).send({ error: unknownPreferenceMessage });
         }
-        await saveProfile(database, userId, { displayName, preferenceIds });
+        await saveProfile(database, userId, { displayName, bio, homeCountry, preferredLanguage, preferenceIds });
         const profile = await findProfile(database, userId);
         if (profile === null) {
           await request.session.destroy();
