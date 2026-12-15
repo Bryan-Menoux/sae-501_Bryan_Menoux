@@ -6,6 +6,7 @@ Ce guide décrit les méthodes générales à suivre dans `apps/api`. Il ne fixe
 
 - Garder le point d'entrée de Fastify consacré à la création du serveur, à sa configuration et à l'enregistrement des plugins/routes. Ne pas y accumuler la logique de chaque endpoint.
 - Enregistrer les plugins dans l'ordre requis et utiliser leur encapsulation Fastify pour limiter les décorateurs, hooks et routes à leur périmètre utile. Ne pas créer un plugin pour chaque petit helper.
+- Regrouper les routes d'un domaine dans un seul fichier tant qu'il se lit de haut en bas sans effort. Découper en un fichier par route (et un index qui les enregistre) seulement lorsque le fichier devient difficile à lire : routes longues, validation et gestion d'erreurs denses, ou impossibilité de voir l'ensemble sans défiler. Garder alors la même logique et les mêmes contrats, sans changer le comportement.
 - Garder une route courte : valider la requête, obtenir le contexte authentifié, effectuer ou déléguer l'opération et répondre. Séparer la logique métier lorsqu'elle devient substantielle, réutilisée ou plus claire à tester ; ne pas imposer une couche de service/repository à chaque endpoint.
 - Utiliser les méthodes HTTP et les codes de statut selon leur sens. Les opérations de lecture ne doivent pas modifier l'état serveur.
 - Ne jamais traiter les champs envoyés par le client comme des données fiables simplement parce que la route est typée.
