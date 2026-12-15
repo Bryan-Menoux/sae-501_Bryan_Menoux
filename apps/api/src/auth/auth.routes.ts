@@ -1,0 +1,159 @@
+import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import type { Database } from '../db.js';
+import {
+  currentUserSchema,
+  errorSchema,
+  loginBodySchema,
+  messageSchema,
+  registerBodySchema,
+  userMessageSchema,
+} from './auth.schemas.js';
+import { EmailAlreadyUsedError, UserAccounts } from './user-accounts.js';
+import { hashPassword, isWithinBcryptByteLimit, verifyPassword } from './password.js';
+import { sessionCookieName } from './session.js';
+
+type AuthRoutesOptions = {
+  database: Database;
+};
+
+const displayNameRequiredMessage = 'Le nom affiché est obligatoire.';
+const passwordTooLongMessage = 'Le mot de passe doit avoir au maximum 72 octets.';
+const invalidCredentialsMessage = 'Email ou mot de passe incorrect.';
+const notLoggedInMessage = 'Vous devez être connecté.';
+
+export const authRoutes: FastifyPluginAsyncTypebox<AuthRoutesOptions> = async (app, { database }) => {
+  const accounts = new UserAccounts(database);
+
+  app.post(
+    '/register',
+    {
+      schema: {
+        body: registerBodySchema,
+        response: {
+          201: userMessageSchema,
+          400: errorSchema,
+          409: errorSchema,
+          500: errorSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      const { password } = request.body;
+      const displayName = request.body.displayName.trim();
+      if (displayName === '') {
+        return reply.code(400).send({ error: displayNameRequiredMessage });
+      }
+      if (!isWithinBcryptByteLimit(password)) {
+        return reply.code(400).send({ error: passwordTooLongMessage });
+      }
+      try {
+        const user = await accounts.create({
+          displayName,
+          email: request.body.email,
+          passwordHash: await hashPassword(password),
+        });
+        return reply.code(201).send({
+          message: 'Compte créé. Vous pouvez vous connecter.',
+          user,
+        });
+      } catch (error) {
+        if (error instanceof EmailAlreadyUsedError) {
+          return reply.code(409).send({ error: 'Cet email est déjà utilisé.' });
+        }
+        request.log.error(error);
+        return reply.code(500).send({ error: 'Impossible de créer le compte.' });
+      }
+    },
+  );
+
+  app.post(
+    '/login',
+    {
+      schema: {
+        body: loginBodySchema,
+        response: {
+          200: userMessageSchema,
+          401: errorSchema,
+          500: errorSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      const { password } = request.body;
+      if (!isWithinBcryptByteLimit(password)) {
+        return reply.code(401).send({ error: invalidCredentialsMessage });
+      }
+      try {
+        const account = await accounts.findByEmail(request.body.email);
+        if (account === null || !(await verifyPassword(password, account.passwordHash))) {
+          return reply.code(401).send({ error: invalidCredentialsMessage });
+        }
+        await request.session.regenerate();
+        request.session.userId = account.id;
+        return reply.send({
+          message: 'Connexion réussie.',
+          user: { id: account.id, displayName: account.displayName, email: account.email },
+        });
+      } catch (error) {
+        request.log.error(error);
+        return reply.code(500).send({ error: 'Impossible de vérifier le compte.' });
+      }
+    },
+  );
+
+  app.get(
+    '/me',
+    {
+      schema: {
+        response: {
+          200: currentUserSchema,
+          401: errorSchema,
+          500: errorSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      const userId = request.session.userId;
+      if (userId === undefined) {
+        return reply.code(401).send({ error: notLoggedInMessage });
+      }
+      try {
+        const user = await accounts.findById(userId);
+        if (user === null) {
+          await request.session.destroy();
+          return reply.code(401).send({ error: 'Ce compte n’existe plus. Reconnectez-vous.' });
+        }
+        return reply.send({ user });
+      } catch (error) {
+        request.log.error(error);
+        return reply.code(500).send({ error: 'Impossible de vérifier le compte.' });
+      }
+    },
+  );
+
+  app.post(
+    '/logout',
+    {
+      schema: {
+        response: {
+          200: messageSchema,
+          401: errorSchema,
+          500: errorSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      if (request.session.userId === undefined) {
+        return reply.code(401).send({ error: notLoggedInMessage });
+      }
+      try {
+        await request.session.destroy();
+      } catch (error) {
+        request.log.error(error);
+        return reply.code(500).send({ error: 'Impossible de fermer la session.' });
+      }
+      reply.clearCookie(sessionCookieName, { path: '/' });
+      return reply.send({ message: 'Déconnexion réussie.' });
+    },
+  );
+};
