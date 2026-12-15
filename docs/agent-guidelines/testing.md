@@ -20,6 +20,7 @@ Ce guide décrit comment choisir des vérifications utiles sans créer de pipeli
 ## Frontend Astro
 
 - Utiliser `astro build` comme vérification de génération et de compatibilité des imports ; cela ne prouve pas à lui seul le comportement navigateur ou l'accès autorisé.
+- Ne pas démarrer ni arrêter un serveur de développement de sa propre initiative. Une vérification ponctuelle (build, script court) est permise ; un serveur qui reste actif doit être demandé explicitement.
 - Pour les pages rendues à la demande, vérifier aussi que l'adaptateur et la configuration serveur sont présents. Les contrôles effectués à la compilation ne simulent pas nécessairement les cookies, les sessions ou les requêtes en production.
 - Vérifier manuellement ou avec l'outil de navigateur déjà configuré les interactions qui dépendent du DOM, de Leaflet, de GSAP, des cookies ou des breakpoints. Ne pas créer une suite E2E complète sans besoin récurrent.
 

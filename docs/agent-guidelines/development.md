@@ -13,6 +13,7 @@ Ce guide décrit des habitudes de travail réutilisables. Il ne prescrit pas l'i
 - Utiliser une classe TypeScript quand des données et les comportements qui les manipulent forment une unité à état (par exemple un contrôleur qui garde des timelines et expose `replay()`). Rester sur des fonctions simples pour une transformation sans état. Pas de classe pour ranger des fonctions sans état, ni d'héritage sans besoin réel.
 - Isoler le code navigateur d'une page dans un module sous `apps/web/src/scripts/` ; la balise `<script>` d'une page Astro se limite à importer et appeler des fonctions d'initialisation. Mettre une constante nommée à la place d'une valeur répétée ou d'un nombre sans signification évidente.
 - Nommer en camelCase toutes les variables, constantes et fonctions, y compris les constantes de module (`mePath`, `sessionCookieName`). Garder les majuscules seulement pour un nom imposé de l'extérieur, comme une variable d'environnement (`SESSION_SECRET`) ou une clé `PUBLIC_*` d'Astro.
+- Nommer une fonction selon ce qu'elle fait réellement, avec un nom que comprend un lecteur qui ne connaît pas la bibliothèque (`promiseToCallback` plutôt que `settle`). Éviter les termes techniques qui décrivent seulement un état.
 - Préférer des noms explicites, des retours anticipés pour les cas simples et des branches faciles à suivre. Ne pas réduire le nombre de lignes au détriment de la compréhension.
 - Ne mettre aucun commentaire dans le code (CSS, Astro, TypeScript, Prisma, configuration), y compris les commentaires de section ou de ligne. Exprimer l'intention par des noms explicites. Ne garder qu'une exception rare, de l'ordre de deux ou trois dans tout le projet, quand une contrainte invisible dans le code serait sinon source d'erreur. Conserver les directives fonctionnelles (`@ts-expect-error`, `eslint-disable`, `/// <reference>`, `@source` de Tailwind). Les raisons et décisions se documentent dans `docs/`, pas dans le code.
 
@@ -35,6 +36,10 @@ Ce guide décrit des habitudes de travail réutilisables. Il ne prescrit pas l'i
 ## Changements ciblés
 
 - Garder une modification concentrée sur le besoin demandé. Ne pas faire de nettoyage ou de réécriture opportuniste dans des fichiers sans lien direct.
+- Supprimer le code devenu inutile dans le même changement que la fonctionnalité qui ne s'en sert plus : fichiers, exports, constantes, styles.
+- Ne pas créer de fichier utilitaire pour quelques lignes utilisées à un seul endroit. Garder le code près de son usage.
+- Lorsque l'utilisateur demande seulement une analyse, ne rien modifier : présenter les constats et les options. Lorsqu'il demande un lot de modifications, s'arrêter après ce lot et attendre sa relecture avant de commiter ou de poursuivre.
+- Avant d'affirmer qu'une bibliothèque impose un comportement, vérifier dans le code installé (`node_modules`) ou dans sa documentation officielle, et indiquer la source dans la réponse.
 - Lorsqu'une contrainte ou une décision de conception reste incertaine, distinguer ce qui est établi de l'hypothèse. Ne pas transformer une hypothèse ponctuelle en règle d'architecture générale.
 - À la fin d'une tâche, résumer les changements, les vérifications réellement effectuées et les points restant à décider. Ne jamais prétendre qu'une vérification a réussi si elle n'a pas été exécutée.
 
