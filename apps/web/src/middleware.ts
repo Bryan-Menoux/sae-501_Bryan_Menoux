@@ -1,20 +1,15 @@
-import { defineMiddleware } from 'astro:middleware';
-import { getCurrentUser } from './lib/current-user';
+import { defineMiddleware } from "astro:middleware";
+import { getCurrentUser } from "./lib/current-user";
 
 export const onRequest = defineMiddleware(async (context, next) => {
-    if (context.url.pathname.startsWith('/login') || context.url.pathname.startsWith('/register')) {
-        const user = await getCurrentUser(context.request);
-        if (user === null) {
-            return next();
-        } else {
-            return new Response(null, {
-                status: 302,
-                headers: {
-                    Location: '/',
-                },
-            });
-        }
-    }
-
+  const isAuthPage = context.url.pathname.startsWith("/login") || context.url.pathname.startsWith("/register");
+  if (!isAuthPage) {
     return next();
+  }
+
+  const user = await getCurrentUser(context.request);
+  if (user !== null) {
+    return context.redirect("/");
+  }
+  return next();
 });
