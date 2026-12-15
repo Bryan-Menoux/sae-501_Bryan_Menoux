@@ -34,13 +34,22 @@ function readSessionSecret(): string {
   return secret;
 }
 
+function readWebOrigin(isProduction: boolean): string {
+  const webOrigin = process.env.WEB_ORIGIN ?? defaultWebOrigin;
+  if (isProduction && !webOrigin.startsWith('https://')) {
+    throw new Error('WEB_ORIGIN must use https:// in production.');
+  }
+  return webOrigin;
+}
+
 export function readConfig(): AppConfig {
   loadDotEnvFile();
+  const isProduction = process.env.NODE_ENV === 'production';
   return {
     databaseUrl: readRequiredVariable('DATABASE_URL'),
     sessionSecret: readSessionSecret(),
-    webOrigin: process.env.WEB_ORIGIN ?? defaultWebOrigin,
-    isProduction: process.env.NODE_ENV === 'production',
+    webOrigin: readWebOrigin(isProduction),
+    isProduction,
     port: Number(process.env.PORT ?? defaultPort),
   };
 }
