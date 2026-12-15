@@ -17,7 +17,7 @@ import type { Database } from './db.js';
 
 export async function buildApp(config: AppConfig, database: Database) {
   registerAjvFormats();
-  const app = Fastify({ logger: true }).withTypeProvider<TypeBoxTypeProvider>();
+  const app = Fastify({ logger: true, trustProxy: config.isProduction }).withTypeProvider<TypeBoxTypeProvider>();
   app.setValidatorCompiler(TypeBoxValidatorCompiler);
 
   await app.register(cors, {
