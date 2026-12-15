@@ -14,6 +14,12 @@ const preferenceOptionSchema = Type.Object({
 
 const nullableString = Type.Union([Type.String(), Type.Null()]);
 
+export const avatarImageSchema = Type.Unsafe<Uint8Array>({});
+
+export const avatarUploadedSchema = Type.Object({
+  hasAvatar: Type.Boolean(),
+});
+
 export const userIdParamsSchema = Type.Object({
   id: Type.String({ format: 'uuid' }),
 });
