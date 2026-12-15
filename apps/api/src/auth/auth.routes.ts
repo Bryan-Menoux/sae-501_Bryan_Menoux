@@ -1,4 +1,5 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
+import type { FastifyBaseLogger } from 'fastify';
 import type { Database } from '../db.js';
 import {
   currentUserSchema,
@@ -60,8 +61,7 @@ export const authRoutes: FastifyPluginAsyncTypebox<AuthRoutesOptions> = async (a
         if (error instanceof EmailAlreadyUsedError) {
           return reply.code(409).send({ error: 'Cet email est déjà utilisé.' });
         }
-        request.log.error(error);
-        return reply.code(500).send({ error: 'Impossible de créer le compte.' });
+        return reply.code(500).send(serverErrorBody(request.log, 'Impossible de créer le compte.', error));
       }
     },
   );
@@ -96,8 +96,7 @@ export const authRoutes: FastifyPluginAsyncTypebox<AuthRoutesOptions> = async (a
           user: { id: account.id, displayName: account.displayName, email: account.email },
         });
       } catch (error) {
-        request.log.error(error);
-        return reply.code(500).send({ error: 'Impossible de vérifier le compte.' });
+        return reply.code(500).send(serverErrorBody(request.log, 'Impossible de vérifier le compte.', error));
       }
     },
   );
@@ -126,8 +125,7 @@ export const authRoutes: FastifyPluginAsyncTypebox<AuthRoutesOptions> = async (a
         }
         return reply.send({ user });
       } catch (error) {
-        request.log.error(error);
-        return reply.code(500).send({ error: 'Impossible de vérifier le compte.' });
+        return reply.code(500).send(serverErrorBody(request.log, 'Impossible de vérifier le compte.', error));
       }
     },
   );
@@ -150,11 +148,15 @@ export const authRoutes: FastifyPluginAsyncTypebox<AuthRoutesOptions> = async (a
       try {
         await request.session.destroy();
       } catch (error) {
-        request.log.error(error);
-        return reply.code(500).send({ error: 'Impossible de fermer la session.' });
+        return reply.code(500).send(serverErrorBody(request.log, 'Impossible de fermer la session.', error));
       }
       reply.clearCookie(sessionCookieName, { path: '/' });
       return reply.send({ message: 'Déconnexion réussie.' });
     },
   );
 };
+
+function serverErrorBody(log: FastifyBaseLogger, message: string, error: unknown): { error: string } {
+  log.error(error);
+  return { error: message };
+}

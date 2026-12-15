@@ -6,7 +6,7 @@ const registerPasswordMinLength = 8;
 const emailSchema = Type.String({ format: 'email', maxLength: emailMaxLength });
 
 export const registerBodySchema = Type.Object({
-  displayName: Type.String({ minLength: 1 }),
+  displayName: Type.String(),
   email: emailSchema,
   password: Type.String({ minLength: registerPasswordMinLength }),
 });
