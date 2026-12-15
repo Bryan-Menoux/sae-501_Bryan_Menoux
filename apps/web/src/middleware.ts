@@ -1,5 +1,5 @@
 import { defineMiddleware } from 'astro:middleware';
-import { getCurrentUser } from './scripts/current-user';
+import { getCurrentUser } from './lib/current-user';
 
 export const onRequest = defineMiddleware(async (context, next) => {
     if (context.url.pathname.startsWith('/login') || context.url.pathname.startsWith('/register')) {

@@ -1,4 +1,4 @@
-import { apiBaseUrl } from "./api-client";
+import { apiBaseUrl } from "../scripts/api-client";
 
 export type CurrentUser = { id: string; displayName: string; email: string };
 
