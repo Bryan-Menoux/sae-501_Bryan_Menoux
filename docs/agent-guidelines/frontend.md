@@ -35,6 +35,13 @@ Ce guide décrit les méthodes générales à suivre dans `apps/web`. Les règle
 - Ne pas accéder à `window`, `document`, `localStorage` ou `navigator` au niveau module si le code peut être évalué pendant le rendu serveur.
 - Éviter les bibliothèques client pour une interaction couverte par quelques lignes de JavaScript natif ou par Astro, sauf si elles réduisent réellement la complexité.
 
+## Vérification visuelle
+
+- Après toute modification d'une page, d'un composant ou d'un style dans `apps/web`, capturer la page réelle (desktop et mobile) et l'ouvrir pour l'analyser avant de répondre. Un build ou un lint ne prouve pas le rendu.
+- Pour une page connectée, utiliser un compte de test, supprimé ensuite, et ne jamais arrêter le serveur Astro de développement pour faire la capture.
+- Vérifier au minimum : titres à l'intérieur de leurs conteneurs, texte sans troncature, espacements réguliers, cibles cliquables assez grandes et libellés de formulaire visibles.
+- Signaler dans la réponse ce qui a été capturé et ce qui ne l'a pas été.
+
 ## Références officielles
 
 - [Astro middleware](https://docs.astro.build/en/guides/middleware/)
