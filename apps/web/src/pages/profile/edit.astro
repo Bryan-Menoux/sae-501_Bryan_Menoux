@@ -1,0 +1,132 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Avatar from "../../components/profile/Avatar.astro";
+import FormError from "../../components/auth/FormError.astro";
+import FormField from "../../components/auth/FormField.astro";
+import SubmitButton from "../../components/auth/SubmitButton.astro";
+import { listCountries } from "../../lib/countries";
+import { getProfile } from "../../lib/profile";
+import { groupPreferences } from "../../lib/preferences";
+import { apiBaseUrl } from "../../scripts/api-client";
+
+const profile = await getProfile(Astro.request);
+if (profile === null) {
+  return Astro.redirect("/login");
+}
+
+const countries = listCountries();
+const homeCountry = profile.user.homeCountry?.toUpperCase() ?? "";
+const selectedIds = new Set(profile.preferences.selectedIds);
+const groups = groupPreferences(profile.preferences.options);
+const initial = profile.user.displayName.trim().charAt(0).toUpperCase();
+const avatarUrl = profile.user.hasAvatar ? `${apiBaseUrl}/profile/${profile.user.id}/avatar` : null;
+const fieldClass =
+  "h-12 w-full rounded-lg border border-input bg-background px-4 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent";
+---
+
+<Layout title="Modifier le profil · Altitudes">
+  <main class="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-8 md:px-8 md:py-12">
+    <header class="flex flex-col gap-3">
+      <a href="/profile" class="link-underline w-fit text-sm font-semibold text-foreground">Retour au profil</a>
+      <h1 class="font-heading text-4xl leading-none font-black uppercase md:text-5xl">Modifier le profil</h1>
+    </header>
+
+    <section class="flex items-center gap-5 rounded-xl border border-border p-5 text-card-foreground">
+      <Avatar src={avatarUrl} initial={initial} />
+      <div class="flex min-w-0 flex-col gap-2">
+        <label for="avatar" class="font-semibold text-foreground">Photo de profil</label>
+        <input
+          id="avatar"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          data-user-id={profile.user.id}
+          class="text-sm text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-secondary file:px-3 file:py-2 file:font-semibold file:text-secondary-foreground"
+        />
+        <p data-avatar-status role="status" hidden class="text-sm text-muted-foreground"></p>
+      </div>
+    </section>
+
+    <form id="profile-form" class="flex flex-col gap-8 rounded-xl border border-border p-5 text-card-foreground md:p-8">
+      <section class="flex flex-col gap-5">
+        <h2 class="font-heading text-2xl font-black uppercase">Informations</h2>
+        <FormField id="displayName" label="Nom affiché" type="text" autocomplete="name" value={profile.user.displayName} />
+        <div class="flex flex-col gap-2">
+          <label for="bio" class="text-base font-semibold text-foreground">Présentation</label>
+          <textarea
+            id="bio"
+            name="bio"
+            maxlength="280"
+            rows="4"
+            placeholder="Quelques mots sur vous et vos voyages"
+            class="w-full resize-y rounded-lg border border-input bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
+          >{profile.user.bio ?? ""}</textarea>
+        </div>
+        <div class="flex flex-col gap-2">
+          <label for="homeCountry" class="text-base font-semibold text-foreground">Pays d’origine</label>
+          <select id="homeCountry" name="homeCountry" class={fieldClass}>
+            <option value="" selected={homeCountry === ""}>Non renseigné</option>
+            {
+              countries.map((country) => (
+                <option value={country.code} selected={country.code === homeCountry}>
+                  {country.name}
+                </option>
+              ))
+            }
+          </select>
+        </div>
+        <p class="text-sm text-muted-foreground">Email : {profile.user.email}</p>
+      </section>
+
+      <fieldset class="flex flex-col gap-6 border-0 p-0">
+        <legend class="mb-4 w-full">
+          <span class="flex items-baseline justify-between gap-4">
+            <span class="font-heading text-2xl font-black uppercase">Préférences de voyage</span>
+            <span class="text-sm font-semibold text-muted-foreground">
+              <span data-selected-count>{selectedIds.size}</span> choisies
+            </span>
+          </span>
+        </legend>
+        {
+          groups.map((group) => (
+            <div class="flex flex-col gap-3">
+              <h3 class="text-sm font-semibold text-muted-foreground">{group.title}</h3>
+              <ul class="flex flex-wrap gap-2">
+                {group.options.map((option) => (
+                  <li>
+                    <label class="inline-flex cursor-pointer">
+                      <input
+                        type="checkbox"
+                        name="preferenceIds"
+                        value={option.id}
+                        checked={selectedIds.has(option.id)}
+                        class="peer sr-only"
+                      />
+                      <span class="inline-flex h-10 items-center rounded-full border border-input px-4 text-base font-semibold text-foreground transition-colors duration-150 peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                        {option.label}
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </fieldset>
+
+      <FormError />
+      <p data-form-success role="status" hidden class="flex flex-wrap items-center gap-3 text-base text-foreground">
+        Profil enregistré.
+        <a href="/profile" class="link-underline font-semibold text-foreground">Voir mon profil</a>
+      </p>
+      <SubmitButton>Enregistrer</SubmitButton>
+    </form>
+  </main>
+</Layout>
+
+<script>
+  import { initProfileAvatar } from "../../scripts/profile-avatar";
+  import { initProfileForm } from "../../scripts/profile-form";
+
+  initProfileForm();
+  initProfileAvatar();
+</script>
