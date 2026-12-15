@@ -1,0 +1,92 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getCurrentUser } from "../../lib/current-user";
+import { getUserProfile } from "../../lib/profile";
+
+const viewer = await getCurrentUser(Astro.request);
+if (viewer === null) {
+  return Astro.redirect("/login");
+}
+
+const profile = await getUserProfile(Astro.request, Astro.params.id ?? "");
+if (profile === null) {
+  Astro.response.status = 404;
+}
+
+const categoryTitles: Record<string, string> = { activity: "Activités", transport: "Transports" };
+const options = profile?.preferences ?? [];
+const categories = [...new Set(options.map((option) => option.category))];
+const groups = categories.map((category) => ({
+  title: categoryTitles[category] ?? category,
+  options: options.filter((option) => option.category === category),
+}));
+const isOwnProfile = profile !== null && profile.user.id === viewer.id;
+const memberSince = profile
+  ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" }).format(new Date(profile.user.createdAt))
+  : "";
+const initial = profile ? profile.user.displayName.trim().charAt(0).toUpperCase() : "";
+const pageTitle = profile ? `${profile.user.displayName} · Altitudes` : "Profil introuvable · Altitudes";
+---
+
+<Layout title={pageTitle}>
+  <main class="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-8 md:px-8 md:py-12">
+    {
+      profile === null ? (
+        <section class="flex flex-col gap-4 rounded-xl border border-border bg-card p-6 text-card-foreground md:p-8">
+          <h1 class="font-heading text-4xl leading-none font-black uppercase">Profil introuvable</h1>
+          <p class="text-muted-foreground">Ce profil n’existe pas ou n’est plus disponible.</p>
+          <a href="/" class="link-underline w-fit font-semibold text-foreground">Retour à l’accueil</a>
+        </section>
+      ) : (
+        <>
+          <header class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+            <div class="flex min-w-0 items-center gap-5">
+              <span
+                aria-hidden="true"
+                class="flex size-16 shrink-0 items-center justify-center rounded-full bg-secondary font-heading text-3xl font-black text-secondary-foreground"
+              >{initial}</span>
+              <div class="flex min-w-0 flex-col gap-1">
+                <p class="text-sm text-muted-foreground">Membre depuis le {memberSince}</p>
+                <h1 class="break-words font-heading text-4xl leading-none font-black uppercase md:text-[length:var(--text-h2-size)]">
+                  {profile.user.displayName}
+                </h1>
+              </div>
+            </div>
+            <p class="flex items-baseline gap-3 md:flex-col md:items-end md:gap-0">
+              <span class="font-heading text-6xl leading-none font-black text-foreground">{options.length}</span>
+              <span class="text-base text-muted-foreground">préférences choisies</span>
+            </p>
+          </header>
+
+          <section class="flex flex-col gap-6 rounded-xl border border-border bg-card p-6 text-card-foreground md:p-8">
+            <h2 class="font-heading text-2xl font-black uppercase">Préférences de voyage</h2>
+            {options.length === 0 ? (
+              <p class="text-muted-foreground">Aucune préférence renseignée.</p>
+            ) : (
+              groups.map((group) => (
+                <div class="flex flex-col gap-3">
+                  <h3 class="text-sm font-semibold text-muted-foreground">{group.title}</h3>
+                  <ul class="flex flex-wrap gap-2">
+                    {group.options.map((option) => (
+                      <li class="inline-flex h-10 items-center rounded-full bg-primary px-4 text-base font-semibold text-primary-foreground">
+                        {option.label}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))
+            )}
+          </section>
+
+          {isOwnProfile && (
+            <div>
+              <a href="/profile" class="btn-outline inline-flex h-10 items-center rounded-lg px-4 text-base font-semibold">
+                Modifier mon profil
+              </a>
+            </div>
+          )}
+        </>
+      )
+    }
+  </main>
+</Layout>
