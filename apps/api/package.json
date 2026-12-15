@@ -13,14 +13,21 @@
   "keywords": [],
   "type": "module",
   "dependencies": {
+    "@fastify/cookie": "^11.1.5",
     "@fastify/cors": "^11.4.3",
+    "@fastify/session": "^11.2.2",
+    "@fastify/type-provider-typebox": "^6.3.1",
     "@fastify/websocket": "^11.3.8",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "ajv-formats": "^3.0.1",
+    "bcrypt": "^6.0.0",
     "fastify": "^5.12.9",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "typebox": "^1.4.9"
   },
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
     "@types/node": "^26.6.12",
     "prisma": "^7.10.1",
     "tsx": "^4.23.16",
