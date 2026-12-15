@@ -100,6 +100,51 @@
           "unsigned": false,
           "comment": "",
           "values": []
+        },
+        {
+          "id": "a981e2263afe4d9a9c746",
+          "name": "bio",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "Présentation courte, 280 caractères maximum.",
+          "values": []
+        },
+        {
+          "id": "433b85e43e474c1c9029e",
+          "name": "home_country",
+          "type": "CHAR",
+          "size": "2",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "unsigned": false,
+          "comment": "Code pays ISO 3166-1 alpha-2, par exemple FR.",
+          "values": []
+        },
+        {
+          "id": "ff94551f04804b39ab648",
+          "name": "preferred_language",
+          "type": "CHAR",
+          "size": "2",
+          "default": "fr",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "Code de langue à deux lettres.",
+          "values": []
         }
       ],
       "indices": [],
@@ -2771,6 +2816,81 @@
       ],
       "indices": [],
       "uniqueConstraints": []
+    },
+    {
+      "id": "5072d34a19c54467a3a4d",
+      "name": "UserAvatar",
+      "x": 1105,
+      "y": 1665,
+      "color": "#ed8790",
+      "comment": "Avatar optimisé (WebP 256 × 256) stocké en base ; un seul par utilisateur.",
+      "locked": false,
+      "collapsed": false,
+      "width": 320,
+      "fields": [
+        {
+          "id": "1cf87aa4cc494fb7aea69",
+          "name": "user_id",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "4ee8ea751e4440ebbf61d",
+          "name": "content",
+          "type": "BYTEA",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "de8ea999f77c4a3fb5066",
+          "name": "mime_type",
+          "type": "TEXT",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        },
+        {
+          "id": "ef3c884cdaac443ca47b2",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "",
+          "values": []
+        }
+      ],
+      "indices": [],
+      "uniqueConstraints": []
     }
   ],
   "relationships": [
@@ -3650,6 +3770,24 @@
         {
           "startFieldId": "98f0206161704d218fe37",
           "endFieldId": "0bfd7223aa424dd39da2f"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "color": "#808080"
+    },
+    {
+      "id": "344f96556ff4483e97159",
+      "name": "fk_UserAvatar_user_id_User",
+      "startTableId": "5072d34a19c54467a3a4d",
+      "startFieldId": "1cf87aa4cc494fb7aea69",
+      "endTableId": "4d0ec71825c649168c3bd",
+      "endFieldId": "7cb4f70abaf04caea816c",
+      "cardinality": "one_to_one",
+      "fields": [
+        {
+          "startFieldId": "1cf87aa4cc494fb7aea69",
+          "endFieldId": "7cb4f70abaf04caea816c"
         }
       ],
       "updateConstraint": "No action",
