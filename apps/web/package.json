@@ -7,7 +7,7 @@
   },
   "scripts": {
     "logs": "npm run dev:logs -- --follow",
-    "dev": "astro dev --background",
+    "dev": "astro dev",
     "dev:stop": "astro dev stop",
     "dev:status": "astro dev status",
     "dev:logs": "astro dev logs",
@@ -16,6 +16,7 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/node": "11.2.0",
     "@base-ui/react": "^1.9.0",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/nunito": "^5.3.1",

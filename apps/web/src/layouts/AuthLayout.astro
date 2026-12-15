@@ -1,0 +1,26 @@
+---
+import Layout from "./Layout.astro";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<Layout title={title}>
+  <main class="grid min-h-dvh grid-cols-1 lg:grid-cols-2">
+    <aside class="hidden flex-col justify-between bg-primary p-12 text-primary-foreground lg:flex">
+      <p class="font-heading text-4xl font-black uppercase">Altitudes</p>
+      <p class="max-w-md text-lg">
+        Un itinéraire partagé avec tes compagnons de voyage : vols, trains, bus, ferry, taxi et budget de chacun.
+      </p>
+    </aside>
+    <section class="flex min-h-dvh flex-col items-center justify-center gap-8 px-4 py-10 md:px-8">
+      <p class="font-heading text-3xl font-black uppercase lg:hidden">Altitudes</p>
+      <div class="w-full max-w-md rounded-xl border border-border bg-card p-6 text-card-foreground shadow-card md:p-10">
+        <slot />
+      </div>
+    </section>
+  </main>
+</Layout>

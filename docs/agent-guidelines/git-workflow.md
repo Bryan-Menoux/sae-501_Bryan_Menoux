@@ -21,7 +21,7 @@ Ce guide définit le flux de travail réutilisable pour les branches, les commit
 ## Commits fréquents et cohérents
 
 - Commiter régulièrement, dès qu'une unité de travail cohérente est terminée et que son état est compréhensible. Un commit couvre un changement logique, avec un message qui le décrit clairement.
-- Éviter les commits massifs. Si une tâche accumule de nombreux fichiers ou plusieurs responsabilités indépendantes (notamment une quinzaine ou une vingtaine de fichiers), chercher à séparer les changements en plusieurs commits cohérents. Ne pas découper artificiellement un changement fortement lié uniquement pour respecter un nombre de fichiers.
+- Regrouper dans un même commit les fichiers qui servent un seul objectif, même s'ils sont trois ou quatre (par exemple une route, son schéma et sa documentation). Ne pas faire un commit par fichier. Séparer seulement lorsque des responsabilités sont indépendantes, par exemple une correction et une fonctionnalité, ou deux parties sans lien.
 - Avant chaque commit, examiner les fichiers et le diff staged. Ajouter seulement les changements qui appartiennent à ce commit ; ne pas inclure de fichiers utilisateur ou de secrets.
 - Ne pas créer de commit vide. Ne pas amender ou réécrire un commit déjà partagé sans raison explicite.
 - Utiliser des messages courts et explicites, cohérents avec la langue et le format déjà utilisés dans l'historique du projet. Si aucun format n'existe, décrire l'action et son périmètre, par exemple `feat(map): add map view`.

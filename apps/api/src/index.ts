@@ -1,14 +1,14 @@
-import Fastify from 'fastify';
+import { buildApp } from './app.js';
+import { readConfig } from './config.js';
+import { createDatabase } from './db.js';
 
-const app = Fastify({ logger: true });
-
-app.get('/health', async () => ({ status: 'ok' }));
-
-const port = Number(process.env.PORT ?? 3000);
+const config = readConfig();
+const database = createDatabase(config.databaseUrl);
+const app = await buildApp(config, database);
 
 try {
-	await app.listen({ host: '0.0.0.0', port });
+  await app.listen({ host: '0.0.0.0', port: config.port });
 } catch (error) {
-	app.log.error(error);
-	process.exit(1);
+  app.log.error(error);
+  process.exit(1);
 }

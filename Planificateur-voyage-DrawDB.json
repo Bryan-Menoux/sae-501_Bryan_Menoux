@@ -162,6 +162,21 @@
           "values": []
         },
         {
+          "id": "5a1e0c9d7f3b4e2a8c6d1",
+          "name": "data",
+          "type": "JSON",
+          "size": "",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "unsigned": false,
+          "comment": "Contenu de la session serveur, utilisé par le store de @fastify/session.",
+          "values": []
+        },
+        {
           "id": "4f0447e86b6140adbceb1",
           "name": "expires_at",
           "type": "TIMESTAMPTZ",
