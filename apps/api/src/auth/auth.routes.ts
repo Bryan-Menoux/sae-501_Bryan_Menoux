@@ -20,6 +20,7 @@ const displayNameRequiredMessage = 'Le nom affiché est obligatoire.';
 const passwordTooLongMessage = 'Le mot de passe doit avoir au maximum 72 octets.';
 const invalidCredentialsMessage = 'Email ou mot de passe incorrect.';
 const notLoggedInMessage = 'Vous devez être connecté.';
+const authRateLimit = { max: 10, timeWindow: '15 minutes' };
 
 export const authRoutes: FastifyPluginAsyncTypebox<AuthRoutesOptions> = async (app, { database }) => {
   const accounts = new UserAccounts(database);
@@ -27,6 +28,7 @@ export const authRoutes: FastifyPluginAsyncTypebox<AuthRoutesOptions> = async (a
   app.post(
     '/register',
     {
+      config: { rateLimit: authRateLimit },
       schema: {
         body: registerBodySchema,
         response: {
@@ -69,6 +71,7 @@ export const authRoutes: FastifyPluginAsyncTypebox<AuthRoutesOptions> = async (a
   app.post(
     '/login',
     {
+      config: { rateLimit: authRateLimit },
       schema: {
         body: loginBodySchema,
         response: {

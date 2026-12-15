@@ -1,5 +1,6 @@
 import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
+import rateLimit from '@fastify/rate-limit';
 import session from '@fastify/session';
 import Fastify from 'fastify';
 import {
@@ -23,6 +24,7 @@ export async function buildApp(config: AppConfig, database: Database) {
     credentials: true,
   });
   await app.register(cookie);
+  await app.register(rateLimit, { global: false });
   await app.register(session, {
     secret: config.sessionSecret,
     cookieName: sessionCookieName,

@@ -15,6 +15,7 @@
   "dependencies": {
     "@fastify/cookie": "^11.1.5",
     "@fastify/cors": "^11.4.3",
+    "@fastify/rate-limit": "10.3.0",
     "@fastify/session": "^11.2.2",
     "@fastify/type-provider-typebox": "^6.3.1",
     "@fastify/websocket": "^11.3.8",
