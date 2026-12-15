@@ -20,47 +20,51 @@ const selectedIds = new Set(profile.preferences.selectedIds);
 const groups = groupPreferences(profile.preferences.options);
 const initial = profile.user.displayName.trim().charAt(0).toUpperCase();
 const avatarUrl = profile.user.hasAvatar ? `${apiBaseUrl}/profile/${profile.user.id}/avatar` : null;
+const cardClass = "flex min-w-0 flex-col gap-6 rounded-xl border border-border bg-card p-6 text-card-foreground md:p-8";
+const titleClass = "font-heading text-2xl leading-none font-black uppercase";
 const fieldClass =
   "h-12 w-full rounded-lg border border-input bg-background px-4 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent";
+const textareaClass =
+  "w-full resize-y rounded-lg border border-input bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent";
+const fileClass =
+  "text-sm text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-secondary file:px-3 file:py-2 file:font-semibold file:text-secondary-foreground";
+const hintClass = "text-sm text-muted-foreground";
 ---
 
 <Layout title="Modifier le profil · Altitudes">
-  <main class="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-8 md:px-8 md:py-12">
+  <main class="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 md:px-8 md:py-12">
     <header class="flex flex-col gap-3">
       <a href="/profile" class="link-underline w-fit text-sm font-semibold text-foreground">Retour au profil</a>
       <h1 class="font-heading text-4xl leading-none font-black uppercase md:text-5xl">Modifier le profil</h1>
     </header>
 
-    <section class="flex items-center gap-5 rounded-xl border border-border p-5 text-card-foreground">
-      <Avatar src={avatarUrl} initial={initial} />
-      <div class="flex min-w-0 flex-col gap-2">
-        <label for="avatar" class="font-semibold text-foreground">Photo de profil</label>
-        <input
-          id="avatar"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          data-user-id={profile.user.id}
-          class="text-sm text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-secondary file:px-3 file:py-2 file:font-semibold file:text-secondary-foreground"
-        />
-        <p data-avatar-status role="status" hidden class="text-sm text-muted-foreground"></p>
-      </div>
-    </section>
-
-    <form id="profile-form" class="flex flex-col gap-8 rounded-xl border border-border p-5 text-card-foreground md:p-8">
-      <section class="flex flex-col gap-5">
-        <h2 class="font-heading text-2xl font-black uppercase">Informations</h2>
-        <FormField id="displayName" label="Nom affiché" type="text" autocomplete="name" value={profile.user.displayName} />
-        <div class="flex flex-col gap-2">
-          <label for="bio" class="text-base font-semibold text-foreground">Présentation</label>
-          <textarea
-            id="bio"
-            name="bio"
-            maxlength="280"
-            rows="4"
-            placeholder="Quelques mots sur vous et vos voyages"
-            class="w-full resize-y rounded-lg border border-input bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
-          >{profile.user.bio ?? ""}</textarea>
+    <form id="profile-form" class="grid gap-4 md:grid-cols-2">
+      <section class={cardClass}>
+        <h2 class={`${titleClass} self-start`}>Photo</h2>
+        <div class="flex flex-1 flex-col items-center justify-center gap-5 text-center">
+          <Avatar src={avatarUrl} initial={initial} size="xl" />
+          <input
+            id="avatar"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            aria-describedby="avatar-hint"
+            data-user-id={profile.user.id}
+            class="peer sr-only"
+          />
+          <label
+            for="avatar"
+            class="btn-outline inline-flex h-10 w-fit cursor-pointer items-center rounded-lg px-5 text-sm font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
+          >
+            Changer la photo
+          </label>
+          <p id="avatar-hint" class={hintClass}>JPEG, PNG ou WebP, 2 Mo maximum. Enregistrée dès la sélection.</p>
+          <p data-avatar-status role="status" hidden class="text-sm font-semibold text-foreground"></p>
         </div>
+      </section>
+
+      <section class={cardClass}>
+        <h2 class={titleClass}>Identité</h2>
+        <FormField id="displayName" label="Nom affiché" type="text" autocomplete="name" value={profile.user.displayName} />
         <div class="flex flex-col gap-2">
           <label for="homeCountry" class="text-base font-semibold text-foreground">Pays d’origine</label>
           <select id="homeCountry" name="homeCountry" class={fieldClass}>
@@ -74,51 +78,74 @@ const fieldClass =
             }
           </select>
         </div>
-        <p class="text-sm text-muted-foreground">Email : {profile.user.email}</p>
+        <p class={hintClass}>Email : {profile.user.email}</p>
       </section>
 
-      <fieldset class="flex flex-col gap-6 border-0 p-0">
-        <legend class="mb-4 w-full">
-          <span class="flex items-baseline justify-between gap-4">
-            <span class="font-heading text-2xl font-black uppercase">Préférences de voyage</span>
-            <span class="text-sm font-semibold text-muted-foreground">
+      <section class={`${cardClass} md:col-span-2`}>
+        <h2 class={titleClass}>Présentation</h2>
+        <div class="flex flex-col gap-2">
+          <label for="bio" class="text-base font-semibold text-foreground">Votre présentation</label>
+          <textarea
+            id="bio"
+            name="bio"
+            maxlength="280"
+            rows="4"
+            aria-describedby="bio-hint"
+            placeholder="Quelques mots sur vous et vos voyages"
+            class={textareaClass}
+          >{profile.user.bio ?? ""}</textarea>
+          <p id="bio-hint" class={hintClass}>280 caractères maximum.</p>
+        </div>
+      </section>
+
+      <section class={`${cardClass} md:col-span-2`}>
+        <fieldset class="flex flex-col gap-6 border-0 p-0">
+          <legend class="mb-2 flex w-full flex-col gap-1 md:flex-row md:items-baseline md:justify-between md:gap-4">
+            <span class={titleClass}>Préférences de voyage</span>
+            <span class="whitespace-nowrap text-sm font-semibold text-muted-foreground">
               <span data-selected-count>{selectedIds.size}</span> choisies
             </span>
-          </span>
-        </legend>
-        {
-          groups.map((group) => (
-            <div class="flex flex-col gap-3">
-              <h3 class="text-sm font-semibold text-muted-foreground">{group.title}</h3>
-              <ul class="flex flex-wrap gap-2">
-                {group.options.map((option) => (
-                  <li>
-                    <label class="inline-flex cursor-pointer">
-                      <input
-                        type="checkbox"
-                        name="preferenceIds"
-                        value={option.id}
-                        checked={selectedIds.has(option.id)}
-                        class="peer sr-only"
-                      />
-                      <span class="inline-flex h-10 items-center rounded-full border border-input px-4 text-base font-semibold text-foreground transition-colors duration-150 peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
-                        {option.label}
-                      </span>
-                    </label>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))
-        }
-      </fieldset>
+          </legend>
+          {
+            groups.map((group) => (
+              <div class="flex flex-col gap-3">
+                <h3 class="text-sm font-semibold text-muted-foreground">{group.title}</h3>
+                <ul class="flex flex-wrap gap-2">
+                  {group.options.map((option) => (
+                    <li>
+                      <label class="inline-flex cursor-pointer">
+                        <input
+                          type="checkbox"
+                          name="preferenceIds"
+                          value={option.id}
+                          checked={selectedIds.has(option.id)}
+                          class="peer sr-only"
+                        />
+                        <span class="inline-flex h-10 items-center rounded-full border border-input px-4 text-base font-semibold text-foreground transition-colors duration-150 peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                          {option.label}
+                        </span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </fieldset>
+      </section>
 
-      <FormError />
-      <p data-form-success role="status" hidden class="flex flex-wrap items-center gap-3 text-base text-foreground">
-        Profil enregistré.
-        <a href="/profile" class="link-underline font-semibold text-foreground">Voir mon profil</a>
-      </p>
-      <SubmitButton>Enregistrer</SubmitButton>
+      <div class="flex flex-col gap-4 md:col-span-2 md:flex-row md:items-center md:justify-between">
+        <div class="flex flex-col gap-3">
+          <FormError />
+          <p data-form-success role="status" hidden class="flex flex-wrap items-center gap-3 text-base text-foreground">
+            Profil enregistré.
+            <a href="/profile" class="link-underline font-semibold text-foreground">Voir mon profil</a>
+          </p>
+        </div>
+        <div class="md:w-64">
+          <SubmitButton>Enregistrer</SubmitButton>
+        </div>
+      </div>
     </form>
   </main>
 </Layout>
