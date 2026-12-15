@@ -4,12 +4,28 @@ import { readSessionCookie } from "./current-user";
 export type PreferenceOption = { id: string; category: string; label: string };
 
 export type Profile = {
-  user: { id: string; displayName: string; email: string; createdAt: string };
+  user: {
+    id: string;
+    displayName: string;
+    email: string;
+    createdAt: string;
+    bio: string | null;
+    homeCountry: string | null;
+    preferredLanguage: string;
+    hasAvatar: boolean;
+  };
   preferences: { options: PreferenceOption[]; selectedIds: string[] };
 };
 
 export type PublicProfile = {
-  user: { id: string; displayName: string; createdAt: string };
+  user: {
+    id: string;
+    displayName: string;
+    createdAt: string;
+    bio: string | null;
+    homeCountry: string | null;
+    hasAvatar: boolean;
+  };
   preferences: PreferenceOption[];
 };
 

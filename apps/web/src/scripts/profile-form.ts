@@ -6,7 +6,13 @@ const networkErrorMessage = "Impossible de joindre le serveur. Réessayez.";
 const fallbackErrorMessage = "Une erreur est survenue. Réessayez.";
 const unauthorizedStatus = 401;
 
-type ProfilePayload = { displayName: string; preferenceIds: string[] };
+type ProfilePayload = {
+  displayName: string;
+  bio: string;
+  homeCountry: string;
+  preferredLanguage: string;
+  preferenceIds: string[];
+};
 type SaveResult = { ok: true } | { ok: false; status: number; message: string };
 
 export function initProfileForm(): void {
@@ -63,6 +69,9 @@ function readPayload(form: HTMLFormElement): ProfilePayload {
   const data = new FormData(form);
   return {
     displayName: String(data.get("displayName") ?? ""),
+    bio: String(data.get("bio") ?? ""),
+    homeCountry: String(data.get("homeCountry") ?? ""),
+    preferredLanguage: String(data.get("preferredLanguage") ?? "fr"),
     preferenceIds: data.getAll("preferenceIds").map(String),
   };
 }

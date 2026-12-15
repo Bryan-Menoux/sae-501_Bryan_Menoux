@@ -50,6 +50,10 @@ const pageTitle = profile ? `${profile.user.displayName} · Altitudes` : "Profil
                 <h1 class="break-words font-heading text-4xl leading-none font-black uppercase md:text-[length:var(--text-h2-size)]">
                   {profile.user.displayName}
                 </h1>
+                {profile.user.homeCountry && (
+                  <p class="text-muted-foreground">Pays : <span class="font-semibold text-foreground">{profile.user.homeCountry}</span></p>
+                )}
+                {profile.user.bio && <p class="max-w-prose pt-2 text-base text-foreground">{profile.user.bio}</p>}
               </div>
             </div>
             <p class="flex items-baseline gap-3 md:flex-col md:items-end md:gap-0">
