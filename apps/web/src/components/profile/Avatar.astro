@@ -1,0 +1,22 @@
+---
+interface Props {
+  src: string | null;
+  initial: string;
+}
+
+const { src, initial } = Astro.props;
+---
+
+<div
+  data-avatar-frame
+  aria-hidden="true"
+  class="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary"
+>
+  {
+    src ? (
+      <img src={src} alt="" class="size-full object-cover" />
+    ) : (
+      <span data-profile-initial class="font-heading text-3xl font-black text-secondary-foreground">{initial}</span>
+    )
+  }
+</div>

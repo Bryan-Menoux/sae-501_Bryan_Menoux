@@ -1,7 +1,9 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import Avatar from "../../components/profile/Avatar.astro";
 import { getCurrentUser } from "../../lib/current-user";
 import { getUserProfile } from "../../lib/profile";
+import { apiBaseUrl } from "../../scripts/api-client";
 
 const viewer = await getCurrentUser(Astro.request);
 if (viewer === null) {
@@ -21,6 +23,7 @@ const groups = categories.map((category) => ({
   options: options.filter((option) => option.category === category),
 }));
 const isOwnProfile = profile !== null && profile.user.id === viewer.id;
+const avatarUrl = profile?.user.hasAvatar ? `${apiBaseUrl}/profile/${profile.user.id}/avatar` : null;
 const memberSince = profile
   ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" }).format(new Date(profile.user.createdAt))
   : "";
@@ -41,10 +44,7 @@ const pageTitle = profile ? `${profile.user.displayName} · Altitudes` : "Profil
         <>
           <header class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
             <div class="flex min-w-0 items-center gap-5">
-              <span
-                aria-hidden="true"
-                class="flex size-16 shrink-0 items-center justify-center rounded-full bg-secondary font-heading text-3xl font-black text-secondary-foreground"
-              >{initial}</span>
+              <Avatar src={avatarUrl} initial={initial} />
               <div class="flex min-w-0 flex-col gap-1">
                 <p class="text-sm text-muted-foreground">Membre depuis le {memberSince}</p>
                 <h1 class="break-words font-heading text-4xl leading-none font-black uppercase md:text-[length:var(--text-h2-size)]">

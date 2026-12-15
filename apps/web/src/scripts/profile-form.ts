@@ -1,4 +1,4 @@
-import { apiBaseUrl } from "./api-client";
+import { apiBaseUrl, isErrorBody } from "./api-client";
 
 const profilePath = "/profile";
 const loginPath = "/login";
@@ -92,10 +92,6 @@ async function saveProfile(payload: ProfilePayload): Promise<SaveResult> {
   } catch {
     return { ok: false, status: 0, message: networkErrorMessage };
   }
-}
-
-function isErrorBody(body: unknown): body is { error: string } {
-  return typeof body === "object" && body !== null && "error" in body && typeof body.error === "string";
 }
 
 function setBusy(form: HTMLFormElement, busy: boolean): void {
