@@ -29,7 +29,7 @@ function bindAuthForm(formId: string, endpoint: string, onSuccess: () => void): 
 
     setErrorMessage(form, undefined);
     setBusy(form, true);
-    const result = await postJson(endpoint, readPayload(form));
+    const result = await submitJson(endpoint, readPayload(form));
 
     if (result.ok) {
       onSuccess();
@@ -50,7 +50,7 @@ function readPayload(form: HTMLFormElement): Payload {
   return payload;
 }
 
-async function postJson(path: string, payload: Payload): Promise<SubmitResult> {
+async function submitJson(path: string, payload: Payload): Promise<SubmitResult> {
   try {
     const response = await fetch(`${apiBaseUrl}${path}`, {
       method: "POST",
