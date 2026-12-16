@@ -1,0 +1,67 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PreferenceGroups from "../../components/profile/PreferenceGroups.astro";
+import ProfileHeader from "../../components/profile/ProfileHeader.astro";
+import { getCurrentUser } from "../../lib/current-user";
+import { countryName } from "../../lib/countries";
+import { getUserProfile } from "../../lib/profile";
+import { groupPreferences } from "../../lib/preferences";
+import { apiBaseUrl } from "../../scripts/api-client";
+
+const viewer = await getCurrentUser(Astro.request);
+if (viewer === null) {
+  return Astro.redirect("/login");
+}
+
+const profile = await getUserProfile(Astro.request, Astro.params.id ?? "");
+if (profile === null) {
+  Astro.response.status = 404;
+}
+
+const isOwnProfile = profile !== null && profile.user.id === viewer.id;
+const options = profile?.preferences ?? [];
+const memberSince = profile
+  ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" }).format(new Date(profile.user.createdAt))
+  : "";
+const initial = profile ? profile.user.displayName.trim().charAt(0).toUpperCase() : "";
+const avatarUrl = profile?.user.hasAvatar ? `${apiBaseUrl}/profile/${profile.user.id}/avatar` : null;
+const country = profile?.user.homeCountry ? countryName(profile.user.homeCountry) : null;
+const pageTitle = profile ? `${profile.user.displayName} · Altitudes` : "Profil introuvable · Altitudes";
+---
+
+<Layout title={pageTitle}>
+  <main class="flex flex-col gap-12 pb-16">
+    {
+      profile === null ? (
+        <section class="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 py-12 md:px-8">
+          <h1 class="font-heading text-4xl leading-none font-black uppercase">Profil introuvable</h1>
+          <p class="text-muted-foreground">Ce profil n’existe pas ou n’est plus disponible.</p>
+          <a href="/" class="link-underline w-fit font-semibold text-foreground">Retour à l’accueil</a>
+        </section>
+      ) : (
+        <>
+          <ProfileHeader
+            displayName={profile.user.displayName}
+            initial={initial}
+            avatarUrl={avatarUrl}
+            memberSince={memberSince}
+            countryName={country}
+            bio={profile.user.bio}
+            preferenceCount={options.length}
+            editHref={isOwnProfile ? "/profile/edit" : null}
+          />
+          <section class="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 md:px-8">
+            <h2 class="font-heading text-2xl font-black uppercase">Préférences de voyage</h2>
+            {
+              options.length === 0 ? (
+                <p class="text-muted-foreground">Aucune préférence choisie pour l’instant.</p>
+              ) : (
+                <PreferenceGroups groups={groupPreferences(options)} />
+              )
+            }
+          </section>
+        </>
+      )
+    }
+  </main>
+</Layout>

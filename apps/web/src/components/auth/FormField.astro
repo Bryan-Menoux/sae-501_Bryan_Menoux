@@ -6,9 +6,10 @@ interface Props {
   autocomplete: string;
   hint?: string;
   minlength?: number;
+  value?: string;
 }
 
-const { id, label, type, autocomplete, hint, minlength } = Astro.props;
+const { id, label, type, autocomplete, hint, minlength, value } = Astro.props;
 const hintId = `${id}-hint`;
 ---
 
@@ -21,8 +22,9 @@ const hintId = `${id}-hint`;
     autocomplete={autocomplete}
     required
     minlength={minlength}
+    value={value}
     aria-describedby={hint ? hintId : undefined}
-    class="h-12 w-full rounded-lg border border-input bg-background px-4 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    class="h-12 w-full rounded-lg border border-input bg-background px-4 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent"
   />
   {hint && <p id={hintId} class="text-sm text-muted-foreground">{hint}</p>}
 </div>

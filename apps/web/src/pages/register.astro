@@ -28,14 +28,12 @@ const passwordMinLength = 8;
 
   <p class="mt-8 text-center">
     Déjà un compte ? 
-    <a href="/login" data-link-underline class="font-semibold text-foreground underline underline-offset-4 ml-1">Se connecter</a>
+    <a href="/login" class="link-underline ml-1 font-semibold text-foreground">Se connecter</a>
   </p>
 </AuthLayout>
 
 <script>
-  import { initLinkUnderlines } from "../scripts/link-underline";
   import { initRegisterForm } from "../scripts/auth-forms";
 
-  initLinkUnderlines();
   initRegisterForm();
 </script>

@@ -1,0 +1,45 @@
+---
+import { getCurrentUser } from "../../lib/current-user";
+import userIcon from "../../assets/svg/utilisateur.svg?raw";
+import MobileMenu from "./MobileMenu.astro";
+
+const user = await getCurrentUser(Astro.request);
+const navLinkClass =
+  "relative inline-block text-sm font-semibold text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-1 after:origin-right after:scale-x-0 after:bg-accent after:content-[''] after:transition-transform after:duration-500 after:ease-out motion-reduce:after:transition-none hover:after:origin-left hover:after:scale-x-100 md:text-base";
+---
+
+<header class="sticky top-0 z-50 bg-background flex flex-wrap items-center justify-between gap-3 px-4 py-4 md:px-8">
+  <a
+    href="/"
+    class="relative z-50 inline-block pb-3 font-heading text-4xl font-black uppercase sm:text-3xl md:text-5xl text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-2 after:origin-right after:scale-x-0 after:bg-accent after:content-[''] after:transition-transform after:duration-500 after:ease-out motion-reduce:after:transition-none hover:after:origin-left hover:after:scale-x-100"
+  >
+    Etavia
+  </a>
+  {user ? (
+    <>
+      <nav class="hidden items-center gap-6 lg:flex" aria-label="Navigation principale">
+        <a href="/trips" class={navLinkClass}>Voyages</a>
+        <a href="/invitations" class={navLinkClass}>Invitations</a>
+        <a
+          href="/profile"
+          class="btn-primary size-10 shrink-0 rounded-full p-0"
+          aria-label="Profil"
+        >
+          <span
+            class="inline-block size-5 shrink-0 text-white"
+            aria-hidden="true"
+            set:html={userIcon}
+          />
+        </a>
+      </nav>
+      <MobileMenu />
+    </>
+  ) : (
+    <a
+      href="/login"
+      class="rounded-lg btn-primary px-4 py-2 h-fit text-sm font-semibold"
+    >
+      Connexion
+    </a>
+  )}
+</header>

@@ -18,14 +18,12 @@ import SubmitButton from "../components/auth/SubmitButton.astro";
 
   <p class="mt-8 text-center">
     Pas encore de compte ? 
-    <a href="/register" data-link-underline class="font-semibold text-foreground underline underline-offset-4 ml-1">Créer un compte</a>
+    <a href="/register" class="link-underline ml-1 font-semibold text-foreground">Créer un compte</a>
   </p>
 </AuthLayout>
 
 <script>
-  import { initLinkUnderlines } from "../scripts/link-underline";
   import { initLoginForm } from "../scripts/auth-forms";
 
-  initLinkUnderlines();
   initLoginForm();
 </script>

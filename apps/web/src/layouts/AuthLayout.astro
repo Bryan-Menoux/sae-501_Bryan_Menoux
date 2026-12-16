@@ -1,5 +1,6 @@
 ---
 import Layout from "./Layout.astro";
+import roadImage from "../assets/img/road-forest.webp";
 
 interface Props {
   title: string;
@@ -8,16 +9,20 @@ interface Props {
 const { title } = Astro.props;
 ---
 
-<Layout title={title}>
+<Layout title={title} showHeader={false}>
   <main class="grid min-h-dvh grid-cols-1 lg:grid-cols-2">
-    <aside class="hidden flex-col justify-between bg-primary p-12 text-primary-foreground lg:flex">
-      <p class="font-heading text-4xl font-black uppercase">Altitudes</p>
+    <aside class="relative hidden flex-col justify-between overflow-hidden bg-black p-12 text-primary-foreground lg:flex">
+      <div class="absolute inset-x-0 top-1/2 aspect-square -translate-y-1/2">
+        <img src={roadImage.src} alt="" class="size-full object-cover" />
+        <div class="absolute inset-0 bg-black/60"></div>
+      </div>
+      <a href="/" class="relative inline-block self-start pb-3 font-heading text-6xl font-black uppercase after:absolute after:inset-x-0 after:bottom-0 after:h-2 after:origin-right after:scale-x-0 after:bg-accent after:content-[''] after:transition-transform after:duration-500 after:ease-out motion-reduce:after:transition-none hover:after:origin-left hover:after:scale-x-100">Etavia</a>
       <p class="max-w-md text-lg">
         Un itinéraire partagé avec tes compagnons de voyage : vols, trains, bus, ferry, taxi et budget de chacun.
       </p>
     </aside>
     <section class="flex min-h-dvh flex-col items-center justify-center gap-8 px-4 py-10 md:px-8">
-      <p class="font-heading text-3xl font-black uppercase lg:hidden">Altitudes</p>
+      <a href="/" class="relative inline-block self-start pb-2 font-heading text-3xl font-black uppercase after:absolute after:inset-x-0 after:bottom-0 after:h-1 after:origin-right after:scale-x-0 after:bg-primary after:content-[''] after:transition-transform after:duration-500 after:ease-out motion-reduce:after:transition-none hover:after:origin-left hover:after:scale-x-100 lg:hidden">Etavia</a>
       <div class="w-full max-w-md rounded-xl border border-border bg-card p-6 text-card-foreground shadow-card md:p-10">
         <slot />
       </div>

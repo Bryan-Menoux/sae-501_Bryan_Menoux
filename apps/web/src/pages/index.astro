@@ -3,20 +3,5 @@ import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout>
-  <main class="flex min-h-dvh flex-col items-center justify-center gap-4 p-8">
-    <button type="button" class="btn-primary">Principal</button>
-    <button type="button" class="btn-secondary">Secondaire</button>
-    <button type="button" class="btn-accent">Accent</button>
-    <button type="button" class="btn-destructive">Destructif</button>
-    <button type="button" class="btn-outline">Contour</button>
-    <button type="button" class="btn-ghost">Fantôme</button>
-    <button type="button" class="btn-cancel">Annuler</button>
-    <button type="button" data-logout class="btn-primary">Se déconnecter</button>
-  </main>
+  <main class="flex min-h-dvh flex-col items-center justify-center gap-4 p-8"></main>
 </Layout>
-
-<script>
-  import { initLogoutButton } from "../scripts/logout";
-
-  initLogoutButton();
-</script>

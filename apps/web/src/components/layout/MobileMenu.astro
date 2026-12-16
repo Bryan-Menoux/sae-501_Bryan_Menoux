@@ -1,0 +1,38 @@
+---
+const menuLinkClass =
+  "relative inline-block font-heading text-4xl font-black uppercase text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-1.5 after:origin-right after:scale-x-0 after:bg-accent after:content-[''] after:transition-transform after:duration-500 after:ease-out motion-reduce:after:transition-none hover:after:origin-left hover:after:scale-x-100";
+---
+
+<div class="lg:hidden">
+  <button
+    type="button"
+    class="relative z-50 flex size-11 items-center justify-center"
+    aria-expanded="false"
+    aria-controls="mobile-menu"
+    aria-label="Ouvrir le menu"
+    data-menu-toggle
+  >
+    <span class="flex w-6 flex-col gap-2" aria-hidden="true">
+      <span class="block h-0.5 bg-foreground" data-menu-line></span>
+      <span class="block h-0.5 bg-foreground" data-menu-line></span>
+      <span class="block h-0.5 bg-foreground" data-menu-line></span>
+    </span>
+  </button>
+  <div
+    id="mobile-menu"
+    class="invisible fixed inset-0 z-40 bg-background px-6 pt-28 pb-10"
+    data-menu-panel
+  >
+    <nav class="flex flex-col gap-8" aria-label="Navigation mobile">
+      <a href="/trips" class={menuLinkClass} data-menu-item>Voyages</a>
+      <a href="/invitations" class={menuLinkClass} data-menu-item>Invitations</a>
+      <a href="/profile" class={menuLinkClass} data-menu-item>Profil</a>
+    </nav>
+  </div>
+</div>
+
+<script>
+  import { initMobileMenu } from "../../scripts/mobile-menu";
+
+  initMobileMenu();
+</script>

@@ -1,7 +1,8 @@
 ---
 import "../styles/global.css";
+import Header from "../components/layout/Header.astro";
 
-const { title = "Altitudes" } = Astro.props;
+const { title = "Altitudes", showHeader = true } = Astro.props;
 ---
 
 <!doctype html>
@@ -12,9 +13,12 @@ const { title = "Altitudes" } = Astro.props;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
+    <link rel="preload" href="/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/barlow-condensed-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
   </head>
   <body>
+    {showHeader && <Header />}
     <slot />
   </body>
 </html>

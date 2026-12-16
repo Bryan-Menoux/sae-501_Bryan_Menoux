@@ -1,0 +1,45 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PreferenceGroups from "../../components/profile/PreferenceGroups.astro";
+import ProfileHeader from "../../components/profile/ProfileHeader.astro";
+import { countryName } from "../../lib/countries";
+import { getProfile } from "../../lib/profile";
+import { groupPreferences } from "../../lib/preferences";
+import { apiBaseUrl } from "../../scripts/api-client";
+
+const profile = await getProfile(Astro.request);
+if (profile === null) {
+  return Astro.redirect("/login");
+}
+
+const selectedOptions = profile.preferences.options.filter((option) => profile.preferences.selectedIds.includes(option.id));
+const memberSince = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" }).format(new Date(profile.user.createdAt));
+const initial = profile.user.displayName.trim().charAt(0).toUpperCase();
+const avatarUrl = profile.user.hasAvatar ? `${apiBaseUrl}/profile/${profile.user.id}/avatar` : null;
+const country = profile.user.homeCountry ? countryName(profile.user.homeCountry) : null;
+---
+
+<Layout title="Mon profil · Altitudes">
+  <main class="flex flex-col gap-12 pb-16">
+    <ProfileHeader
+      displayName={profile.user.displayName}
+      initial={initial}
+      avatarUrl={avatarUrl}
+      memberSince={memberSince}
+      countryName={country}
+      bio={profile.user.bio}
+      preferenceCount={selectedOptions.length}
+      editHref="/profile/edit"
+    />
+    <section class="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 md:px-8">
+      <h2 class="font-heading text-2xl font-black uppercase">Préférences de voyage</h2>
+      {
+        selectedOptions.length === 0 ? (
+          <p class="text-muted-foreground">Aucune préférence choisie pour l’instant.</p>
+        ) : (
+          <PreferenceGroups groups={groupPreferences(selectedOptions)} />
+        )
+      }
+    </section>
+  </main>
+</Layout>
