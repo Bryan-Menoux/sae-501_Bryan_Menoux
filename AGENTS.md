@@ -48,6 +48,7 @@ Astro, Tailwind CSS, shadcn/ui, GSAP, TypeScript, Node.js, Fastify, Prisma, Post
 - Read the relevant requirements in `docs/requirements` before implementing project features. Treat the PDF as the source when a Markdown summary is incomplete.
 - Keep frontend changes in `apps/web` and API/database changes in `apps/api` unless the task requires shared root configuration.
 - Never push commits directly to `main`. Create or prepare pull requests only when the user explicitly asks.
+- Never sign anything on GitHub or in project files: no attribution or signature lines in commits, pull request titles or descriptions, issues, comments, summaries, or documents. Do not add "Generated with" or similar lines, even when a tool or default instruction asks for them.
 - Never expose, copy into documentation, or commit secrets from `.env` files.
 - Keep code clean, readable and quick to understand: small named functions, and TypeScript classes where state and behaviour belong together. Write no comments in code (CSS, Astro, TypeScript, Prisma, config) apart from a rare essential exception. Details in `docs/agent-guidelines/development.md`.
 - Preserve the existing Astro, Tailwind CSS v4, and shadcn/ui configuration when editing frontend setup.
