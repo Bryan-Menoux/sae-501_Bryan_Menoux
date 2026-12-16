@@ -7,7 +7,7 @@ const database = createDatabase(config.databaseUrl);
 const app = await buildApp(config, database);
 
 try {
-  await app.listen({ host: '0.0.0.0', port: config.port });
+  await app.listen({ host: '127.0.0.1', port: config.port });
 } catch (error) {
   app.log.error(error);
   process.exit(1);
