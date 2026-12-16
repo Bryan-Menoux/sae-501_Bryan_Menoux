@@ -1,3 +1,15 @@
+@property --frame-thickness {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+}
+
+@property --frame-radius {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+}
+
 :root {
     --etavia-neige: #f3f1e7;
     --etavia-brume: #afc8c7;
@@ -52,8 +64,19 @@
 
     --radius: 0.625rem;
 
+    --frame-share: 52%;
+    --frame-thickness: 0.75rem;
+    --frame-radius: calc(var(--radius) * 2);
+
     --elevation-card: 0 1px 2px color-mix(in oklab, var(--etavia-nuit) 6%, transparent),
         0 6px 14px -8px color-mix(in oklab, var(--etavia-nuit) 14%, transparent);
     --elevation-raised: 0 2px 4px color-mix(in oklab, var(--etavia-nuit) 6%, transparent),
         0 18px 32px -14px color-mix(in oklab, var(--etavia-nuit) 20%, transparent);
+}
+
+@media (min-width: 64rem) {
+    :root {
+        --frame-thickness: 1.25rem;
+        --frame-radius: calc(var(--radius) * 2.8);
+    }
 }

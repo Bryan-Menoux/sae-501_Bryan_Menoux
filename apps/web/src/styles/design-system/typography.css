@@ -88,3 +88,21 @@
         line-height: var(--text-body-leading);
     }
 }
+
+@layer components {
+    .title-highlight {
+        display: inline-block;
+        padding-inline: 0.75rem;
+        border-radius: var(--radius-lg);
+        background-color: var(--accent);
+    }
+
+    .frame-label {
+        --tw-leading: 1;
+        font-family: var(--font-heading);
+        font-weight: 900;
+        line-height: 1;
+        text-transform: uppercase;
+        color: var(--accent-foreground);
+    }
+}
