@@ -1,0 +1,45 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Page introuvable · Etavia">
+  <main class="mx-auto flex min-h-[70vh] w-full max-w-4xl flex-col items-center justify-center gap-8 px-4 py-10 text-center md:px-8">
+    <h1 class="not-found-digits font-heading font-black leading-none" aria-label="404" data-not-found-digits>404</h1>
+    <div class="flex flex-col items-center gap-6">
+      <p class="font-heading text-[length:var(--text-h3-size)] leading-[var(--text-h3-leading)] font-black uppercase" data-not-found-title>
+        Où partons-nous ensuite ?
+      </p>
+      <a href="/" class="btn-primary rounded-lg px-6 py-3 text-sm font-semibold">
+        Retour à l’accueil
+      </a>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .not-found-digits {
+    font-size: 11rem;
+  }
+
+  .not-found-digits :global(.digit-char) {
+    background-image: url("../assets/img/forest-fog.webp");
+    background-size: var(--photo-size) auto;
+    background-position: var(--photo-x) var(--photo-y);
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  @media (min-width: 768px) {
+    .not-found-digits {
+      font-size: 24rem;
+    }
+  }
+</style>
+
+<script>
+  import { initNotFoundAnimation } from "../scripts/not-found";
+
+  initNotFoundAnimation();
+</script>
