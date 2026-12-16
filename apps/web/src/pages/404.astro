@@ -1,10 +1,23 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import forestVideo from "../assets/video/forest-fog-motion.webm";
 ---
 
 <Layout title="Page introuvable · Etavia">
   <main class="mx-auto flex min-h-[70vh] w-full max-w-4xl flex-col items-center justify-center gap-8 px-4 py-10 text-center md:px-8">
-    <h1 class="not-found-digits font-heading font-black leading-none" aria-label="404" data-not-found-digits>404</h1>
+    <video
+      src={forestVideo}
+      class="pointer-events-none absolute h-px w-px opacity-0"
+      muted
+      loop
+      playsinline
+      preload="auto"
+      aria-hidden="true"
+      data-not-found-video></video>
+    <h1 class="not-found-digits relative font-heading font-black leading-none" aria-label="404" data-not-found-digits>
+      404
+      <canvas class="absolute inset-0 size-full" aria-hidden="true" data-not-found-canvas></canvas>
+    </h1>
     <div class="flex flex-col items-center gap-6">
       <p class="font-heading text-[length:var(--text-h3-size)] leading-[var(--text-h3-leading)] font-black uppercase" data-not-found-title>
         Où partons-nous ensuite ?
@@ -19,15 +32,6 @@ import Layout from "../layouts/Layout.astro";
 <style>
   .not-found-digits {
     font-size: 11rem;
-  }
-
-  .not-found-digits :global(.digit-char) {
-    background-image: url("../assets/img/forest-fog.webp");
-    background-size: var(--photo-size) auto;
-    background-position: var(--photo-x) var(--photo-y);
-    background-repeat: no-repeat;
-    -webkit-background-clip: text;
-    background-clip: text;
     color: transparent;
   }
 
