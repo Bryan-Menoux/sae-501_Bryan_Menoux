@@ -1,5 +1,6 @@
 ---
 import Avatar from "./Avatar.astro";
+import BtnLogout from "../../components/auth/BtnLogout.astro";
 
 interface Props {
   displayName: string;
@@ -12,40 +13,64 @@ interface Props {
   editHref: string | null;
 }
 
-const { displayName, initial, avatarUrl, memberSince, countryName, bio, preferenceCount, editHref } = Astro.props;
+const {
+  displayName,
+  initial,
+  avatarUrl,
+  memberSince,
+  countryName,
+  bio,
+  preferenceCount,
+  editHref,
+} = Astro.props;
+const countryLabel = countryName ?? "Non renseigné";
 ---
 
 <header class="flex flex-col">
-  <div class="h-36 bg-secondary md:h-56" aria-hidden="true"></div>
-  <div class="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 md:px-8">
-    <div class="-mt-14 flex items-end justify-between gap-4 md:-mt-20">
+  <div class="h-32 bg-secondary md:h-48" aria-hidden="true"></div>
+  <div class="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 md:px-8">
+    <div class="-mt-16 flex flex-col items-center gap-5 md:-mt-20 md:flex-row md:items-end md:justify-between">
       <div class="rounded-full border-4 border-background bg-background">
         <Avatar src={avatarUrl} initial={initial} size="xl" />
       </div>
-      {
-        editHref && (
+      {editHref && (
+        <div class="flex items-center gap-2">
+          <BtnLogout />
           <a
             href={editHref}
-            class="btn-outline mb-2 inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold"
+            class="btn-outline inline-flex items-center px-4 py-2 h-fit text-sm font-semibold"
           >
             Modifier le profil
           </a>
-        )
-      }
+        </div>
+      )}
     </div>
 
-    <div class="flex flex-col gap-2">
-      <h1 class="break-words font-heading text-4xl leading-none font-black uppercase md:text-6xl">{displayName}</h1>
-      <p class="text-sm text-muted-foreground">
-        Membre depuis le {memberSince}{countryName && <span> · {countryName}</span>}
-      </p>
-      {bio && <p class="max-w-prose pt-2 text-base whitespace-pre-line text-foreground">{bio}</p>}
+    <div class="flex flex-col items-center gap-3 text-center md:items-start md:text-left">
+      <h1 class="break-words font-heading text-4xl leading-none font-black uppercase md:text-6xl">
+        {displayName}
+      </h1>
+      {bio && (
+        <p class="max-w-prose text-base whitespace-pre-line text-foreground">
+          {bio}
+        </p>
+      )}
     </div>
 
-    <dl class="flex gap-10 rounded-xl bg-card p-5">
-      <div class="flex flex-col gap-1">
-        <dt class="text-sm text-muted-foreground">Préférences</dt>
-        <dd class="font-heading text-3xl leading-none font-black text-foreground" data-selected-count>{preferenceCount}</dd>
+    <dl class="flex w-full flex-col divide-y divide-border rounded-xl border border-border bg-card shadow-card">
+      <div class="flex items-center justify-between gap-4 px-5 py-4">
+        <dt class="text-sm text-muted-foreground">Membre depuis</dt>
+        <dd class="text-sm font-semibold text-foreground">{memberSince}</dd>
+      </div>
+      <div class="flex items-center justify-between gap-4 px-5 py-4">
+        <dt class="text-sm text-muted-foreground">Pays</dt>
+        <dd class="text-sm font-semibold text-foreground">{countryLabel}</dd>
+      </div>
+      <div class="flex items-center justify-between gap-4 px-5 py-4">
+        <dt class="text-sm text-muted-foreground">Préférences choisies</dt>
+        <dd class="font-heading text-2xl leading-none font-black text-foreground" data-selected-count>
+          {preferenceCount}
+        </dd>
       </div>
     </dl>
   </div>
