@@ -26,11 +26,10 @@ const photoClip = isLogin
   : "[clip-path:inset(var(--frame-thickness)_round_var(--frame-radius))] lg:[clip-path:inset(var(--frame-thickness)_var(--frame-thickness)_var(--frame-thickness)_calc(100%-var(--frame-share)+var(--frame-thickness))_round_var(--frame-radius))]";
 
 const labelClass = "frame-label invisible absolute top-0 left-0";
-const mainHeight = isLogin ? "min-h-dvh" : "";
 ---
 
 <Layout title={title} showHeader={false}>
-  <main data-auth-screen data-mode={mode} class={`relative bg-card text-card-foreground lg:min-h-[max(100dvh,44rem)] ${mainHeight}`}>
+  <main data-auth-screen data-mode={mode} class="relative min-h-dvh bg-card text-card-foreground lg:min-h-[max(100dvh,44rem)]">
     <div
       data-auth-stage
       class="pointer-events-none relative z-10 h-[clamp(12rem,33svh,19rem)] overflow-hidden lg:absolute lg:inset-0 lg:h-auto"
@@ -127,10 +126,17 @@ const mainHeight = isLogin ? "min-h-dvh" : "";
 
     [data-auth-screen][data-mode="register"] [data-auth-stage] {
       order: 2;
+      flex: 1 0 auto;
+      height: auto;
+      min-height: clamp(12rem, 33svh, 19rem);
     }
 
     [data-auth-screen][data-mode="register"] [data-auth-panel] {
       order: 1;
+    }
+
+    [data-auth-panel="register"] {
+      padding-bottom: 3.5rem;
     }
   }
 </style>
