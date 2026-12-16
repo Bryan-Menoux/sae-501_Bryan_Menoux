@@ -1,0 +1,59 @@
+import type { FastifyBaseLogger, FastifyReply } from 'fastify';
+import type { TripRole } from '../../../generated/prisma/client.js';
+import type { Database } from '../../db.js';
+
+export const notLoggedInMessage = 'Vous devez être connecté.';
+export const tripNotFoundMessage = 'Voyage introuvable.';
+const unexpectedErrorMessage = 'Une erreur est survenue. Réessayez plus tard.';
+
+export type TripAccess = {
+  userId: string;
+  role: TripRole;
+};
+
+type SessionRequest = {
+  session: { userId?: string | undefined };
+};
+
+type TripRequest = SessionRequest & {
+  params: { tripId: string };
+};
+
+export async function requireUserId(request: SessionRequest, reply: FastifyReply): Promise<string | undefined> {
+  const userId = request.session.userId;
+  if (userId === undefined) {
+    await reply.code(401).send({ error: notLoggedInMessage });
+  }
+  return userId;
+}
+
+export async function requireTripAccess(
+  database: Database,
+  request: TripRequest,
+  reply: FastifyReply,
+): Promise<TripAccess | undefined> {
+  const userId = await requireUserId(request, reply);
+  if (userId === undefined) {
+    return undefined;
+  }
+  const role = await findTripRole(database, request.params.tripId, userId);
+  if (role === null) {
+    await reply.code(404).send({ error: tripNotFoundMessage });
+    return undefined;
+  }
+  return { userId, role };
+}
+
+export function serverErrorBody(log: FastifyBaseLogger, error: unknown): { error: string } {
+  log.error(error);
+  return { error: unexpectedErrorMessage };
+}
+
+function findTripRole(database: Database, tripId: string, userId: string): Promise<TripRole | null> {
+  return database.tripMembership
+    .findFirst({
+      where: { tripId, userId, leftAt: null },
+      select: { role: true },
+    })
+    .then((membership) => membership?.role ?? null);
+}

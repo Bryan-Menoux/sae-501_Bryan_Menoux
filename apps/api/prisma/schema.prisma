@@ -19,6 +19,8 @@ model User {
   sessions     Session[]
   preferences  UserPreference[]
   avatar       UserAvatar?
+  ownedTrips   Trip[]           @relation("TripOwner")
+  memberships  TripMembership[]
 }
 
 model UserAvatar {
@@ -56,4 +58,33 @@ model Session {
   data      Json
   expiresAt DateTime @map("expires_at") @db.Timestamptz()
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+}
+
+enum TripRole {
+  OWNER
+  MEMBER
+}
+
+model Trip {
+  id          String           @id @default(uuid())
+  title       String
+  description String?          @db.Text
+  departureAt DateTime?        @map("departure_at") @db.Timestamptz()
+  ownerUserId String           @map("owner_user_id")
+  owner       User             @relation("TripOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz()
+  memberships TripMembership[]
+}
+
+model TripMembership {
+  id       String    @id @default(uuid())
+  tripId   String    @map("trip_id")
+  trip     Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  userId   String    @map("user_id")
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role     TripRole
+  joinedAt DateTime  @default(now()) @map("joined_at") @db.Timestamptz()
+  leftAt   DateTime? @map("left_at") @db.Timestamptz()
+
+  @@unique([tripId, userId])
 }
