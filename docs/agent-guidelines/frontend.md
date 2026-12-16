@@ -42,6 +42,15 @@ Ce guide décrit les méthodes générales à suivre dans `apps/web`. Les règle
 - Vérifier au minimum : titres à l'intérieur de leurs conteneurs, texte sans troncature, espacements réguliers, cibles cliquables assez grandes et libellés de formulaire visibles.
 - Signaler dans la réponse ce qui a été capturé et ce qui ne l'a pas été.
 
+## Images et médias
+
+- Convertir en WebP toute image fournie par l'utilisateur dans la conversation (JPEG, PNG ou autre) avant de l'utiliser, dans `apps/web/src/assets/img/` pour une image importée par Vite, ou `apps/web/public/` pour une URL directe. Ne jamais référencer le fichier original.
+- Qualité WebP : 80 à 82 pour les photos. Ne pas descendre sous 75, sous peine de voir les artefacts sur les zones de brume et de feuillage.
+- Dimensions : garder la taille source jusqu'à 2000 px de large. Au-delà, redimensionner à 2000 px de large pour une image de fond, en conservant le ratio.
+- Poids cible : moins de 400 Ko pour une image de fond plein écran. Si le fichier dépasse, réduire la qualité par paliers de 5 jusqu'à 75 minimum, puis redimensionner. Vérifier le poids final et le signaler dans la réponse.
+- Outil : utiliser `sharp`, déjà installé dans `apps/api`, en script ponctuel sans le committer. Ne pas ajouter de dépendance pour la conversion.
+- Nommer le fichier par son rôle (`forest-fog.webp`), jamais par son nom d'origine.
+
 ## Références officielles
 
 - [Astro middleware](https://docs.astro.build/en/guides/middleware/)
