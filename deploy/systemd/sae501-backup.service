@@ -1,0 +1,8 @@
+[Unit]
+Description=Sauvegarde PostgreSQL SAE501
+
+[Service]
+Type=oneshot
+User=deploy
+Group=deploy
+ExecStart=/home/deploy/sae501/deploy/scripts/backup-db.sh
