@@ -41,6 +41,7 @@ restart_services() {
   log "Redemarrage des services"
   sudo /usr/bin/systemctl restart sae501-api
   sudo /usr/bin/systemctl restart sae501-web
+  sudo /usr/bin/systemctl restart sae501-studio
 }
 
 wait_for_url() {
