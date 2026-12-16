@@ -1,29 +1,5 @@
 ---
 import AuthLayout from "../layouts/AuthLayout.astro";
-import FormError from "../components/auth/FormError.astro";
-import FormField from "../components/auth/FormField.astro";
-import SubmitButton from "../components/auth/SubmitButton.astro";
 ---
 
-<AuthLayout title="Connexion · Altitudes">
-  <h1 class="text-[length:var(--text-h3-size)] leading-[var(--text-h3-leading)]">Connexion</h1>
-  <p class="mt-3 text-muted-foreground">Retrouvez votre itinéraire partagé.</p>
-
-  <form id="login-form" class="mt-8 flex flex-col gap-5">
-    <FormField id="email" label="Email" type="email" autocomplete="email" />
-    <FormField id="password" label="Mot de passe" type="password" autocomplete="current-password" />
-    <FormError />
-    <SubmitButton>Se connecter</SubmitButton>
-  </form>
-
-  <p class="mt-8 text-center">
-    Pas encore de compte ? 
-    <a href="/register" class="link-underline ml-1 font-semibold text-foreground">Créer un compte</a>
-  </p>
-</AuthLayout>
-
-<script>
-  import { initLoginForm } from "../scripts/auth-forms";
-
-  initLoginForm();
-</script>
+<AuthLayout mode="login" />

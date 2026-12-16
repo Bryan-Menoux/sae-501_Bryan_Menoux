@@ -1,4 +1,4 @@
-# Design system « Altitudes »
+# Design system « Etavia »
 
 Décisions visuelles validées. Les valeurs réelles (couleurs, polices, échelle de texte) sont définies une seule fois dans `apps/web/src/styles/design-system/` ; ce document n'en recopie pas les valeurs.
 
@@ -7,6 +7,7 @@ Décisions visuelles validées. Les valeurs réelles (couleurs, polices, échell
 - Fichier Figma : https://www.figma.com/design/7gpRvkpeUJQrQE7M5JzTnW/SAE_501_Bryan_Menoux?node-id=0-1
 - Frame « Design system · Altitudes » : node 38:8. Palette d'origine : frame « Altitudes · Palette de couleurs », node 35:2.
 - Inspiration : Moodboard (node 2:3) et tableau Pinterest de référence https://fr.pinterest.com/bryanmenoux/sae-501/
+- Inspiration des découpes : affiches de voyage et de nature à photo encadrée d'une couleur franche, avec du texte logé dans des encoches arrondies.
 
 ## Où sont les valeurs
 
@@ -16,13 +17,14 @@ Décisions visuelles validées. Les valeurs réelles (couleurs, polices, échell
 | Échelle de texte H1 à H5 et corps, par breakpoint | `apps/web/src/styles/design-system/typography.css` |
 | Ordre d'import du système | `apps/web/src/styles/design-system/index.css` |
 | Mapping vers Tailwind v4 (polices, rayons) | `apps/web/src/styles/global.css` (bloc `@theme inline`) |
+| Épaisseur du cadre et rayon des découpes, par breakpoint | `apps/web/src/styles/design-system/tokens.css` (`--frame-thickness`, `--frame-radius`) |
 
 ## Choix validés
 
 - **Palette** : cinq couleurs de la frame Figma. Le texte courant est Nuit alpine sur fond clair. Le rouge est uniquement Vermillon.
-- **Titres** : Barlow Condensed Black. Condensée et très grasse.
+- **Titres** : Barlow Condensed Black. Condensée et très grasse. Sur les écrans à découpes, le titre de page est en capitales et porte un surlignage Lichen (`bg-accent`, `rounded-lg`) (classe `title-highlight`) sur un seul mot : le mot unique du titre (« Connexion ») ou son mot clé (« Créer un **compte** »).
 - **Corps et interface** : Nunito. Arrondie et fluide.
-- **Forme** : une seule unité de rayon, dans `tokens.css` (`--radius`). Tous les rayons sont dérivés de cette valeur dans `global.css`. Les boutons, champs et alertes utilisent `rounded-lg`, les cartes et panneaux `rounded-xl`, et les pastilles `rounded-full`.
+- **Forme** : une seule unité de rayon, dans `tokens.css` (`--radius`). Tous les rayons sont dérivés de cette valeur dans `global.css`. Les boutons, champs et alertes utilisent `rounded-lg`, les cartes et panneaux `rounded-xl`, les pastilles `rounded-full` et les photos découpées `--frame-radius`.
 - **Destructif** : fond Vermillon, traits et icônes Vermillon. Le texte d'erreur reste en Nuit alpine, pour garder le contraste AAA.
 
 ## Fonds et blancs
@@ -32,6 +34,20 @@ Le fond de page et les cartes sont des blancs cassés, sans blanc pur. Recherche
 - **Fond de page** : blanc cassé hors palette, teinte de Neige. Ce n'est pas une valeur de la frame Figma.
 - **Cartes** : blanc cassé un cran plus clair que le fond, avec une bordure.
 - **Neige** : réservé aux surfaces atténuées et à la barre latérale.
+
+## Découpes
+
+Signature visuelle du projet : une photo posée dans un cadre Lichen, dont les bords sont creusés d'encoches qui accueillent du texte. Implémentation de référence : la connexion et l'inscription (`apps/web/src/layouts/AuthLayout.astro`, tracé dans `apps/web/src/scripts/auth-clip.ts`).
+
+- **Composition** : écran plein. Le visuel occupe un peu plus d'une moitié, bord à bord, sans marge extérieure, ombre ni carte autour. L'autre moitié est en `bg-card` et porte le contenu. Sur mobile et tablette, le visuel devient un bandeau au-dessus du contenu.
+- **Cadre** : `bg-accent` (Lichen), d'épaisseur `--frame-thickness`.
+- **Photo** : lumineuse, sans voile ni assombrissement. Le texte ne se pose pas sur la photo, il va dans une encoche.
+- **Vidéo** : la photo peut être animée par une boucle muette, à caméra fixe et au mouvement lent, avec un rendu par format (ordinateur, puis mobile et tablette) et sa première frame en image de chargement. Avec `prefers-reduced-motion`, seule l'image fixe est affichée et la vidéo n'est pas téléchargée. Implémentation : `apps/web/src/scripts/auth-transition.ts`. La vidéo est fournie en WebM uniquement ; si elle ne peut pas être lue, l'image de chargement reste affichée.
+- **Encoches** : chacune contient du texte, jamais d'encoche vide ou décorative. Sa taille suit celle de son contenu. Tous les angles, rentrants comme sortants, sont des arcs de rayon `--frame-radius`.
+- **Placement** : encoches alternées, aux angles et sur les côtés. La marque « Etavia » occupe l'encoche de l'angle haut. Quatre encoches au maximum sur ordinateur, deux (les angles) sur mobile et tablette.
+- **Texte des encoches** : classe `frame-label`. Barlow Condensed Black, capitales, interligne serré, `text-accent-foreground`, deux lignes au maximum.
+- **Symétrie** : quand le visuel change de côté, toute la composition est mise en miroir, encoches comprises. Le texte, lui, ne l'est pas.
+- **Lien sur Lichen** : classes `link-reveal link-reveal-on-accent`. Pas de barre au repos. Au survol et au focus, une barre Nuit alpine (`--primary`) se déploie de gauche à droite en 500 ms. Une barre Lichen y serait invisible.
 
 ## Élévations
 
@@ -55,6 +71,7 @@ Texte courant : 7:1 minimum. Grand texte (14 pt gras ou 18 pt, soit 18,67 px en 
 | Texte Neige / bouton primaire Nuit alpine | 13,42:1 | AAA |
 | Texte Nuit alpine / bouton secondaire Brume | 8,62:1 | AAA |
 | Texte Nuit alpine / bouton accent Lichen | 10,91:1 | AAA |
+| Texte Nuit alpine / cadre Lichen des découpes | 10,91:1 | AAA |
 | Texte fond / bouton destructif Vermillon, en gras à 18,67 px | 4,54:1 | AAA pour grand texte uniquement |
 | Trait Vermillon / fond (élément graphique) | 4,54:1 | 3:1 requis, OK |
 
@@ -65,7 +82,7 @@ Lichen sur carte blanche ne fait que 1,4:1. Il ne doit donc jamais servir de tra
 ## Règles d'usage
 
 - Mobile d'abord : les tailles de base sont mobiles, puis `md:` (tablette) et `lg:` (ordinateur) les agrandissent. Les valeurs ordinateur reprennent la frame Figma.
-- **Interactions** : `interactions.css` pose le curseur main sur tout ce qui réagit au clic, le curseur interdit sur les éléments désactivés, et des transitions communes (150 ms). Le mouvement est réduit pour les utilisateurs qui le demandent (`prefers-reduced-motion`). Les cartes cliquables ne bougent pas au survol : seule l'ombre passe au niveau relevé, en 300 ms. Seuls les boutons se soulèvent.. **Focus** : tout élément au focus clavier reçoit un contour Lichen (`--accent`) de 2 px, décalé de 2 px (`:focus-visible` dans `interactions.css`). Les boutons n'ont plus de règle de focus propre. **Liens** (classe `link-underline`, dans `interactions.css`) : au repos, une barre de soulignement Nuit alpine (`--primary`) reste visible sous le texte. Au survol et au focus, une barre Lichen (`--accent`) se déploie de gauche à droite par-dessus, en 500 ms. À la sortie, elle se rétracte vers la droite. Le texte peut passer à la ligne ; les barres suivent la boîte du lien. Le mouvement réduit est géré par la règle globale de `prefers-reduced-motion`.
+- **Interactions** : `interactions.css` pose le curseur main sur tout ce qui réagit au clic, le curseur interdit sur les éléments désactivés, et des transitions communes (150 ms). Le mouvement est réduit pour les utilisateurs qui le demandent (`prefers-reduced-motion`). Les cartes cliquables ne bougent pas au survol : seule l'ombre passe au niveau relevé, en 300 ms. **Focus** : tout élément au focus clavier reçoit un contour Lichen (`--accent`) de 2 px, décalé de 2 px (`:focus-visible` dans `interactions.css`). Les boutons n'ont plus de règle de focus propre. Exception : sur une surface Lichen, ce contour serait invisible ; le focus y est signalé par une barre Nuit alpine (voir « Découpes »). **Liens** (classe `link-underline`, dans `interactions.css`) : au repos, une barre de soulignement Nuit alpine (`--primary`) reste visible sous le texte. Au survol et au focus, une barre Lichen (`--accent`) se déploie de gauche à droite par-dessus, en 500 ms. À la sortie, elle se rétracte vers la droite. Le texte peut passer à la ligne ; les barres suivent la boîte du lien. Le mouvement réduit est géré par la règle globale de `prefers-reduced-motion`. **Liens de navigation et logo** (classe `link-reveal`, dans `interactions.css`) : aucune barre au repos, la barre se déploie au survol et au focus. Lichen par défaut ; l'épaisseur se règle avec `link-reveal-md` ou `link-reveal-lg`.
 - **Mouvement d'apparition : spécification non implémentée.** Aucun code d'apparition n'existe pour l'instant ; cette section est la référence à reprendre avec la landing page. Deux niveaux prévus. Le niveau se choisirait avec `data-motion-level` sur un conteneur ; sans attribut, ce serait le niveau léger.
   - Tableau des niveaux :
 
@@ -82,7 +99,8 @@ Lichen sur carte blanche ne fait que 1,4:1. Il ne doit donc jamais servir de tra
   - Règles du niveau léger : une apparition ne fait que faire gagner un peu de lisibilité. Pas de parallaxe, d'épinglage, de boucle, de rotation, de rebond ni de découpe de texte. Une seule apparition par bloc, jouée une fois. Les contrôles, les formulaires et les messages d'erreur ne sont pas animés à l'entrée.
   - Les effets spectaculaires (parallaxe, tracé animé, bandeau défilant, section épinglée) relèvent du niveau expressif et d'une landing page. Ils ne se réutilisent pas dans l'application.
   - Dans les deux niveaux : une seule fois, ScrollTrigger avec `clamp()` pour qu'un bloc en bas de page apparaisse toujours, et aucun mouvement avec `prefers-reduced-motion`. Les cartes et les boutons ne bougent toujours pas au survol.
-- **Quantité de mouvement par page** : la page d'accueil peut comporter davantage d'animations d'apparition (GSAP) que le reste du site. Les autres pages (connexion, inscription, application) gardent un mouvement léger, sur moins d'éléments. Le soulignement des liens et les transitions communes restent identiques partout.
+- **Quantité de mouvement par page** : la page d'accueil peut comporter davantage d'animations d'apparition (GSAP) que le reste du site. Les autres pages (connexion, inscription, application) gardent un mouvement léger, sur moins d'éléments. Les transitions communes restent identiques partout.
+  - **Exception validée : le passage connexion ↔ inscription.** Les encoches se referment, le cadre s'étend sur tout l'écran, puis se rétracte du côté opposé. C'est la seule animation marquée hors landing page. Le formulaire n'a pas d'animation propre : il est recouvert puis découvert par le cadre. Avec `prefers-reduced-motion`, le changement est instantané. Implémentation : `apps/web/src/scripts/auth-transition.ts`.
 - **Boutons** : aucun déplacement. Au survol, la couleur change et l'ombre passe au niveau relevé. La classe `btn-primary` porte ce comportement et le style du bouton plein principal, dans `interactions.css`. Les autres variantes de bouton auront leur propre classe.
   - Règle de couleur : au survol, tout bouton plein ou contour passe sur Accent (Lichen) avec texte Nuit alpine. Ce contraste est de 10,9:1.
   - Exception 1 : le bouton Accent passe sur Nuit alpine, puisqu'il ne peut pas changer vers sa propre couleur.

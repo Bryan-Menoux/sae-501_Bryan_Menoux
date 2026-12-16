@@ -1,59 +1,82 @@
+@property --frame-thickness {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+}
+
+@property --frame-radius {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+}
+
 :root {
-    --altitudes-neige: #f3f1e7;
-    --altitudes-brume: #afc8c7;
-    --altitudes-nuit: #182736;
-    --altitudes-lichen: #cde660;
-    --altitudes-vermillon: #c74632;
+    --etavia-neige: #f3f1e7;
+    --etavia-brume: #afc8c7;
+    --etavia-nuit: #182736;
+    --etavia-lichen: #cde660;
+    --etavia-vermillon: #c74632;
 
-    --altitudes-fond: #f9f8f3;
-    --altitudes-carte: #fdfcf9;
+    --etavia-fond: #f9f8f3;
+    --etavia-carte: #fdfcf9;
 
-    --background: var(--altitudes-fond);
-    --foreground: var(--altitudes-nuit);
-    --card: var(--altitudes-carte);
-    --card-foreground: var(--altitudes-nuit);
-    --popover: var(--altitudes-carte);
-    --popover-foreground: var(--altitudes-nuit);
+    --background: var(--etavia-fond);
+    --foreground: var(--etavia-nuit);
+    --card: var(--etavia-carte);
+    --card-foreground: var(--etavia-nuit);
+    --popover: var(--etavia-carte);
+    --popover-foreground: var(--etavia-nuit);
 
-    --primary: var(--altitudes-nuit);
-    --primary-foreground: var(--altitudes-neige);
-    --secondary: var(--altitudes-brume);
-    --secondary-foreground: var(--altitudes-nuit);
-    --accent: var(--altitudes-lichen);
-    --accent-foreground: var(--altitudes-nuit);
+    --primary: var(--etavia-nuit);
+    --primary-foreground: var(--etavia-neige);
+    --secondary: var(--etavia-brume);
+    --secondary-foreground: var(--etavia-nuit);
+    --accent: var(--etavia-lichen);
+    --accent-foreground: var(--etavia-nuit);
 
-    --destructive: var(--altitudes-vermillon);
-    --destructive-foreground: var(--altitudes-fond);
-    --destructive-accent: var(--altitudes-vermillon);
-    --destructive-hover: color-mix(in oklab, var(--altitudes-vermillon) 80%, var(--altitudes-nuit));
-    --neutral-hover: color-mix(in oklab, var(--altitudes-nuit) 85%, var(--altitudes-neige));
+    --destructive: var(--etavia-vermillon);
+    --destructive-foreground: var(--etavia-fond);
+    --destructive-accent: var(--etavia-vermillon);
+    --destructive-hover: color-mix(in oklab, var(--etavia-vermillon) 80%, var(--etavia-nuit));
+    --neutral-hover: color-mix(in oklab, var(--etavia-nuit) 85%, var(--etavia-neige));
 
-    --muted: var(--altitudes-neige);
-    --muted-foreground: color-mix(in oklab, var(--altitudes-nuit) 80%, var(--altitudes-neige));
+    --muted: var(--etavia-neige);
+    --muted-foreground: color-mix(in oklab, var(--etavia-nuit) 80%, var(--etavia-neige));
 
-    --border: color-mix(in oklab, var(--altitudes-nuit) 16%, var(--altitudes-fond));
+    --border: color-mix(in oklab, var(--etavia-nuit) 16%, var(--etavia-fond));
     --input: var(--border);
-    --ring: var(--altitudes-nuit);
+    --ring: var(--etavia-nuit);
 
-    --chart-1: var(--altitudes-brume);
-    --chart-2: var(--altitudes-nuit);
-    --chart-3: var(--altitudes-lichen);
-    --chart-4: var(--altitudes-vermillon);
-    --chart-5: color-mix(in oklab, var(--altitudes-nuit) 55%, var(--altitudes-fond));
+    --chart-1: var(--etavia-brume);
+    --chart-2: var(--etavia-nuit);
+    --chart-3: var(--etavia-lichen);
+    --chart-4: var(--etavia-vermillon);
+    --chart-5: color-mix(in oklab, var(--etavia-nuit) 55%, var(--etavia-fond));
 
-    --sidebar: var(--altitudes-neige);
-    --sidebar-foreground: var(--altitudes-nuit);
-    --sidebar-primary: var(--altitudes-nuit);
-    --sidebar-primary-foreground: var(--altitudes-neige);
-    --sidebar-accent: var(--altitudes-brume);
-    --sidebar-accent-foreground: var(--altitudes-nuit);
+    --sidebar: var(--etavia-neige);
+    --sidebar-foreground: var(--etavia-nuit);
+    --sidebar-primary: var(--etavia-nuit);
+    --sidebar-primary-foreground: var(--etavia-neige);
+    --sidebar-accent: var(--etavia-brume);
+    --sidebar-accent-foreground: var(--etavia-nuit);
     --sidebar-border: var(--border);
-    --sidebar-ring: var(--altitudes-nuit);
+    --sidebar-ring: var(--etavia-nuit);
 
     --radius: 0.625rem;
 
-    --elevation-card: 0 1px 2px color-mix(in oklab, var(--altitudes-nuit) 6%, transparent),
-        0 6px 14px -8px color-mix(in oklab, var(--altitudes-nuit) 14%, transparent);
-    --elevation-raised: 0 2px 4px color-mix(in oklab, var(--altitudes-nuit) 6%, transparent),
-        0 18px 32px -14px color-mix(in oklab, var(--altitudes-nuit) 20%, transparent);
+    --frame-share: 52%;
+    --frame-thickness: 0.75rem;
+    --frame-radius: calc(var(--radius) * 2);
+
+    --elevation-card: 0 1px 2px color-mix(in oklab, var(--etavia-nuit) 6%, transparent),
+        0 6px 14px -8px color-mix(in oklab, var(--etavia-nuit) 14%, transparent);
+    --elevation-raised: 0 2px 4px color-mix(in oklab, var(--etavia-nuit) 6%, transparent),
+        0 18px 32px -14px color-mix(in oklab, var(--etavia-nuit) 20%, transparent);
+}
+
+@media (min-width: 64rem) {
+    :root {
+        --frame-thickness: 1.25rem;
+        --frame-radius: calc(var(--radius) * 2.8);
+    }
 }
