@@ -1,4 +1,4 @@
-# Design system « Altitudes »
+# Design system « Etavia »
 
 Décisions visuelles validées. Les valeurs réelles (couleurs, polices, échelle de texte) sont définies une seule fois dans `apps/web/src/styles/design-system/` ; ce document n'en recopie pas les valeurs.
 
