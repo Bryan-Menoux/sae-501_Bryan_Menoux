@@ -1,0 +1,39 @@
+---
+interface Props {
+  id: string;
+  name: string;
+  label: string;
+  value?: string | null;
+  latitude?: number;
+  longitude?: number;
+}
+
+const { id, name, label, value, latitude, longitude } = Astro.props;
+---
+
+<div class="field-group form-wide" data-place>
+  <label for={id} class="field-label">{label}</label>
+  <div class="relative">
+    <input
+      id={id}
+      name={name}
+      class="field"
+      required
+      maxlength="150"
+      value={value}
+      autocomplete="off"
+      enterkeyhint="search"
+      role="combobox"
+      aria-autocomplete="list"
+      aria-expanded="false"
+      aria-controls={`${id}-suggestions`}
+      data-place-query
+    />
+    <ul id={`${id}-suggestions`} class="suggestions" role="listbox" aria-label="Lieux proposés" data-place-suggestions hidden></ul>
+  </div>
+  <input type="hidden" name="latitude" data-type="number" value={latitude ?? ""} />
+  <input type="hidden" name="longitude" data-type="number" value={longitude ?? ""} />
+  <p class="hint" role="status" data-place-status>Saisissez une ville ou une adresse.</p>
+  <button type="button" class="link-underline w-fit text-sm font-semibold" data-place-map-toggle>Choisir sur la carte</button>
+  <div class="map-frame" data-place-map hidden></div>
+</div>

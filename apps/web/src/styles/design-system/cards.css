@@ -114,6 +114,18 @@
         }
     }
 
+    .chip {
+        display: inline-flex;
+        align-items: center;
+        min-height: 1.75rem;
+        padding-inline: 0.75rem;
+        border-radius: 9999px;
+        background-color: var(--secondary);
+        color: var(--secondary-foreground);
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
     .notice {
         display: flex;
         align-items: center;
@@ -139,5 +151,43 @@
 
     .notice-urgent::before {
         background-color: var(--destructive);
+    }
+}
+
+@layer components {
+    .map-frame {
+        z-index: 0;
+        height: 18rem;
+        border-radius: var(--radius-xl);
+    }
+
+    @media (min-width: 64rem) {
+        .map-frame {
+            height: 28rem;
+        }
+    }
+
+    .map-pin {
+        fill: var(--accent);
+        fill-opacity: 1;
+        stroke: var(--primary);
+        stroke-width: 3;
+    }
+
+    .map-route {
+        stroke: var(--primary);
+        stroke-width: 3;
+        stroke-dasharray: 8 8;
+    }
+
+    .map-number {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid var(--primary);
+        border-radius: 9999px;
+        background-color: var(--accent);
+        color: var(--accent-foreground);
+        font-weight: 800;
     }
 }

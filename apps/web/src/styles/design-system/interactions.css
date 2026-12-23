@@ -57,6 +57,7 @@
     .btn-secondary,
     .btn-accent,
     .btn-destructive,
+    .btn-remove,
     .btn-outline,
     .btn-ghost,
     .btn-cancel {
@@ -78,6 +79,7 @@
     .btn-secondary:disabled,
     .btn-accent:disabled,
     .btn-destructive:disabled,
+    .btn-remove:disabled,
     .btn-outline:disabled,
     .btn-ghost:disabled,
     .btn-cancel:disabled {
@@ -100,6 +102,16 @@
     }
 
     .btn-destructive {
+        background-color: var(--destructive);
+        color: var(--destructive-foreground);
+    }
+
+    .btn-remove {
+        background-color: transparent;
+        color: var(--destructive);
+    }
+
+    .btn-remove:not(:disabled):hover {
         background-color: var(--destructive);
         color: var(--destructive-foreground);
     }
