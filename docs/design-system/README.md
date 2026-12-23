@@ -83,11 +83,34 @@ Une modale reprend la carte de voyage : un bloc Lichen posé dans la carte, une 
 - **Choix de personnes** : une seule ligne qui glisse horizontalement (`choices choices-slide`), jamais de retour à la ligne.
 - Sur mobile, la modale est collée au bas de l'écran.
 
+## Pleine largeur
+
+Les pages occupent toute la largeur de l'écran, sans colonne centrée ni largeur maximale. Les valeurs sont dans `tokens.css` et `layout.css`.
+
+- **Marge unique** : `--page-gutter` s'applique à l'en-tête, à la bannière et au contenu (`page`), qui restent alignés.
+- **Bord à bord** : la carte et la messagerie touchent les bords de l'écran (`isEdgeToEdge` dans `TripLayout`), sans cadre ni ombre autour.
+- **Listes à suivre dans l'ordre** (tâches, équipement, locations) : une seule colonne (`item-list`), pour que l'ordre se lise de haut en bas. Les filtres sont dans une colonne à gauche (`browse` et `filter-panel`), qui reste visible pendant le défilement. À droite, la barre de tri (`item-list-bar`) et les lignes prennent la place restante, au plus `--list-width`. Chaque élément est une ligne (`item-row`) en deux blocs. À gauche, le nom et ses étapes en pastilles (`item-title`), puis les détails juste en dessous. À droite, le prix et les actions (`item-side`), centrés en hauteur. Sur mobile, le second bloc passe sous le premier.
+- **Une seule grille pour le reste** (voyages, membres, catégories du budget, réglages) : `item-grid` donne 3 colonnes sur ordinateur, 2 sur tablette et petit ordinateur, 1 sur mobile, sur toutes les pages. Ne pas choisir un autre nombre de colonnes pour une page.
+- **Deux zones** : `split` réserve une de ces colonnes au résumé et laisse les autres au contenu. `split-end` met cette colonne à droite. `split-map` est la seule exception : la liste des étapes prend environ 40 % de la largeur, la carte le reste.
+- **Blocs** : chaque élément d'une grille ou d'une liste ordonnée est une carte (`item-card`) avec sa bordure et son fond. Un élément terminé passe sur le fond atténué, sans ombre (`item-card-done`). Les lignes à simple filet (`panel-row`) servent à l'intérieur d'un bloc ou d'une colonne étroite.
+- **Barre d'outils** (voyages, budget) : sur grand écran, la recherche et les filtres sont sur une seule ligne (`toolbar`), à la même hauteur et alignés en haut comme en bas, et le titre partage la sienne avec les onglets (emplacement `aside` de `TripLayout`).
+- Un paragraphe garde une largeur de lecture (`max-w-prose`).
+
 ## Listes longues
 
 - **Groupes de dépenses** (`budget-group`) : une carte bordée par groupe, repliée au-delà de 10 dépenses au total. Le titre, le nombre, le total et la barre de paiement restent lisibles sans ouvrir. Un groupe montre 10 lignes, puis le reste à la demande.
-- **Pages** : 10 éléments par page avec `Pagination`. Chercher, filtrer ou changer de page mène directement à la liste (`#liste`).
-- **Filtres** : des liens `choice` sur une seule ligne qui glisse, celui affiché rempli en Nuit. Quand une page a deux groupes de filtres, ils deviennent sur téléphone deux menus déroulants côte à côte (`isMenuOnMobile`), avec un titre visible au-dessus de chacun (« Pour qui ? », « État »). Le nombre de résultats et le bouton « Supprimer les filtres » (`ActiveFilters`) viennent juste sous les filtres.
+- **Pages** : 12 éléments par page avec `Pagination`, pour remplir les rangées de 2 ou 3 colonnes. Chercher, filtrer ou changer de page mène directement à la liste (`#liste`).
+- **Filtres** (`FilterLinks`) : pour les tâches, l'équipement et les locations, chaque groupe est une liste dans la colonne de gauche (`display="panel"`), avec un rond plein sur le choix en cours et le nombre d'éléments à droite. Sous 64rem, chaque groupe devient un menu déroulant au-dessus de la liste. Le budget garde des liens `choice` sur une ligne. Le nombre de résultats et le bouton « Supprimer les filtres » (`ActiveFilters`) sont au-dessus des résultats.
+- **Tri** : un menu « Trier par » (`SortMenu`), juste au-dessus de la liste, à droite du nombre d'éléments. Il est conservé quand on cherche, filtre ou change de page.
+
+## Repères de carte
+
+- **Étape** : rond Lichen numéroté (`map-number`), toujours au-dessus des autres.
+- **Activité** : rond clair avec un ticket (`map-badge`).
+- **Hébergement** : carré arrondi Nuit alpine avec un lit (`map-badge`). La forme, le fond et l'icône changent, pas seulement la couleur. Les mêmes repères servent de légende dans les cartes d'étape et dans les titres de la page d'une étape.
+- **Élément choisi** : il est encadré dans la liste (`map-target`), son repère est entouré (`map-focused`) et son nom s'affiche au-dessus.
+- **Carte d'étape** : trois niveaux. Le nom de l'étape en police de titre, puis « Activités » et « Hébergements » avec leur nombre et leur repère, puis chaque élément : nom, date, et le reste en texte atténué. Au-delà de 3 éléments, un lien ouvre la page de l'étape au lieu de déplier la liste.
+- **Taille** : sur l'itinéraire et la page d'une étape, la carte est l'élément le plus grand (`map-frame-large`). Sur ordinateur, elle prend tout l'espace à droite de la liste, jusqu'au bord de l'écran, toute la hauteur sous l'en-tête, et reste visible pendant le défilement. Sur mobile, elle va d'un bord à l'autre.
 
 ## Élévations
 
