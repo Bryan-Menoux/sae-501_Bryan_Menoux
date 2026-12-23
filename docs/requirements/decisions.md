@@ -88,7 +88,7 @@ Choix arrêtés lors de la préparation du modèle de données (14 décembre 202
 - Les messages ont leur propre onglet, « Messages ». L'onglet « Organisation » réunit les tâches, l'équipement et les locations.
 - Un voyage a une discussion de groupe, ouverte à tous ses membres, et une discussion à deux entre chaque paire de membres.
 - Seules ses deux personnes peuvent lire une discussion à deux. Ni le propriétaire, ni les administrateurs, ni un autre membre n'y ont accès.
-- Chacun peut modifier ou supprimer ses propres messages.
+- Chacun peut modifier ou supprimer ses propres messages. La modification se fait dans la zone d'écriture de la discussion ; quand la discussion est fermée à l'écriture, seule la suppression est proposée.
 - Une personne qui a quitté le voyage ou en a été exclue n'accède plus à ses discussions. L'autre personne peut relire leur discussion à deux, sans pouvoir y écrire. En cas de retour, la discussion reprend avec son historique.
 - Une discussion à deux est effacée quand les deux comptes sont supprimés.
 - Les messages non lus sont comptés par discussion et dans la navigation du voyage. Un message est lu quand il s'affiche à l'écran.
