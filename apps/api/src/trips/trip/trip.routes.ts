@@ -1,24 +1,30 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import type { Database } from '../../db.js';
-import { requireTripAccess, requireUserId, serverErrorBody, tripNotFoundMessage } from '../shared/trip-access.js';
+import { requireOwner, requireTripAccess, requireUserId, serverErrorBody, tripNotFoundMessage } from '../shared/trip-access.js';
+import {
+  createTrip,
+  deleteTripRecord,
+  findTripRecord,
+  listTripsForUser,
+  toTripSummary,
+  updateTripRecord,
+} from './trip-data.js';
 import { tripCommonResponses, tripIdParamsSchema } from '../shared/trip-schemas.js';
-import { createTrip, findTripRecord, listTripsForUser, toTripSummary } from './trip-data.js';
-import { tripBodySchema, tripListSchema, tripResponseSchema } from './trip.schemas.js';
+import { tripBodySchema, tripListQuerySchema, tripListSchema, tripResponseSchema } from './trip.schemas.js';
 
 type TripRoutesOptions = {
   database: Database;
 };
 
-const emptyTitleMessage = 'Le titre du voyage est obligatoire.';
-
 export const tripRoutes: FastifyPluginAsyncTypebox<TripRoutesOptions> = async (app, { database }) => {
-  app.get('/', { schema: { response: { 200: tripListSchema, ...tripCommonResponses } } }, async (request, reply) => {
+  app.get('/', { schema: { querystring: tripListQuerySchema, response: { 200: tripListSchema, ...tripCommonResponses } } }, async (request, reply) => {
     try {
       const userId = await requireUserId(request, reply);
       if (userId === undefined) {
         return reply;
       }
-      return reply.send({ trips: await listTripsForUser(database, userId) });
+      const { search = '', page = 1 } = request.query;
+      return reply.send(await listTripsForUser(database, userId, search.trim(), page));
     } catch (error) {
       return reply.code(500).send(serverErrorBody(request.log, error));
     }
@@ -34,9 +40,6 @@ export const tripRoutes: FastifyPluginAsyncTypebox<TripRoutesOptions> = async (a
           return reply;
         }
         const body = { ...request.body, title: request.body.title.trim() };
-        if (body.title === '') {
-          return reply.code(400).send({ error: emptyTitleMessage });
-        }
         const trip = await createTrip(database, userId, body);
         return reply.code(201).send({ trip: toTripSummary(trip, 'OWNER') });
       } catch (error) {
@@ -64,4 +67,41 @@ export const tripRoutes: FastifyPluginAsyncTypebox<TripRoutesOptions> = async (a
       }
     },
   );
+
+  app.put(
+    '/:tripId',
+    {
+      schema: {
+        params: tripIdParamsSchema,
+        body: tripBodySchema,
+        response: { 200: tripResponseSchema, ...tripCommonResponses },
+      },
+    },
+    async (request, reply) => {
+      try {
+        const access = await requireOwner(database, request, reply);
+        if (access === undefined) {
+          return reply;
+        }
+        const body = { ...request.body, title: request.body.title.trim() };
+        const trip = await updateTripRecord(database, request.params.tripId, body);
+        return reply.send({ trip: toTripSummary(trip, access.role) });
+      } catch (error) {
+        return reply.code(500).send(serverErrorBody(request.log, error));
+      }
+    },
+  );
+
+  app.delete('/:tripId', { schema: { params: tripIdParamsSchema, response: tripCommonResponses } }, async (request, reply) => {
+    try {
+      const access = await requireOwner(database, request, reply);
+      if (access === undefined) {
+        return reply;
+      }
+      await deleteTripRecord(database, request.params.tripId);
+      return reply.code(204).send(null);
+    } catch (error) {
+      return reply.code(500).send(serverErrorBody(request.log, error));
+    }
+  });
 };

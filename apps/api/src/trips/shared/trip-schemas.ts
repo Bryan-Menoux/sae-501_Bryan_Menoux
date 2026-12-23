@@ -7,6 +7,10 @@ export const dateTimeSchema = Type.String({ format: 'date-time' });
 export const nullableStringSchema = Type.Union([Type.String(), Type.Null()]);
 export const nullableDateTimeSchema = Type.Union([dateTimeSchema, Type.Null()]);
 
+export function requiredTextSchema(maxLength: number) {
+  return Type.String({ maxLength, pattern: '\\S' });
+}
+
 export function nullableTextSchema(maxLength: number) {
   return Type.Union([Type.String({ maxLength }), Type.Null()]);
 }
@@ -14,8 +18,11 @@ export function nullableTextSchema(maxLength: number) {
 export const tripIdParamsSchema = Type.Object({ tripId: uuidSchema });
 
 export const tripCommonResponses = {
+  204: Type.Null(),
   400: errorSchema,
   401: errorSchema,
+  403: errorSchema,
   404: errorSchema,
+  409: errorSchema,
   500: errorSchema,
 };

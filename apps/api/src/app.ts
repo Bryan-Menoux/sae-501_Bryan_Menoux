@@ -26,7 +26,7 @@ export async function buildApp(config: AppConfig, database: Database) {
   await app.register(cors, {
     origin: config.webOrigin,
     credentials: true,
-    methods: ['GET', 'HEAD', 'POST', 'PUT'],
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
   });
   const sessionStore = new DatabaseSessionStore(database);
   registerSessionPurge(app, sessionStore);

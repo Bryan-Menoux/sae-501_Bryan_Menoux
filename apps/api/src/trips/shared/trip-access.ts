@@ -4,6 +4,8 @@ import type { Database } from '../../db.js';
 
 export const notLoggedInMessage = 'Vous devez être connecté.';
 export const tripNotFoundMessage = 'Voyage introuvable.';
+export const ownerOnlyMessage = 'Cette action est réservée au propriétaire du voyage.';
+export const organizerOnlyMessage = 'Cette action est réservée au propriétaire et aux administrateurs.';
 const unexpectedErrorMessage = 'Une erreur est survenue. Réessayez plus tard.';
 
 export type TripAccess = {
@@ -42,6 +44,42 @@ export async function requireTripAccess(
     return undefined;
   }
   return { userId, role };
+}
+
+export async function requireOrganizer(
+  database: Database,
+  request: TripRequest,
+  reply: FastifyReply,
+): Promise<TripAccess | undefined> {
+  const access = await requireTripAccess(database, request, reply);
+  if (access === undefined) {
+    return undefined;
+  }
+  if (!isOrganizer(access.role)) {
+    await reply.code(403).send({ error: organizerOnlyMessage });
+    return undefined;
+  }
+  return access;
+}
+
+export async function requireOwner(
+  database: Database,
+  request: TripRequest,
+  reply: FastifyReply,
+): Promise<TripAccess | undefined> {
+  const access = await requireTripAccess(database, request, reply);
+  if (access === undefined) {
+    return undefined;
+  }
+  if (access.role !== 'OWNER') {
+    await reply.code(403).send({ error: ownerOnlyMessage });
+    return undefined;
+  }
+  return access;
+}
+
+export function isOrganizer(role: TripRole): boolean {
+  return role !== 'MEMBER';
 }
 
 export function serverErrorBody(log: FastifyBaseLogger, error: unknown): { error: string } {
