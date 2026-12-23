@@ -41,11 +41,14 @@ Ce site a une couleur qui attire l'œil et une couleur qui structure.
 | Vermillon | `destructive` | Destructif et erreurs uniquement. | Suppression, alerte |
 
 - « Couleur principale » désigne ici le Lichen. Le token `primary` reste la Nuit alpine : ne pas échanger les deux tokens.
-- **Une seule couleur de bouton** : l'action principale est `btn-primary` (Nuit alpine) partout. La hiérarchie vient du style (plein, contour, discret), pas d'une seconde couleur. Une seule action pleine par vue.
+- **Une seule couleur de bouton** : l'action principale est `btn-primary` (Nuit alpine) partout. La hiérarchie vient du style (plein, contour, discret), pas d'une seconde couleur. Une seule action pleine par vue, sauf dans une liste où chaque ligne attend une décision (« Accepter » en `btn-primary`, « Refuser » en `btn-destructive`).
+- **Aucun bouton à texte sans fond, bordure ni couleur de rôle** : `btn-ghost` sert seulement aux boutons à icône et aux numéros de page. Une action secondaire est en `btn-outline`.
 - **`btn-accent` uniquement sur fond Nuit alpine**, ou quand le bleu domine autour du bouton au point qu'un bouton bleu s'y perdrait. Jamais à côté d'un `btn-primary` comme second choix.
-- `btn-destructive` reste réservé aux suppressions : c'est un rôle, pas une variante décorative.
+- `btn-destructive` reste réservé aux refus et aux suppressions : c'est un rôle, pas une variante décorative.
 - **Fonds de texte** : un bloc Nuit alpine porte du texte Neige (13,42:1) ; un mot peut y être mis en Lichen (10,91:1). Le surlignage d'un titre sur fond clair reste Lichen.
 - Le Lichen s'emploie en aplat avec un texte Nuit alpine. Jamais comme texte sur fond clair.
+
+- **Couleurs des membres** (`--member-1` à `--member-9`, ou une couleur choisie par la personne) : elles servent seulement à reconnaître une personne d'un voyage, en pastille ou en morceau de barre, toujours avec son nom à portée. Jamais pour du texte, un bouton ou un fond. Contraste d'au moins 3:1 sur le fond de page. Ni Lichen ni Vermillon, qui gardent leur rôle.
 
 ## Fonds et blancs
 
@@ -68,6 +71,19 @@ Signature visuelle du projet : une photo posée dans un cadre Lichen, dont les b
 - **Texte des encoches** : classe `frame-label`. Barlow Condensed Black, capitales, interligne serré, `text-accent-foreground`, deux lignes au maximum.
 - **Symétrie** : sur ordinateur, quand le visuel change de côté, toute la composition est mise en miroir, encoches comprises. Le texte, lui, ne l'est pas.
 - **Lien sur Lichen** : classes `link-reveal link-reveal-on-accent`. Pas de barre au repos. Au survol et au focus, une barre Nuit alpine (`--primary`) se déploie de gauche à droite en 500 ms. Une barre Lichen y serait invisible.
+
+## Modales
+
+Une modale reprend la carte de voyage : un bloc Lichen posé dans la carte, une encoche et un grand titre condensé. Implémentation : `Dialog.astro` et les classes `sheet`, `sheet-header`, `sheet-body` de `cards.css`.
+
+- **En-tête** : bloc `bg-accent`, titre en `frame-label` aligné en bas à gauche, bouton de fermeture dans l'encoche de l'angle haut droit. C'est la seule encoche qui porte un bouton au lieu d'un texte.
+- **Arrondis** : ils sont concentriques. Le bloc Lichen a le rayon de la carte moins la marge (`--sheet-inset`). L'encoche suit le cercle du bouton, avec la même marge tout autour.
+- **Champs** : l'unité (`unit="€"`) et la flèche des listes sont placées dans le champ, à droite. Pas de champ seul sur une demi-ligne.
+- Sur mobile, la modale est collée au bas de l'écran.
+
+## Listes longues
+
+- **Pages** : 10 éléments par page avec `Pagination`. Chercher, filtrer ou changer de page mène directement à la liste (`#liste`).
 
 ## Élévations
 
@@ -120,7 +136,8 @@ Lichen sur carte blanche ne fait que 1,4:1. Il ne doit donc jamais servir de tra
   - Les effets spectaculaires (parallaxe, tracé animé, bandeau défilant, section épinglée) relèvent du niveau expressif et d'une landing page. Ils ne se réutilisent pas dans l'application.
   - Dans les deux niveaux : une seule fois, ScrollTrigger avec `clamp()` pour qu'un bloc en bas de page apparaisse toujours, et aucun mouvement avec `prefers-reduced-motion`. Les cartes et les boutons ne bougent toujours pas au survol.
 - **Quantité de mouvement par page** : la page d'accueil peut comporter davantage d'animations d'apparition (GSAP) que le reste du site. Les autres pages (connexion, inscription, application) gardent un mouvement léger, sur moins d'éléments. Les transitions communes restent identiques partout.
-  - **Exception validée : le passage connexion ↔ inscription.** Sur ordinateur, les encoches se referment, le cadre s'étend sur tout l'écran, puis se rétracte du côté opposé. Sur mobile et tablette, seule l'encoche se referme puis se rouvre, le visuel reste en bas et la marque immobile. C'est la seule animation marquée hors landing page. Le formulaire est recouvert puis découvert par le cadre sur ordinateur, et arrive en fondu sur mobile et tablette. Avec `prefers-reduced-motion`, le changement est instantané. Implémentation : `apps/web/src/scripts/auth-transition.ts`.
+  - **Exception validée : le passage connexion ↔ inscription.** Sur ordinateur, les encoches se referment, le cadre s'étend sur tout l'écran, puis se rétracte du côté opposé. Sur mobile et tablette, seule l'encoche se referme puis se rouvre, le visuel reste en bas et la marque immobile. Avec l'entrée dans un voyage, c'est la seule animation marquée hors landing page. Le formulaire est recouvert puis découvert par le cadre sur ordinateur, et arrive en fondu sur mobile et tablette. Avec `prefers-reduced-motion`, le changement est instantané. Implémentation : `apps/web/src/scripts/auth-transition.ts`.
+  - **Exception validée : l'entrée dans un voyage.** La bannière s'affiche déjà découpée autour de la photo du voyage. Cette encoche s'élargit ensuite et celle de la date s'ouvre, en 0,8 s, et seulement ensuite la date et le titre apparaissent. Jouée à l'arrivée dans le voyage et quand on actualise la page, jamais en passant d'une section à l'autre, après un enregistrement ou avec `prefers-reduced-motion`. Implémentation : `notches.css` et `apps/web/src/layouts/TripLayout.astro`.
 - **Boutons** : aucun déplacement. Au survol, la couleur change et l'ombre passe au niveau relevé. La classe `btn-primary` porte ce comportement et le style du bouton plein principal, dans `interactions.css`. Les autres variantes de bouton auront leur propre classe.
   - Règle de couleur : au survol, tout bouton plein ou contour passe sur Accent (Lichen) avec texte Nuit alpine. Ce contraste est de 10,9:1.
   - Exception 1 : le bouton Accent, posé sur fond Nuit alpine, passe sur Neige avec texte Nuit alpine (13,42:1). Il ne peut ni changer vers sa propre couleur, ni passer au bleu où il disparaîtrait.

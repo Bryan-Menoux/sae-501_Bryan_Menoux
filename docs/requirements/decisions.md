@@ -5,7 +5,8 @@ Choix arrêtés lors de la préparation du modèle de données (14 décembre 202
 ## Compte et profil
 
 - Authentification classique par e-mail, mot de passe et session, sans Better Auth.
-- L'inscription demande un nom affiché, un e-mail et un mot de passe.
+- L'inscription demande un nom affiché, un e-mail et un mot de passe, puis connecte directement.
+- Après 10 mots de passe faux en 15 minutes, la connexion à ce compte est bloquée depuis cette adresse. Une connexion réussie remet le compteur à zéro.
 - Les mots de passe sont hachés et les sessions conservées en base.
 - Un mot de passe oublié se réinitialise par un lien temporaire envoyé par e-mail. Cette fonction sera développée en dernier (service d'envoi à choisir, Resend envisagé).
 - Les préférences de voyage sont des choix prédéfinis et multiples : types d'activités, transports préférés et fourchette de budget total habituel en euros.
@@ -16,6 +17,7 @@ Choix arrêtés lors de la préparation du modèle de données (14 décembre 202
 
 - Un voyage créé en solo peut accueillir des membres plus tard.
 - Il a sa propre date de départ.
+- Il peut avoir une photo et une bannière, modifiables par le propriétaire et les administrateurs.
 
 | Rôle | Droits |
 |---|---|
@@ -32,6 +34,13 @@ Choix arrêtés lors de la préparation du modèle de données (14 décembre 202
 - Au retour, la personne retrouve ses données et redevient simple membre.
 - Tant qu'elle n'est pas revenue, elle ne peut plus consulter le voyage ni son ancien budget.
 - Il n'y a pas de purge automatique. Les données ne disparaissent qu'avec la suppression du voyage ou du compte.
+
+## Couleur des membres
+
+- Chaque membre a une couleur dans chaque voyage, donnée à son arrivée. Il peut la changer dans l'onglet Groupe.
+- Il y a neuf couleurs proposées, et une dixième case « Au choix » pour prendre n'importe quelle autre couleur. Une couleur déjà prise par un autre membre ne peut pas être choisie, ni une couleur trop claire pour être visible.
+- Au-delà de neuf membres, les nouveaux arrivants partagent une couleur jusqu'à ce qu'ils en choisissent une.
+- La couleur est toujours accompagnée du nom : elle ne suffit jamais seule à reconnaître une personne.
 
 ## Exclure un membre
 
