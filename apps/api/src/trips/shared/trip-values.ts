@@ -19,3 +19,17 @@ export function nullableDecimalToNumber(value: Prisma.Decimal | null): number | 
 export function isChronological(start: string | null | undefined, end: string | null | undefined): boolean {
   return !start || !end || Date.parse(start) <= Date.parse(end);
 }
+
+type Cost = { plannedEur: number; paidEur: number | null };
+
+export function sumCosts(costs: Cost[]) {
+  return {
+    plannedEur: sumAmounts(costs.map((cost) => cost.plannedEur)),
+    paidEur: sumAmounts(costs.map((cost) => cost.paidEur ?? 0)),
+    remainingEur: sumAmounts(costs.map((cost) => (cost.paidEur === null ? cost.plannedEur : 0))),
+  };
+}
+
+export function sumAmounts(amounts: number[]): number {
+  return amounts.reduce((total, amount) => total + Math.round(amount * 100), 0) / 100;
+}
