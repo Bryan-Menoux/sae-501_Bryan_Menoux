@@ -61,14 +61,15 @@ Choix arrêtés lors de la préparation du modèle de données (14 décembre 202
 
 - L'itinéraire est unique et partagé par tous les membres.
 - Une étape est un lieu placé dans un ordre : ville, adresse ou point sur la carte. Seul le lieu est obligatoire.
-- Le lieu se choisit par une recherche ou un clic sur la carte, qui enregistre ses coordonnées.
+- Le lieu se choisit par une recherche, avec des suggestions pendant la saisie, ou un clic sur la carte. Les deux enregistrent ses coordonnées.
 - Chaque étape peut avoir une date d'arrivée et une date de départ, facultatives.
 - Activités et hébergements sont facultatifs : visiter une ville ne demande pas de créer une activité.
 - Une étape peut être un simple passage, sans séjour. Un même lieu peut revenir plusieurs fois, sous forme d'étapes distinctes.
-- Les étapes peuvent être réordonnées.
+- Les étapes peuvent être réordonnées en les faisant glisser, avec des flèches ou en tapant leur nouveau numéro.
+- La liste des étapes est paginée par 5. La carte affiche toujours toutes les étapes.
 - La suppression d'une étape demande une confirmation, puis supprime aussi ses activités et hébergements.
 - Les dates peuvent être ajoutées plus tard. Les informations manquantes sont signalées pendant la préparation, plus fortement à l'approche du départ, sans rien bloquer.
-- Deux étapes qui se suivent sont reliées par un trajet, avec un ou plusieurs moyens de transport.
+- Deux étapes qui se suivent sont reliées par un trajet, avec un ou plusieurs moyens de transport : avion, bus, train, ferry, taxi, véhicule ou marche.
 - Après un réordonnancement, une confirmation précède la suppression des trajets devenus incohérents.
 - Changer le lieu d'une étape conserve ses activités et hébergements, avec un avertissement.
 - Une étape a zéro, une ou plusieurs activités, chacune avec sa date et son lieu.

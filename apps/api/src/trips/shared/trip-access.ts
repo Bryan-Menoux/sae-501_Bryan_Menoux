@@ -1,5 +1,5 @@
 import type { FastifyBaseLogger, FastifyReply } from 'fastify';
-import type { TripRole } from '../../../generated/prisma/client.js';
+import { Prisma, type TripRole } from '../../../generated/prisma/client.js';
 import type { Database } from '../../db.js';
 
 export const notLoggedInMessage = 'Vous devez être connecté.';
@@ -7,6 +7,7 @@ export const tripNotFoundMessage = 'Voyage introuvable.';
 export const ownerOnlyMessage = 'Cette action est réservée au propriétaire du voyage.';
 export const organizerOnlyMessage = 'Cette action est réservée au propriétaire et aux administrateurs.';
 const unexpectedErrorMessage = 'Une erreur est survenue. Réessayez plus tard.';
+const uniqueConstraintErrorCode = 'P2002';
 
 export type TripAccess = {
   userId: string;
@@ -85,6 +86,10 @@ export function isOrganizer(role: TripRole): boolean {
 export function serverErrorBody(log: FastifyBaseLogger, error: unknown): { error: string } {
   log.error(error);
   return { error: unexpectedErrorMessage };
+}
+
+export function isUniqueConstraintError(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === uniqueConstraintErrorCode;
 }
 
 function findTripRole(database: Database, tripId: string, userId: string): Promise<TripRole | null> {

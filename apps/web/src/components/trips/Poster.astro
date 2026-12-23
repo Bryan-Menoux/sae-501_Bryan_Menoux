@@ -1,19 +1,23 @@
 ---
 import desktopRoad from "../../assets/img/road-drive-desktop.webp";
 import mobileRoad from "../../assets/img/road-drive-mobile.webp";
+import type { MapPoint } from "../../lib/trips";
 
 interface Props {
   image?: string | null;
+  mapPoints?: MapPoint[];
   class?: string;
 }
 
-const { image, class: className } = Astro.props;
+const { image, mapPoints, class: className } = Astro.props;
 ---
 
 <div class:list={["relative bg-accent", className]}>
   <div data-banner-frame class="absolute isolate inset-(--frame-thickness) overflow-hidden rounded-(--frame-radius)">
     {
-      image ? (
+      mapPoints ? (
+        <div class="size-full [&_.leaflet-control-attribution]:mr-(--frame-radius)!" data-trip-map data-points={JSON.stringify(mapPoints)} />
+      ) : image ? (
         <img src={image} alt="" class="size-full object-cover" />
       ) : (
         <picture>

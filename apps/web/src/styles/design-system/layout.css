@@ -31,4 +31,11 @@
         flex-direction: column;
         gap: 1.25rem;
     }
+
+    .pane-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
 }

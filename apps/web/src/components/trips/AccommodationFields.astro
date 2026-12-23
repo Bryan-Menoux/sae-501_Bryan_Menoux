@@ -1,0 +1,18 @@
+---
+import type { Accommodation } from "../../lib/trips";
+import Field from "./Field.astro";
+import PlaceField from "./PlaceField.astro";
+
+interface Props {
+  prefix: string;
+  accommodation?: Accommodation;
+}
+
+const { prefix, accommodation } = Astro.props;
+---
+
+<Field id={`${prefix}-name`} name="name" label="Hébergement" required maxlength="150" value={accommodation?.name} wide />
+<PlaceField id={`${prefix}-address`} name="address" label="Adresse" value={accommodation?.address} latitude={accommodation?.latitude} longitude={accommodation?.longitude} />
+<Field id={`${prefix}-in`} name="checkInAt" label="Arrivée" type="datetime-local" data-type="datetime" data-datetime={accommodation?.checkInAt} />
+<Field id={`${prefix}-out`} name="checkOutAt" label="Départ" type="datetime-local" data-type="datetime" data-datetime={accommodation?.checkOutAt} />
+<Field id={`${prefix}-booking`} name="bookingReference" label="Réservation" maxlength="100" value={accommodation?.bookingReference} wide />

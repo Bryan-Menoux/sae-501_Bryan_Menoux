@@ -1,0 +1,39 @@
+---
+import FormError from "../auth/FormError.astro";
+import SubmitButton from "../auth/SubmitButton.astro";
+import Dialog from "./Dialog.astro";
+
+interface Props {
+  id: string;
+  title: string;
+  api: string;
+  submit: string;
+  method?: "POST" | "PUT" | "PATCH";
+  removeConfirm?: string | undefined;
+  removeRedirect?: string;
+  cancel?: string;
+  "data-redirect"?: string | undefined;
+  "data-parent-api"?: string;
+  "data-parent-body"?: string;
+}
+
+const { id, title, api, submit, method = "POST", removeConfirm, removeRedirect, cancel, ...rest } = Astro.props;
+---
+
+<Dialog id={id} title={title}>
+  <form class="form-grid" data-api={api} data-method={method} {...rest}>
+    <slot />
+    <div class="form-wide"><FormError /></div>
+    <div class="form-wide flex flex-col gap-3 md:flex-row-reverse">
+      <div class="grow"><SubmitButton>{submit}</SubmitButton></div>
+      {cancel && <button type="button" class="btn-outline" data-close-dialog>{cancel}</button>}
+      {
+        removeConfirm && (
+          <button type="button" class="btn-destructive" data-action={api} data-method="DELETE" data-confirm={removeConfirm} data-redirect={removeRedirect}>
+            Supprimer
+          </button>
+        )
+      }
+    </div>
+  </form>
+</Dialog>

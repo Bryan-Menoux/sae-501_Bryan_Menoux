@@ -4,18 +4,22 @@ import SubmitButton from "../../components/auth/SubmitButton.astro";
 import Field from "../../components/trips/Field.astro";
 import InvitationLink from "../../components/trips/InvitationLink.astro";
 import Poster from "../../components/trips/Poster.astro";
+import StopFields from "../../components/trips/StopFields.astro";
 import TripImageInputs from "../../components/trips/TripImageInputs.astro";
 import TripPhoto from "../../components/trips/TripPhoto.astro";
 import Icon from "../../components/ui/Icon.astro";
+import Pagination from "../../components/ui/Pagination.astro";
 import PosterLayout from "../../layouts/PosterLayout.astro";
 import { getCurrentUser } from "../../lib/current-user";
-import { formatDay } from "../../lib/format";
-import { findTrip } from "../../lib/trips";
+import { formatDay, formatPeriod, formatRoute } from "../../lib/format";
+import { readPage } from "../../lib/lists";
+import { findStopPage, findTrip, paginateStops, requireFromApi, toMapPoints, type Itinerary } from "../../lib/trips";
 import { apiBaseUrl } from "../../scripts/api-client";
 
 const steps = [
   { article: "Le ", name: "voyage", intro: "Un nom suffit pour commencer. Le reste peut attendre." },
   { article: "Les ", name: "images", intro: "La bannière habille le voyage, la photo le rend facile à retrouver." },
+  { article: "Vos ", name: "étapes", intro: "Du point de départ à l’arrivée. Saisissez un lieu ou touchez-le sur la carte." },
   { article: "Le ", name: "groupe", intro: "Envoyez ce lien à ceux qui partent avec vous. Il est valable 7 jours." },
   { article: "Le ", name: "récapitulatif", intro: "Tout reste modifiable une fois le voyage ouvert." },
 ];
@@ -33,10 +37,18 @@ const step: number = trip !== null && requestedStep >= 1 && requestedStep <= ste
 const current = steps[step - 1];
 const tripUrl = `/trips/${trip?.id}`;
 const stepUrl = (number: number) => `/trips/new?trip=${trip?.id}&step=${number}`;
+const stops = trip !== null && step >= 3 ? (await requireFromApi<Itinerary>(Astro.request, `${tripUrl}/itinerary`)).stops : [];
+const { page, pageCount, start, shown } = paginateStops(stops, readPage(Astro.url));
+const newStopPage = findStopPage(stops.length);
+const stopsUrl = (number: number) => `${stepUrl(3)}&page=${number}`;
+const placeLabel = stops.length === 0 ? "D’où partez-vous ?" : "Où allez-vous ensuite ?";
+const route = formatRoute(trip?.stopNames ?? []);
 const summary = [
   { label: "Départ", value: trip?.departureAt ? formatDay(trip.departureAt) : null, step: 1 },
   { label: "Images", value: trip?.bannerPath || trip?.avatarPath ? "Ajoutées" : null, step: 2 },
+  { label: "Itinéraire", value: route, step: 3 },
 ];
+const showsMap = step === 3;
 ---
 
 <PosterLayout title="Nouveau voyage · Etavia" exit={{ href: trip ? tripUrl : "/trips", label: trip ? "Terminer plus tard" : "Annuler" }}>
@@ -76,10 +88,44 @@ const summary = [
 
   {step === 2 && <TripImageInputs trip={trip} />}
 
-  {step === 3 && <InvitationLink tripUrl={tripUrl} />}
+  {
+    step === 3 && (
+      <div class="flex flex-col gap-6">
+        {stops.length > 0 && (
+          <ol start={start + 1}>
+            {shown.map((stop, index) => (
+              <li class="panel-row">
+                <span class="map-number size-9">{start + index + 1}</span>
+                <span class="min-w-0 flex-1 font-semibold break-words">
+                  {stop.name}
+                  <span class="hint block font-normal">{formatPeriod(stop.arrivalAt, stop.departureAt)}</span>
+                </span>
+                <button type="button" class="btn-remove btn-icon" aria-label={`Retirer ${stop.name}`} data-action={`${tripUrl}/stops/${stop.id}`} data-method="DELETE">
+                  <Icon name="x" />
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
+        <Pagination page={page} pageCount={pageCount} toUrl={stopsUrl} label="Pages des étapes" />
+        <form class="form-grid" data-api={`${tripUrl}/stops`} data-redirect={newStopPage === page ? undefined : stopsUrl(newStopPage)}>
+          <StopFields prefix="stop" label={placeLabel} isFirst={stops.length === 0} />
+          <div class="form-wide">
+            <FormError />
+          </div>
+          <button type="submit" class="btn-outline form-wide gap-2">
+            <Icon name="plus" />
+            {stops.length === 0 ? "Ajouter le départ" : "Ajouter l’étape"}
+          </button>
+        </form>
+      </div>
+    )
+  }
+
+  {step === 4 && <InvitationLink tripUrl={tripUrl} />}
 
   {
-    step === 4 && (
+    step === 5 && (
       <dl>
         {summary.map((item) => (
           <div class="panel-row">
@@ -105,28 +151,40 @@ const summary = [
     )
   }
 
-  <Poster slot="poster" class="min-h-72 w-full" image={trip?.bannerPath ? `${apiBaseUrl}${trip.bannerPath}` : null}>
-    <p class="notch notch-on-frame notch-top-end frame-label absolute top-0 right-0 max-w-[60%] pt-6 pr-6 pb-4 pl-6 text-xl lg:pt-10 lg:pr-10 lg:pb-7 lg:pl-8 lg:text-3xl">
-      <span data-poster="departureAt" data-placeholder="Date à préciser">
-        {trip?.departureAt ? formatDay(trip.departureAt) : "Date à préciser"}
-      </span>
-    </p>
-    <div class="notch notch-on-frame notch-bottom-start frame-label absolute bottom-0 left-0 flex max-w-[88%] items-center gap-4 pt-4 pr-6 pb-6 pl-6 text-2xl lg:pt-7 lg:pr-9 lg:pb-10 lg:pl-10 lg:text-5xl">
-      {trip && <TripPhoto trip={trip} class="size-14 text-3xl lg:size-24 lg:text-5xl" />}
-      <span class="min-w-0">
-        <span data-poster="title" data-placeholder="Votre voyage" class="line-clamp-3 break-words">
-          {trip?.title ?? "Votre voyage"}
-        </span>
-      </span>
-    </div>
+  <Poster slot="poster" class="min-h-72 w-full" image={trip?.bannerPath ? `${apiBaseUrl}${trip.bannerPath}` : null} mapPoints={showsMap ? toMapPoints(stops) : undefined}>
+    {
+      !showsMap && (
+        <p class="notch notch-on-frame notch-top-end frame-label absolute top-0 right-0 max-w-[60%] pt-6 pr-6 pb-4 pl-6 text-xl lg:pt-10 lg:pr-10 lg:pb-7 lg:pl-8 lg:text-3xl">
+          <span data-poster="departureAt" data-placeholder="Date à préciser">
+            {trip?.departureAt ? formatDay(trip.departureAt) : "Date à préciser"}
+          </span>
+        </p>
+      )
+    }
+    {
+      !showsMap && (
+        <div class="notch notch-on-frame notch-bottom-start frame-label absolute bottom-0 left-0 flex max-w-[88%] items-center gap-4 pt-4 pr-6 pb-6 pl-6 text-2xl lg:pt-7 lg:pr-9 lg:pb-10 lg:pl-10 lg:text-5xl">
+          {trip && <TripPhoto trip={trip} class="size-14 text-3xl lg:size-24 lg:text-5xl" />}
+          <span class="min-w-0">
+            <span data-poster="title" data-placeholder="Votre voyage" class="line-clamp-3 break-words">
+              {trip?.title ?? "Votre voyage"}
+            </span>
+            {step > 3 && route && <span class="mt-2 block text-lg lg:text-2xl">{route}</span>}
+          </span>
+        </div>
+      )
+    }
   </Poster>
 </PosterLayout>
 
 <script>
   import { fillLocalDates, initApiForms } from "../../scripts/api-forms";
+  import { initPlacePickers } from "../../scripts/place-picker";
+  import { initTripMap } from "../../scripts/trip-map";
   import { initLivePoster } from "../../scripts/trip-wizard";
 
   initApiForms();
   fillLocalDates();
   initLivePoster();
+  initPlacePickers(initTripMap());
 </script>

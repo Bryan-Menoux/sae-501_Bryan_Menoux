@@ -1,0 +1,19 @@
+---
+import type { Activity } from "../../lib/trips";
+import Field from "./Field.astro";
+import PlaceField from "./PlaceField.astro";
+
+interface Props {
+  prefix: string;
+  activity?: Activity;
+}
+
+const { prefix, activity } = Astro.props;
+---
+
+<Field id={`${prefix}-title`} name="title" label="Activité" required maxlength="150" value={activity?.title} wide />
+<PlaceField id={`${prefix}-location`} name="location" label="Lieu de l’activité" value={activity?.location} latitude={activity?.latitude} longitude={activity?.longitude} />
+<Field id={`${prefix}-start`} name="startsAt" label="Début" type="datetime-local" data-type="datetime" data-datetime={activity?.startsAt} />
+<Field id={`${prefix}-end`} name="endsAt" label="Fin" type="datetime-local" data-type="datetime" data-datetime={activity?.endsAt} />
+<Field id={`${prefix}-booking`} name="bookingReference" label="Réservation" maxlength="100" value={activity?.bookingReference} wide />
+<Field id={`${prefix}-description`} name="description" label="Notes" multiline maxlength="2000" value={activity?.description} wide />

@@ -1,0 +1,24 @@
+---
+import type { Stop } from "../../lib/trips";
+import Field from "./Field.astro";
+import PlaceField from "./PlaceField.astro";
+
+interface Props {
+  prefix: string;
+  stop?: Stop;
+  label?: string;
+  isFirst: boolean;
+}
+
+const { prefix, stop, label = "Lieu", isFirst } = Astro.props;
+const arrival = { name: "arrivalAt", text: "Arrivée" } as const;
+const departure = { name: "departureAt", text: "Départ" } as const;
+const dates = isFirst ? [departure, arrival] : [arrival, departure];
+---
+
+<PlaceField id={`${prefix}-name`} name="name" label={label} value={stop?.name} latitude={stop?.latitude} longitude={stop?.longitude} />
+{
+  dates.map(({ name, text }) => (
+    <Field id={`${prefix}-${name}`} name={name} label={`${text} (facultatif)`} type="datetime-local" data-type="datetime" data-datetime={stop?.[name]} />
+  ))
+}

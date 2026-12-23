@@ -20,3 +20,10 @@ export const listAnchor = "liste";
 export function toListAnchor(url: URL, changes: Record<string, string>): string {
   return `${toListUrl(url, changes)}#${listAnchor}`;
 }
+
+export function paginate<T>(items: T[], requestedPage: number, perPage = 10) {
+  const pageCount = Math.max(1, Math.ceil(items.length / perPage));
+  const page = Math.min(requestedPage, pageCount);
+  const start = (page - 1) * perPage;
+  return { page, pageCount, start, shown: items.slice(start, start + perPage) };
+}

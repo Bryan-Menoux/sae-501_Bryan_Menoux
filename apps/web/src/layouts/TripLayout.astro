@@ -8,14 +8,16 @@ import { apiBaseUrl } from "../scripts/api-client";
 
 interface Props {
   trip: Trip;
-  section: "group" | "settings";
+  section: "" | "group" | "settings";
   heading?: string;
+  back?: { href: string; label: string };
 }
 
-const { trip, section, heading } = Astro.props;
+const { trip, section, heading, back } = Astro.props;
 const tripUrl = `/trips/${trip.id}`;
 const Title = heading ? "p" : "h1";
 const sections = [
+  { path: "", label: "Itinéraire", icon: "route" },
   { path: "group", label: "Groupe", icon: "users" },
 ];
 ---
@@ -67,7 +69,7 @@ const sections = [
       <nav class="trip-nav" aria-label="Sections du voyage">
         {
           sections.map((item) => (
-            <a href={`${tripUrl}/${item.path}`} aria-current={item.path === section ? "page" : undefined}>
+            <a href={item.path ? `${tripUrl}/${item.path}` : tripUrl} aria-current={item.path === section ? "page" : undefined}>
               <span class="trip-nav-icon">
                 <Icon name={item.icon} />
               </span>
@@ -78,6 +80,9 @@ const sections = [
       </nav>
     </div>
     <div class="page flex flex-col gap-6">
+      {back && (
+        <a href={back.href} class="link-underline inline-flex w-fit items-center gap-1 font-semibold"><Icon name="chevron-left" />{back.label}</a>
+      )}
       {heading && <h1 class="text-[length:var(--text-h2-size)] leading-(--text-h2-leading) break-words uppercase">{heading}</h1>}
       <slot />
     </div>

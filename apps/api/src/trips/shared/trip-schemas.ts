@@ -6,6 +6,8 @@ export const tripRoleSchema = Type.Union([Type.Literal('OWNER'), Type.Literal('A
 export const dateTimeSchema = Type.String({ format: 'date-time' });
 export const nullableStringSchema = Type.Union([Type.String(), Type.Null()]);
 export const nullableDateTimeSchema = Type.Union([dateTimeSchema, Type.Null()]);
+export const latitudeSchema = Type.Number({ minimum: -90, maximum: 90 });
+export const longitudeSchema = Type.Number({ minimum: -180, maximum: 180 });
 
 export function requiredTextSchema(maxLength: number) {
   return Type.String({ maxLength, pattern: '\\S' });

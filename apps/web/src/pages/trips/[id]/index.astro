@@ -1,3 +1,153 @@
 ---
-return Astro.redirect(`/trips/${Astro.params.id}/group`);
+import StopFields from "../../../components/trips/StopFields.astro";
+import TransportFields from "../../../components/trips/TransportFields.astro";
+import FormError from "../../../components/auth/FormError.astro";
+import SubmitButton from "../../../components/auth/SubmitButton.astro";
+import Dialog from "../../../components/ui/Dialog.astro";
+import FormDialog from "../../../components/ui/FormDialog.astro";
+import Icon from "../../../components/ui/Icon.astro";
+import Pagination from "../../../components/ui/Pagination.astro";
+import TripLayout from "../../../layouts/TripLayout.astro";
+import { formatCount, formatMoment, formatPeriod, transportLabels } from "../../../lib/format";
+import { readPage } from "../../../lib/lists";
+import { canOrganize, findStopPage, findTrip, paginateStops, requireFromApi, toItineraryUrl, toMapPoints, type Itinerary } from "../../../lib/trips";
+
+const urgentDays = 14;
+const trip = await findTrip(Astro.request, Astro.params.id ?? "");
+if (trip === null) {
+  return Astro.redirect("/trips");
+}
+const tripUrl = `/trips/${trip.id}`;
+const { stops, segments } = await requireFromApi<Itinerary>(Astro.request, `${tripUrl}/itinerary`);
+const editable = canOrganize(trip);
+const legs = stops.map((stop, index) => {
+  const next = stops[index + 1];
+  const segment = segments.find((item) => item.fromStopId === stop.id && item.toStopId === next?.id);
+  return { stop, next, segment, transports: segment?.transports ?? [] };
+});
+const { page, pageCount, start, shown } = paginateStops(legs, readPage(Astro.url));
+const newStopPage = findStopPage(stops.length);
+const undatedCount = stops.filter((stop) => !stop.arrivalAt && !stop.departureAt).length;
+const missingLegCount = legs.filter((leg) => leg.next && leg.transports.length === 0).length;
+const missing = [
+  undatedCount > 0 && `${formatCount(undatedCount, "étape")} sans date`,
+  missingLegCount > 0 && `${formatCount(missingLegCount, "trajet")} sans transport`,
+].filter(Boolean);
+const daysLeft = trip.departureAt ? (Date.parse(trip.departureAt) - Date.now()) / 86_400_000 : Infinity;
+const urgent = daysLeft <= urgentDays;
+const describeContent = (activityCount: number, accommodationCount: number) =>
+  [activityCount > 0 && formatCount(activityCount, "activité"), accommodationCount > 0 && formatCount(accommodationCount, "hébergement")].filter(Boolean).join(", ");
 ---
+
+<TripLayout trip={trip} section="">
+  {trip.description && <p class="max-w-prose whitespace-pre-line">{trip.description}</p>}
+  <div class="split">
+    <div class="map-frame lg:sticky lg:top-28 lg:order-last" data-trip-map data-points={JSON.stringify(toMapPoints(stops))}></div>
+
+    <section id="etapes" class="pane scroll-mt-24 lg:scroll-mt-28" aria-labelledby="stops-title">
+      <header class="pane-header">
+        <h2 id="stops-title" class="panel-title">{stops.length === 0 ? "Itinéraire" : formatCount(stops.length, "étape")}</h2>
+        {editable && stops.length > 1 && <button type="button" class="btn-outline btn-small" data-open-dialog="reorder">Réorganiser</button>}
+      </header>
+
+      {missing.length > 0 && <p class:list={["notice", urgent && "notice-urgent"]}>{urgent ? "Départ proche, à compléter" : "À compléter"} : {missing.join(", ")}.</p>}
+      {stops.length === 0 && <p class="text-muted-foreground">{editable ? "Ajoutez votre point de départ pour commencer." : "Les organisateurs n’ont pas encore ajouté d’étape."}</p>}
+
+      <ol start={start + 1}>
+        {
+          shown.map(({ stop, next, segment, transports }, index) => (
+            <li>
+              <a href={`${tripUrl}/stops/${stop.id}`} class="link-card flex min-w-0 items-center gap-4 rounded-xl p-4">
+                <span class="map-number size-11 shrink-0 font-heading text-xl">{start + index + 1}</span>
+                <span class="flex min-w-0 flex-1 flex-col gap-1">
+                  <span class="panel-title break-words">{stop.name}</span>
+                  <span class="hint">{formatPeriod(stop.arrivalAt, stop.departureAt) ?? "Dates à préciser"}</span>
+                  <span class="text-sm font-semibold empty:hidden">{describeContent(stop.activities.length, stop.accommodations.length)}</span>
+                </span>
+                <Icon name="chevron-right" />
+              </a>
+              {next && (
+                <div class="ml-9 flex min-h-14 flex-col items-start justify-center gap-2 border-l-2 border-dashed border-primary py-3 pl-6">
+                  {transports.map((transport) => (
+                    <button type="button" class="text-left" disabled={!editable} data-open-dialog={`transport-${transport.id}`}>
+                      <span class="chip">{transportLabels[transport.transportMode]}</span>
+                      <span class="hint ml-1">{[transport.departureAt && formatMoment(transport.departureAt), transport.notes].filter(Boolean).join(", ")}</span>
+                    </button>
+                  ))}
+                  {editable ? (
+                    <button type="button" class="link-underline text-sm font-semibold" data-open-dialog={`leg-${stop.id}`}>
+                      {transports.length === 0 ? "Choisir le transport" : "Ajouter une correspondance"}
+                    </button>
+                  ) : (
+                    transports.length === 0 && <span class="hint">Transport à définir</span>
+                  )}
+                </div>
+              )}
+              {editable && next && (
+                <FormDialog
+                  id={`leg-${stop.id}`}
+                  title={`${stop.name} – ${next.name}`}
+                  api={`${tripUrl}/segments/${segment?.id ?? ":id"}/transports`}
+                  submit="Ajouter le transport"
+                  data-parent-api={segment ? undefined : `${tripUrl}/segments`}
+                  data-parent-body={JSON.stringify({ fromStopId: stop.id, toStopId: next.id })}
+                >
+                  <TransportFields prefix={`leg-${stop.id}`} />
+                </FormDialog>
+              )}
+              {editable && next && transports.map((transport) => (
+                <FormDialog id={`transport-${transport.id}`} title={`${stop.name} – ${next.name}`} api={`${tripUrl}/transports/${transport.id}`} method="PUT" submit="Enregistrer" removeConfirm="Retirer ce transport ?">
+                  <TransportFields prefix={transport.id} transport={transport} />
+                </FormDialog>
+              ))}
+            </li>
+          ))
+        }
+      </ol>
+      <Pagination page={page} pageCount={pageCount} toUrl={(number) => toItineraryUrl(trip.id, number)} label="Pages des étapes" />
+
+      {editable && (
+        <>
+          <button type="button" class="btn-primary gap-2" data-open-dialog="new-stop"><Icon name="plus" />{stops.length === 0 ? "Ajouter le départ" : "Ajouter une étape"}</button>
+          <FormDialog id="new-stop" title="Nouvelle étape" api={`${tripUrl}/stops`} submit="Ajouter l’étape" data-redirect={newStopPage === page ? undefined : toItineraryUrl(trip.id, newStopPage)}>
+            <StopFields prefix="new-stop" isFirst={stops.length === 0} />
+          </FormDialog>
+          <Dialog id="reorder" title="Réorganiser">
+            <form class="flex flex-col gap-4" data-stop-order={`${tripUrl}/stops/order`}>
+              <p class="hint">Faites glisser une étape ou tapez son nouveau numéro.</p>
+              <ol class="relative max-h-[min(50dvh,90dvh-22rem)] overflow-y-auto overscroll-contain" data-stops>
+                {stops.map((stop, index) => (
+                  <li class="panel-row group relative gap-2 bg-card py-2 data-dragging:z-10 data-dragging:rounded-lg data-dragging:shadow-raised" data-stop-id={stop.id} data-stop-name={stop.name}>
+                    <span class="flex h-11 w-8 shrink-0 cursor-grab touch-none items-center justify-center text-muted-foreground group-data-dragging:cursor-grabbing" data-grip><Icon name="grip-vertical" /></span>
+                    <input class="field h-10 w-12 shrink-0 px-0 text-center font-bold" inputmode="numeric" maxlength="3" autocomplete="off" value={index + 1} aria-label={`Numéro de ${stop.name}`} />
+                    <span class="min-w-0 flex-1">
+                      <span class="block truncate font-semibold">{stop.name}</span>
+                      <span class="hint block truncate">{formatPeriod(stop.arrivalAt, stop.departureAt) ?? "Dates à préciser"}</span>
+                    </span>
+                    <span class="flex shrink-0">
+                      <button type="button" class="btn-ghost btn-icon w-9 group-first:opacity-30" data-move="up" aria-label={`Monter ${stop.name}`}><Icon name="arrow-up" /></button>
+                      <button type="button" class="btn-ghost btn-icon w-9 group-last:opacity-30" data-move="down" aria-label={`Descendre ${stop.name}`}><Icon name="arrow-down" /></button>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <p class="sr-only" aria-live="polite" data-announcer></p>
+              <FormError />
+              <SubmitButton>Enregistrer l’ordre</SubmitButton>
+            </form>
+          </Dialog>
+        </>
+      )}
+    </section>
+  </div>
+</TripLayout>
+
+<script>
+  import { initPlacePickers } from "../../../scripts/place-picker";
+  import { initStopOrder } from "../../../scripts/stop-order";
+  import { initTripMap } from "../../../scripts/trip-map";
+
+  initTripMap();
+  initPlacePickers();
+  initStopOrder();
+</script>
