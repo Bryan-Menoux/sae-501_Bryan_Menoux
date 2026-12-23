@@ -2,7 +2,7 @@
 import "../styles/global.css";
 import Header from "../components/layout/Header.astro";
 
-const { title = "Etavia", showHeader = true } = Astro.props;
+const { title = "Etavia", showHeader = true, headerClass } = Astro.props;
 ---
 
 <!doctype html>
@@ -18,7 +18,7 @@ const { title = "Etavia", showHeader = true } = Astro.props;
     <title>{title}</title>
   </head>
   <body>
-    {showHeader && <Header />}
+    {showHeader && <Header class={headerClass} />}
     <slot />
   </body>
 </html>

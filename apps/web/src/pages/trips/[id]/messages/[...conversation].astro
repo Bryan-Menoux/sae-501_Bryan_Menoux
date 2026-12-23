@@ -1,0 +1,131 @@
+---
+import FormError from "../../../../components/auth/FormError.astro";
+import SubmitButton from "../../../../components/auth/SubmitButton.astro";
+import ConversationRow from "../../../../components/trips/ConversationRow.astro";
+import MessageItem from "../../../../components/trips/MessageItem.astro";
+import PersonPhoto from "../../../../components/trips/PersonPhoto.astro";
+import TripPhoto from "../../../../components/trips/TripPhoto.astro";
+import Dialog from "../../../../components/ui/Dialog.astro";
+import Icon from "../../../../components/ui/Icon.astro";
+import TripLayout from "../../../../layouts/TripLayout.astro";
+import { getCurrentUser } from "../../../../lib/current-user";
+import { formatCount } from "../../../../lib/format";
+import { deletedAccountName, describePlacement, groupKey, type Conversation, type MessagePage } from "../../../../lib/messages";
+import { fetchFromApi, findTrip, requireFromApi } from "../../../../lib/trips";
+
+const trip = await findTrip(Astro.request, Astro.params.id ?? "");
+const user = await getCurrentUser(Astro.request);
+if (trip === null || user === null) {
+  return Astro.redirect("/trips");
+}
+const tripUrl = `/trips/${trip.id}`;
+const isOpened = Astro.params.conversation !== undefined;
+const key = Astro.params.conversation ?? groupKey;
+const conversationUrl = `${tripUrl}/conversations/${encodeURIComponent(key)}`;
+const [{ conversations }, page] = await Promise.all([
+  requireFromApi<{ conversations: Conversation[] }>(Astro.request, `${tripUrl}/conversations`),
+  fetchFromApi<MessagePage>(Astro.request, `${conversationUrl}/messages`),
+]);
+const conversation = conversations.find((entry) => entry.key === key);
+if (conversation === undefined || page === null) {
+  return Astro.redirect(`${tripUrl}/messages`);
+}
+const { messages, hasMore } = page;
+const isGroup = key === groupKey;
+const name = conversation.name ?? deletedAccountName;
+const infoUrl = isGroup ? `${tripUrl}/group` : conversation.name === null ? undefined : `/profile/${key}`;
+---
+
+<TripLayout trip={trip} section="messages" heading="Messages" fullScreenOnMobile={isOpened}>
+  <div
+    id="discussion"
+    class="lg:grid lg:h-[calc(100dvh-9rem)] lg:min-h-112 lg:scroll-mt-28 lg:grid-cols-[20rem_minmax(0,1fr)] lg:overflow-hidden lg:rounded-xl lg:border lg:bg-card lg:shadow-card"
+    data-chat
+    data-trip-url={tripUrl}
+    data-conversation-key={key}
+    data-user={user.id}
+  >
+    <nav class:list={["lg:overflow-y-auto lg:border-r lg:p-3", isOpened && "max-lg:hidden"]} aria-label="Discussions">
+      <ul data-conversations>
+        {
+          conversations.map((entry) => (
+            <ConversationRow trip={trip} userId={user.id} conversation={entry} isOpen={entry.key === key} isCurrentPage={isOpened && entry.key === key} />
+          ))
+        }
+      </ul>
+      <div class="flex flex-col items-start gap-3 py-4 lg:px-3" data-alone hidden={conversations.length > 1}>
+        <p class="text-muted-foreground lg:text-base!">Personne d’autre dans ce voyage pour l’instant.</p>
+        <a href={`${tripUrl}/group`} class="link-underline font-semibold">Inviter des personnes</a>
+      </div>
+      <template data-conversation-template><ConversationRow trip={trip} userId={user.id} /></template>
+    </nav>
+
+    <section
+      class:list={[
+        "flex min-h-0 min-w-0 flex-col",
+        isOpened ? "max-lg:fixed max-lg:inset-x-0 max-lg:top-(--screen-top,0px) max-lg:z-40 max-lg:h-(--screen-height,100dvh) max-lg:bg-card" : "max-lg:hidden",
+      ]}
+      aria-labelledby="conversation-name"
+      data-conversation-view
+    >
+      <header class="flex min-h-17 shrink-0 items-center gap-1 border-b p-2 md:px-6 lg:min-h-19 lg:px-5">
+        <a href={`${tripUrl}/messages`} class="btn-ghost btn-icon lg:hidden" aria-label="Toutes les discussions"><Icon name="chevron-left" class="size-6" /></a>
+        <a href={infoUrl} class="flex min-w-0 items-center gap-3">
+          {isGroup ? <TripPhoto trip={trip} class="size-11 text-2xl" /> : <PersonPhoto name={conversation.name} photoPath={conversation.photoPath} class="size-11 text-2xl" />}
+          <span class="min-w-0">
+            <h2 id="conversation-name" class="panel-title truncate leading-tight! underline-offset-4 in-[a[href]:hover]:underline">{name}</h2>
+            {isGroup && <span class="hint block">{formatCount(trip.memberCount, "membre")}</span>}
+          </span>
+        </a>
+      </header>
+
+      <div class="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto overscroll-contain px-3 py-4 [overflow-anchor:none] focus-visible:-outline-offset-2 md:px-6 lg:px-5" data-thread role="region" aria-label="Messages" tabindex="0">
+        <div class="has-[[data-empty]:not([hidden])]:my-auto">
+          <button type="button" class="btn-outline btn-small mx-auto mb-1" data-older hidden={!hasMore}>Messages précédents</button>
+          <p class="mx-auto max-w-sm py-8 text-center text-muted-foreground" data-empty hidden={messages.length > 0}>
+            {isGroup ? "Aucun message. Écrivez le premier au groupe." : `Aucun message. Seuls ${name} et vous pourrez lire cette discussion.`}
+          </p>
+          <ol class:list={["messages", isGroup && "messages-group"]} data-messages>
+            {messages.map((message, index) => <MessageItem message={message} isMine={message.authorId === user.id} placement={describePlacement(message, messages[index - 1], messages[index + 1])} />)}
+          </ol>
+          <div class="h-px" data-thread-end></div>
+        </div>
+      </div>
+      <p class="sr-only" aria-live="polite" data-announcer></p>
+
+      {
+        conversation.canWrite ? (
+          <form class="flex flex-col gap-2 border-t p-3 md:px-6 lg:px-5 lg:py-4" data-composer>
+            <FormError />
+            <div class="flex items-end gap-2">
+              <textarea name="content" class="field max-h-36 resize-none! rounded-3xl! bg-background py-2.75! leading-6" rows="1" maxlength="2000" placeholder={isGroup ? "Écrire au groupe" : "Écrire un message"} aria-label="Votre message"></textarea>
+              <button type="submit" class="btn-primary size-12 shrink-0 rounded-full p-0" aria-label="Envoyer"><Icon name="send" /></button>
+            </div>
+          </form>
+        ) : (
+          <p class="border-t p-4 text-center text-muted-foreground md:px-6 lg:text-base!">
+            {conversation.name === null ? "Ce compte a été supprimé." : `${name} ne fait plus partie du voyage.`} Vous pouvez relire la discussion, pas y écrire.
+          </p>
+        )
+      }
+    </section>
+  </div>
+
+  <template data-message-template><MessageItem /></template>
+  <Dialog id="edit-message" title="Votre message">
+    <form class="flex flex-col gap-4" data-edit-message>
+      <textarea name="content" class="field" rows="5" required maxlength="2000" aria-label="Message"></textarea>
+      <FormError />
+      <div class="flex flex-col gap-3 md:flex-row-reverse">
+        <div class="grow"><SubmitButton>Enregistrer</SubmitButton></div>
+        <button type="button" class="btn-destructive" data-delete-message>Supprimer</button>
+      </div>
+    </form>
+  </Dialog>
+</TripLayout>
+
+<script>
+  import { initChat } from "../../../../scripts/messages";
+
+  initChat();
+</script>
