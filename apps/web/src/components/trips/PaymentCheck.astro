@@ -11,7 +11,7 @@ interface Props {
 
 const { title, api, planned, paid } = Astro.props;
 const isPaid = paid !== null;
-const cancelConfirm = isPaid && paid !== planned ? `Annuler ce paiement de ${formatEuros(paid)} ?` : undefined;
+const cancelConfirm = isPaid && paid !== planned ? `Retirer ce paiement de ${formatEuros(paid)} ?` : undefined;
 ---
 
 <button
@@ -23,6 +23,7 @@ const cancelConfirm = isPaid && paid !== planned ? `Annuler ce paiement de ${for
   data-method={isPaid ? "DELETE" : "PUT"}
   data-body={isPaid ? undefined : JSON.stringify({ paidEur: planned })}
   data-confirm={cancelConfirm}
+  data-confirm-action="Retirer"
 >
   <Icon name="check" class="size-3.5" />
 </button>

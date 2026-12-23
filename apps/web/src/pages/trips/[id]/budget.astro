@@ -295,7 +295,7 @@ const links = [
   }
   {
     view === "shared" && editable && shared.items.filter((item) => shownDialogs.has(item.id)).map((item) => (
-      <FormDialog id={`shared-${item.id}`} title="Modifier la dépense" api={`${tripUrl}/budget/shared/items/${item.id}`} method="PUT" submit="Enregistrer" removeConfirm="Supprimer cette dépense commune ? Les paiements déjà notés seront effacés.">
+      <FormDialog id={`shared-${item.id}`} title="Modifier la dépense" api={`${tripUrl}/budget/shared/items/${item.id}`} method="PUT" submit="Enregistrer" removeConfirm="Supprimer cette dépense commune ?" removeDetail="Les paiements déjà notés seront effacés.">
         <SharedItemFields prefix={item.id} categoryOptions={categoryOptions} stopOptions={stopOptions} members={members} item={item} />
       </FormDialog>
     ))

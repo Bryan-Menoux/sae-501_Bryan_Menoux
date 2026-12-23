@@ -140,7 +140,7 @@ const hintClass = "text-sm text-muted-foreground";
       <p class={hintClass}>Définitif. Transférez ou supprimez d’abord les voyages dont vous êtes propriétaire.</p>
       <details>
         <summary class="btn-destructive w-full md:w-64">Supprimer mon compte</summary>
-        <form class="mt-4 flex flex-col gap-4 md:max-w-md" data-api="/profile" data-method="DELETE" data-redirect="/register" data-confirm="Supprimer définitivement votre compte ?">
+        <form class="mt-4 flex flex-col gap-4 md:max-w-md" data-api="/profile" data-method="DELETE" data-redirect="/register" data-confirm="Supprimer votre compte ?" data-confirm-detail="C’est définitif." data-confirm-action="Supprimer mon compte">
           <FormField id="password" label="Confirmez avec votre mot de passe" type="password" autocomplete="current-password" />
           <FormError />
           <SubmitButton>Confirmer la suppression</SubmitButton>
