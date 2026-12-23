@@ -35,6 +35,14 @@ export function formatEuros(amount: number): string {
   return euroFormat.format(amount);
 }
 
+export function describeGap(planned: number, actual: number): string | null {
+  const gap = Math.round((actual - planned) * 100) / 100;
+  if (gap === 0) {
+    return null;
+  }
+  return `${formatEuros(Math.abs(gap))} de ${gap > 0 ? "plus" : "moins"} que prévu`;
+}
+
 export const memberColorNames = ["Bleu", "Orange", "Vert", "Prune", "Rose", "Turquoise", "Violet", "Olive", "Indigo"];
 
 export function isCustomColor(color: string): boolean {

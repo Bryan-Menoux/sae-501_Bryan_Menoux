@@ -34,6 +34,17 @@
         border-top: 1px solid var(--border);
     }
 
+    .budget-group {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        background-color: var(--card);
+        color: var(--card-foreground);
+    }
+
+    .budget-group > summary {
+        border-radius: inherit;
+    }
+
     .link-card {
         border: 1px solid var(--border);
         background-color: var(--card);
@@ -80,6 +91,57 @@
         flex-shrink: 0;
         border-radius: 9999px;
         background-color: var(--member-color);
+    }
+
+    .share-bar {
+        display: flex;
+        gap: 2px;
+        width: 100%;
+    }
+
+    .share-part {
+        position: relative;
+        height: 0.625rem;
+        min-width: 0.25rem;
+        flex-basis: 0;
+        background-color: var(--member-color, var(--border));
+    }
+
+    .share-part:first-child {
+        border-start-start-radius: 9999px;
+        border-end-start-radius: 9999px;
+    }
+
+    .share-part:last-child {
+        border-start-end-radius: 9999px;
+        border-end-end-radius: 9999px;
+    }
+
+    .share-part::after {
+        position: absolute;
+        inset: -0.5rem 0;
+        content: "";
+    }
+
+    .share-tip {
+        position: absolute;
+        bottom: calc(100% + 0.5rem);
+        z-index: 10;
+        display: none;
+        width: max-content;
+        max-width: 16rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--radius-lg);
+        background-color: var(--primary);
+        color: var(--primary-foreground);
+        font-size: 0.875rem;
+        pointer-events: none;
+    }
+
+    @media (hover: hover) {
+        .share-part:hover .share-tip {
+            display: block;
+        }
     }
 
     .sheet {

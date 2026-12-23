@@ -75,6 +75,50 @@ export type Task = {
   assigneeIds: string[];
 };
 
+export type Category = { id: string; name: string; parentId: string | null };
+
+export type PersonalBudget = {
+  budget: { showLocalCurrency: boolean; totalPlannedEur: number; totalActualEur: number; totalRemainingEur: number };
+  shares: { itemId: string; title: string; categoryId: string; stopId: string | null; plannedEur: number; paidEur: number | null; participantCount: number }[];
+  items: {
+    id: string;
+    categoryId: string;
+    categoryName: string;
+    title: string;
+    plannedEur: number;
+    actualEur: number | null;
+    localCurrency: string | null;
+    stopId: string | null;
+    activityId: string | null;
+    legId: string | null;
+    accommodationId: string | null;
+    personalEquipmentId: string | null;
+  }[];
+  equipment: { suggestionId: string | null; name: string; status: EquipmentStatus | null; plannedEur: number; actualEur: number | null; removed: boolean }[];
+};
+
+export type SharedBudget = {
+  budget: { totalEstimatedEur: number; totalPaidEur: number; totalRemainingEur: number };
+  items: {
+    id: string;
+    categoryId: string;
+    categoryName: string;
+    title: string;
+    enteredEur: number;
+    isPerPerson: boolean;
+    estimatedEur: number;
+    paidEur: number;
+    remainingEur: number;
+    paidCount: number;
+    isForEveryone: boolean;
+    participantIds: string[];
+    shares: { displayName: string; color: string; amountEur: number; isPaid: boolean }[];
+    notes: string | null;
+    stopId: string | null;
+  }[];
+  equipment: { suggestionId: string; name: string; pricePerPersonEur: number; neededCount: number; totalEur: number; paidEur: number; remainingEur: number; paidCount: number }[];
+};
+
 export type Suggestion = {
   id: string;
   name: string;
