@@ -84,16 +84,18 @@ const urgent = daysLeft <= urgentDays;
                   {listStopPlaces(stop).map((group) => <StopPlaces group={group} stopUrl={`${tripUrl}/stops/${stop.id}`} />)}
                 </div>
                 {next && (
-                  <div class="ml-10 flex flex-col items-start gap-5 border-l-2 border-dashed border-primary py-8 pl-6">
+                  <div class="relative ml-10 flex flex-col items-start gap-3 border-l-2 border-dashed border-primary py-8 pl-8">
+                    <span class="absolute top-7 -left-px flex size-8 -translate-x-1/2 items-center justify-center bg-background"><Icon name="route" class="size-6" /></span>
+                    <p class="text-lg font-extrabold break-words">Trajet vers {next.name}</p>
                     {transports.map((transport) => (
                       <button type="button" class="text-left" disabled={!editable} data-open-dialog={`transport-${transport.id}`}>
                         <span class="chip">{transportLabels[transport.transportMode]}</span>
-                        <span class="hint ml-1">{[transport.departureAt && formatMoment(transport.departureAt), transport.notes].filter(Boolean).join(", ")}</span>
+                        <span class="hint ml-1">{[transport.departureAt && `départ le ${formatMoment(transport.departureAt)}`, transport.notes].filter(Boolean).join(", ")}</span>
                       </button>
                     ))}
                     {editable ? (
                       <button type="button" class="link-underline text-sm font-semibold" data-open-dialog={`leg-${stop.id}`}>
-                        {transports.length === 0 ? "Choisir le transport" : "Ajouter une correspondance"}
+                        {transports.length === 0 ? "Choisir le transport" : "Ajouter un autre transport"}
                       </button>
                     ) : (
                       transports.length === 0 && <span class="hint">Transport à définir</span>
