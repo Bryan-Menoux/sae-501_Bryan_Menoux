@@ -1,0 +1,121 @@
+# Décisions produit
+
+Choix arrêtés lors de la préparation du modèle de données (14 décembre 2026) puis complétés le 23 décembre 2026. Ils complètent le sujet, qui reste la référence pour les fonctionnalités obligatoires. Une décision inscrite ici n'est pas forcément déjà développée.
+
+## Compte et profil
+
+- Authentification classique par e-mail, mot de passe et session, sans Better Auth.
+- L'inscription demande un nom affiché, un e-mail et un mot de passe.
+- Les mots de passe sont hachés et les sessions conservées en base.
+- Un mot de passe oublié se réinitialise par un lien temporaire envoyé par e-mail. Cette fonction sera développée en dernier (service d'envoi à choisir, Resend envisagé).
+- Les préférences de voyage sont des choix prédéfinis et multiples : types d'activités, transports préférés et fourchette de budget total habituel en euros.
+- La suppression du compte est possible après confirmation. La personne doit d'abord transférer ou supprimer les voyages dont elle est propriétaire.
+- Les messages d'un compte supprimé restent visibles, avec un auteur anonymisé.
+
+## Voyages et rôles
+
+- Un voyage créé en solo peut accueillir des membres plus tard.
+- Il a sa propre date de départ.
+
+| Rôle | Droits |
+|---|---|
+| Propriétaire (`OWNER`) | Un seul par voyage. Gère le voyage, désigne les administrateurs et est seul à pouvoir supprimer le voyage. |
+| Administrateur (`ADMIN`) | Modifie l'itinéraire, les réservations, le budget commun et les suggestions d'équipement. Peut inviter et exclure un membre. |
+| Membre (`MEMBER`) | Consulte le voyage et les réservations, écrit des messages, gère les tâches partagées, propose des locations et gère ses données personnelles. |
+
+- Le propriétaire doit transférer la propriété avant de quitter le voyage.
+
+## Quitter et rejoindre un voyage
+
+- Une personne peut quitter un voyage puis le rejoindre.
+- Il n'existe qu'une seule participation par personne et par voyage. Au départ, elle est marquée comme quittée ; au retour, elle est réactivée.
+- Au retour, la personne retrouve ses données et redevient simple membre.
+- Tant qu'elle n'est pas revenue, elle ne peut plus consulter le voyage ni son ancien budget.
+- Il n'y a pas de purge automatique. Les données ne disparaissent qu'avec la suppression du voyage ou du compte.
+
+## Exclure un membre
+
+- Le propriétaire peut exclure n'importe quel autre participant.
+- Un administrateur peut exclure un membre simple, mais ni le propriétaire ni un autre administrateur.
+- La personne exclue ne peut pas revenir avec un lien tant que le propriétaire ou un administrateur ne l'a pas réautorisée.
+
+## Invitations
+
+- L'invitation est un lien à partager soi-même, notamment sur les réseaux sociaux. Aucun e-mail n'est envoyé.
+- Le lien a la forme `/invitations/<jeton>`. Le jeton est stocké haché.
+- Le propriétaire et les administrateurs peuvent créer et révoquer les liens.
+- Il est créé à la demande, utilisable par plusieurs personnes, expire après une durée définie et peut être révoqué avant.
+- La personne qui l'ouvre se connecte ou crée un compte, puis confirme qu'elle rejoint le voyage.
+- La page propose « Partager » (partage natif, qui exige HTTPS) et « Copier le lien ».
+
+## Itinéraire et carte
+
+- L'itinéraire est unique et partagé par tous les membres.
+- Une étape est un lieu placé dans un ordre : ville, adresse ou point sur la carte. Seul le lieu est obligatoire.
+- Le lieu se choisit par une recherche ou un clic sur la carte, qui enregistre ses coordonnées.
+- Chaque étape peut avoir une date d'arrivée et une date de départ, facultatives.
+- Activités et hébergements sont facultatifs : visiter une ville ne demande pas de créer une activité.
+- Une étape peut être un simple passage, sans séjour. Un même lieu peut revenir plusieurs fois, sous forme d'étapes distinctes.
+- Les étapes peuvent être réordonnées.
+- La suppression d'une étape demande une confirmation, puis supprime aussi ses activités et hébergements.
+- Les dates peuvent être ajoutées plus tard. Les informations manquantes sont signalées pendant la préparation, plus fortement à l'approche du départ, sans rien bloquer.
+- Deux étapes qui se suivent sont reliées par un trajet, avec un ou plusieurs moyens de transport.
+- Après un réordonnancement, une confirmation précède la suppression des trajets devenus incohérents.
+- Changer le lieu d'une étape conserve ses activités et hébergements, avec un avertissement.
+- Une étape a zéro, une ou plusieurs activités, chacune avec sa date et son lieu.
+- Une étape a zéro, un ou plusieurs hébergements.
+- Les coordonnées sont obligatoires pour les étapes, les activités et les hébergements.
+- Tracé sur la carte : automatique en voiture et à pied, ligne indicative pour les autres transports. openrouteservice est la piste évoquée.
+
+## Messages et tâches
+
+- Les messages forment une liste commune au voyage. Tous les membres peuvent en publier.
+- Chacun peut modifier ou supprimer ses propres messages.
+- Une tâche partagée peut être créée, modifiée et cochée par tous les membres. Elle est assignée à personne, à une ou à plusieurs personnes, avec une seule case à cocher.
+- Une tâche personnelle n'est visible et modifiable que par son auteur.
+- Une tâche concerne tout le voyage ou une étape.
+
+## Budget personnel
+
+- Chaque membre a un budget privé par voyage. Personne d'autre ne le voit, pas même le propriétaire ni les administrateurs.
+- Une ligne a un montant prévu et, au besoin, un montant réel.
+- Elle peut être liée à un seul élément au maximum : activité, trajet, hébergement ou équipement.
+- Si l'élément partagé est supprimé, la ligne est conservée et seul le lien disparaît.
+- Les montants sont en euros. Chacun peut activer l'affichage d'une devise locale entre parenthèses, différente selon la ligne.
+- La conversion utilise le dernier taux de [Frankfurter](https://frankfurter.dev/fr/). S'il est indisponible, les euros s'affichent avec un message.
+
+## Catégories de budget
+
+| Catégorie | Contenu |
+|---|---|
+| Transport | Vol, bus, train, ferry, taxi, véhicule (location et carburant) |
+| Visa | |
+| Assurance de voyage | |
+| Équipement | Achats avant le voyage, affaires à emporter (budget possible à 0), location |
+| Hébergement | Réservation, adresse, budget |
+| Repas et restauration | |
+| Activité | Culture, aventure, détente : visites réservées, musées, attractions |
+
+## Budget commun
+
+- C'est une estimation collective des dépenses du groupe.
+- Tous les membres la voient ; le propriétaire et les administrateurs la modifient.
+- Pour un équipement demandé à tout le groupe, les organisateurs estiment un prix par personne. Les membres qui le possèdent déjà sont retirés du total : pour quatre personnes à 50 € dont une équipée, 150 € au lieu de 200 €.
+- Aucun nom n'est affiché et aucun budget personnel n'est visible. Dans un petit groupe, la baisse du total peut toutefois laisser deviner qui possède déjà l'objet.
+- Les autres choix et les coûts personnels ne modifient pas l'estimation commune.
+
+## Équipements
+
+- Les organisateurs proposent des suggestions pour tout le voyage, une étape ou plusieurs étapes, en précisant quoi et où acheter ou louer.
+- Chaque objet demandé apparaît automatiquement dans la liste et le budget personnels de chaque membre concerné.
+- Chaque membre choisit une solution par objet : je l'ai déjà, je l'achète ou je le loue. Il peut aussi ajouter ses propres objets à sa liste privée.
+- « Déjà possédé » retire le montant de son budget personnel et du budget commun. Tant qu'aucun choix n'est fait, le montant estimé reste compté.
+- États possibles : à acheter, acheté, déjà possédé, à louer, loué, à préparer, prêt.
+- Un objet acheté reste dans le montant prévu, et son coût réel est compté comme dépensé.
+- Si une suggestion est supprimée, les choix personnels sont conservés et la suggestion est indiquée comme retirée.
+- Un membre peut proposer une location à une étape. La proposition est visible par tous, en attente, puis acceptée ou refusée par un organisateur. Acceptée, elle devient une suggestion d'équipement. Une proposition refusée reste visible. Il n'y a pas de vote.
+
+## Bonus
+
+- Seule la carte interactive est retenue.
+- La copie privée d'un voyage et le suivi en temps réel ne sont pas prévus.
