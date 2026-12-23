@@ -6,6 +6,7 @@ interface Props {
   displayName: string;
   initial: string;
   avatarUrl: string | null;
+  bannerUrl: string | null;
   memberSince: string;
   countryName: string | null;
   bio: string | null;
@@ -17,6 +18,7 @@ const {
   displayName,
   initial,
   avatarUrl,
+  bannerUrl,
   memberSince,
   countryName,
   bio,
@@ -27,23 +29,26 @@ const countryLabel = countryName ?? "Non renseigné";
 ---
 
 <header class="flex flex-col">
-  <div class="h-32 bg-secondary md:h-48" aria-hidden="true"></div>
-  <div class="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 md:px-8">
-    <div class="-mt-16 flex flex-col items-center gap-5 md:-mt-20 md:flex-row md:items-end md:justify-between">
-      <div class="rounded-full border-4 border-background bg-background">
-        <Avatar src={avatarUrl} initial={initial} size="xl" />
-      </div>
-      {editHref && (
-        <div class="flex items-center gap-2">
-          <BtnLogout />
-          <a
-            href={editHref}
-            class="btn-outline inline-flex items-center px-4 py-2 h-fit text-sm font-semibold"
-          >
-            Modifier le profil
-          </a>
+  <div class="relative mx-5 mt-5 h-60 md:mx-7 md:h-80">
+    <div data-profile-banner class="absolute inset-0 rounded-(--frame-radius) bg-accent">
+      {bannerUrl && (
+        <div data-banner-photo class="absolute inset-0 [clip-path:inset(var(--frame-thickness)_round_var(--frame-radius))]">
+          <img src={bannerUrl} alt="" class="size-full object-cover" />
         </div>
       )}
+    </div>
+    {editHref && (
+      <div class="absolute inset-x-0 top-6 flex justify-center gap-2 md:inset-x-auto md:top-auto md:right-8 md:bottom-8">
+        <BtnLogout />
+        <a href={editHref} class="btn-cancel h-fit px-4 py-2 text-sm font-semibold hover:bg-primary hover:text-primary-foreground">Modifier le profil</a>
+      </div>
+    )}
+  </div>
+  <div class="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 md:px-8">
+    <div class="-mt-16 flex justify-center md:-mt-20 md:justify-start">
+      <div data-banner-avatar class="relative rounded-full border-4 border-background bg-background md:ml-20 lg:ml-10 xl:ml-0">
+        <Avatar src={avatarUrl} initial={initial} size="xl" />
+      </div>
     </div>
 
     <div class="flex flex-col items-center gap-3 text-center md:items-start md:text-left">
@@ -75,3 +80,9 @@ const countryLabel = countryName ?? "Non renseigné";
     </dl>
   </div>
 </header>
+
+<script>
+  import { initProfileBanner } from "../../scripts/profile-banner";
+
+  initProfileBanner();
+</script>

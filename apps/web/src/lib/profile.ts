@@ -12,6 +12,7 @@ export type Profile = {
     bio: string | null;
     homeCountry: string | null;
     hasAvatar: boolean;
+    hasBanner: boolean;
   };
   preferences: { options: PreferenceOption[]; selectedIds: string[] };
 };
@@ -24,6 +25,7 @@ export type PublicProfile = {
     bio: string | null;
     homeCountry: string | null;
     hasAvatar: boolean;
+    hasBanner: boolean;
   };
   preferences: PreferenceOption[];
 };
