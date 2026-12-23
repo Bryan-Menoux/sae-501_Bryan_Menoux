@@ -1,4 +1,4 @@
-import { apiBaseUrl } from "../scripts/api-client";
+import { serverApiBaseUrl } from "../scripts/api-client";
 
 export type CurrentUser = { id: string; displayName: string; email: string };
 
@@ -7,7 +7,7 @@ const sessionCookieName = "sid";
 const unavailableMessage = "Impossible de vérifier la connexion.";
 
 export async function getCurrentUser(request: Request): Promise<CurrentUser | null> {
-  const response = await fetch(`${apiBaseUrl}${mePath}`, {
+  const response = await fetch(`${serverApiBaseUrl}${mePath}`, {
     headers: { cookie: readSessionCookie(request) },
   });
   if (response.status === 401) {

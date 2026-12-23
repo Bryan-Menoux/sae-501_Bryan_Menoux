@@ -1,4 +1,4 @@
-import { apiBaseUrl } from "../scripts/api-client";
+import { serverApiBaseUrl } from "../scripts/api-client";
 import { readSessionCookie } from "./current-user";
 
 export type PreferenceOption = { id: string; category: string; label: string };
@@ -35,7 +35,7 @@ const unavailableMessage = "Impossible de charger le profil.";
 const notFoundStatuses = new Set([400, 404]);
 
 export async function getProfile(request: Request): Promise<Profile | null> {
-  const response = await fetch(`${apiBaseUrl}${profilePath}`, {
+  const response = await fetch(`${serverApiBaseUrl}${profilePath}`, {
     headers: { cookie: readSessionCookie(request) },
   });
   if (response.status === 401) {
@@ -49,7 +49,7 @@ export async function getProfile(request: Request): Promise<Profile | null> {
 }
 
 export async function getUserProfile(request: Request, userId: string): Promise<PublicProfile | null> {
-  const response = await fetch(`${apiBaseUrl}${profilePath}/${encodeURIComponent(userId)}`, {
+  const response = await fetch(`${serverApiBaseUrl}${profilePath}/${encodeURIComponent(userId)}`, {
     headers: { cookie: readSessionCookie(request) },
   });
   if (notFoundStatuses.has(response.status)) {
