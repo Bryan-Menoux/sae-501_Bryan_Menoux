@@ -1,31 +1,135 @@
 ---
 import Layout from "./Layout.astro";
-import roadImage from "../assets/img/road-forest.webp";
+import AuthPanel from "../components/auth/AuthPanel.astro";
+import FormError from "../components/auth/FormError.astro";
+import FormField from "../components/auth/FormField.astro";
+import SubmitButton from "../components/auth/SubmitButton.astro";
+import { authTitles, type AuthMode } from "../scripts/auth-transition";
+import desktopPoster from "../assets/img/road-drive-desktop.webp";
+import mobilePoster from "../assets/img/road-drive-mobile.webp";
+import desktopWebm from "../assets/video/road-drive-desktop.webm";
+import mobileWebm from "../assets/video/road-drive-mobile.webm";
 
 interface Props {
-  title: string;
+  mode: AuthMode;
 }
 
-const { title } = Astro.props;
+const { mode } = Astro.props;
+const isLogin = mode === "login";
+const title = authTitles[mode];
+const passwordMinLength = 8;
+
+const mediaPosition = isLogin ? "lg:left-0" : "lg:left-[calc(100%-var(--frame-share))]";
+const surfaceClip = isLogin ? "lg:[clip-path:inset(0_calc(100%-var(--frame-share))_0_0)]" : "lg:[clip-path:inset(0_0_0_calc(100%-var(--frame-share)))]";
+const photoClip = isLogin
+  ? "[clip-path:inset(var(--frame-thickness)_round_var(--frame-radius))] lg:[clip-path:inset(var(--frame-thickness)_calc(100%-var(--frame-share)+var(--frame-thickness))_var(--frame-thickness)_var(--frame-thickness)_round_var(--frame-radius))]"
+  : "[clip-path:inset(var(--frame-thickness)_round_var(--frame-radius))] lg:[clip-path:inset(var(--frame-thickness)_var(--frame-thickness)_var(--frame-thickness)_calc(100%-var(--frame-share)+var(--frame-thickness))_round_var(--frame-radius))]";
+
+const labelClass = "frame-label invisible absolute top-0 left-0";
 ---
 
 <Layout title={title} showHeader={false}>
-  <main class="grid min-h-dvh grid-cols-1 lg:grid-cols-2">
-    <aside class="relative hidden flex-col justify-between overflow-hidden bg-black p-12 text-primary-foreground lg:flex">
-      <div class="absolute inset-x-0 top-1/2 aspect-square -translate-y-1/2">
-        <img src={roadImage.src} alt="" class="size-full object-cover" />
-        <div class="absolute inset-0 bg-black/60"></div>
+  <main data-auth-screen class="relative min-h-dvh bg-card text-card-foreground lg:min-h-[max(100dvh,44rem)]">
+    <a
+      data-auth-notch="topStart"
+      href="/"
+      class={`${labelClass} z-20 px-6 pt-6 pb-4 text-4xl outline-none lg:px-10 lg:pt-10 lg:pb-7 lg:text-6xl`}
+    >
+      <span class="link-reveal link-reveal-on-accent">Etavia</span>
+    </a>
+
+    <div
+      data-auth-stage
+      class="pointer-events-none relative z-10 h-[clamp(12rem,33svh,19rem)] overflow-hidden lg:absolute lg:inset-0 lg:h-auto"
+    >
+      <div data-auth-surface class={`absolute inset-0 bg-accent ${surfaceClip}`}></div>
+      <div data-auth-photo class={`absolute inset-0 ${photoClip}`}>
+        <div data-auth-media class={`absolute inset-y-0 left-0 w-full lg:w-(--frame-share) ${mediaPosition}`}>
+          <picture>
+            <source media="(min-width: 1024px)" srcset={desktopPoster.src} />
+            <img src={mobilePoster.src} alt="" class="absolute inset-0 size-full object-cover lg:object-[51.6%_50%]" />
+          </picture>
+          <video
+            data-auth-video
+            data-desktop-webm={desktopWebm}
+            data-mobile-webm={mobileWebm}
+            class="absolute inset-0 size-full object-cover opacity-0 lg:object-[51.6%_50%]"
+            muted
+            loop
+            playsinline
+            preload="none"
+            aria-hidden="true"></video>
+        </div>
       </div>
-      <a href="/" class="relative inline-block self-start pb-3 font-heading text-6xl font-black uppercase after:absolute after:inset-x-0 after:bottom-0 after:h-2 after:origin-right after:scale-x-0 after:bg-accent after:content-[''] after:transition-transform after:duration-500 after:ease-out motion-reduce:after:transition-none hover:after:origin-left hover:after:scale-x-100">Etavia</a>
-      <p class="max-w-md text-lg">
-        Un itinéraire partagé avec tes compagnons de voyage : vols, trains, bus, ferry, taxi et budget de chacun.
+
+      <p data-auth-notch="edgeEnd" class={`${labelClass} hidden py-6 pr-10 pl-8 text-2xl lg:block xl:text-3xl`}>
+        Un itinéraire<br />partagé
       </p>
-    </aside>
-    <section class="flex min-h-dvh flex-col items-center justify-center gap-8 px-4 py-10 md:px-8">
-      <a href="/" class="relative inline-block self-start pb-2 font-heading text-3xl font-black uppercase after:absolute after:inset-x-0 after:bottom-0 after:h-1 after:origin-right after:scale-x-0 after:bg-primary after:content-[''] after:transition-transform after:duration-500 after:ease-out motion-reduce:after:transition-none hover:after:origin-left hover:after:scale-x-100 lg:hidden">Etavia</a>
-      <div class="w-full max-w-md rounded-xl border border-border bg-card p-6 text-card-foreground shadow-card md:p-10">
-        <slot />
-      </div>
-    </section>
+      <p data-auth-notch="edgeStart" class={`${labelClass} hidden py-6 pr-8 pl-10 text-2xl lg:block xl:text-3xl`}>
+        Avec tes compagnons<br />de voyage
+      </p>
+      <p data-auth-notch="bottomEnd" class={`${labelClass} px-6 pt-4 pb-6 text-xl lg:px-10 lg:pt-7 lg:pb-10 lg:text-4xl`}>
+        Vols, trains, bus<br />ferry, taxi
+      </p>
+    </div>
+
+    <AuthPanel mode="login" side="right" hidden={!isLogin}>
+      <Fragment slot="title"><span class="title-highlight">Connexion</span></Fragment>
+      <Fragment slot="intro">Retrouvez votre itinéraire partagé.</Fragment>
+
+      <FormField id="login-email" name="email" label="Email" type="email" autocomplete="email" />
+      <FormField id="login-password" name="password" label="Mot de passe" type="password" autocomplete="current-password" />
+      <FormError />
+      <SubmitButton>Se connecter</SubmitButton>
+
+      <Fragment slot="switch">Pas encore de compte ?<a data-auth-switch href="/register" class="link-underline ml-1 font-semibold text-foreground">Créer un compte</a></Fragment>
+    </AuthPanel>
+
+    <AuthPanel mode="register" side="left" hidden={isLogin}>
+      <Fragment slot="title">Créer un <span class="title-highlight">compte</span></Fragment>
+      <Fragment slot="intro">Quelques informations pour commencer à planifier.</Fragment>
+
+      <FormField id="register-displayName" name="displayName" label="Nom affiché" type="text" autocomplete="name" />
+      <FormField id="register-email" name="email" label="Email" type="email" autocomplete="email" />
+      <FormField
+        id="register-password"
+        name="password"
+        label="Mot de passe"
+        type="password"
+        autocomplete="new-password"
+        minlength={passwordMinLength}
+        hint={`${passwordMinLength} caractères minimum.`}
+      />
+      <FormError />
+      <SubmitButton>Créer mon compte</SubmitButton>
+
+      <Fragment slot="switch">Déjà un compte ?<a data-auth-switch href="/login" class="link-underline ml-1 font-semibold text-foreground">Se connecter</a></Fragment>
+    </AuthPanel>
   </main>
 </Layout>
+
+<script>
+  import { initLoginForm, initRegisterForm } from "../scripts/auth-forms";
+  import { initAuthScreen, initAuthVideo } from "../scripts/auth-transition";
+
+  initLoginForm();
+  initRegisterForm();
+  initAuthScreen();
+  initAuthVideo();
+</script>
+
+<style>
+  @media (max-width: 63.99rem) {
+    [data-auth-screen] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    [data-auth-stage] {
+      order: 2;
+      flex: 1 0 auto;
+      height: auto;
+      min-height: clamp(12rem, 28svh, 15rem);
+    }
+  }
+</style>

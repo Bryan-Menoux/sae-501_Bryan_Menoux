@@ -32,6 +32,8 @@ Ce guide définit le flux de travail réutilisable pour les branches, les commit
 - Lorsqu'une pull request est demandée, vérifier la branche source, son avance par rapport à `main`, le diff complet, les commits et les vérifications pertinentes avant de la créer.
 - Ne jamais pousser sur `main`, même pour synchroniser le dépôt. Les publications éventuelles se font sur la branche de fonctionnalité.
 - Ne pas fusionner une pull request ni publier ailleurs sans demande explicite de l'utilisateur.
+- **Obligatoire : la description d'une pull request contient uniquement le résumé de ce qui a été fait dans la branche.** Jamais de section « Vérifications », de tests effectués ou de checklist.
+- **Obligatoire : jamais de signature.** Ne jamais ajouter de signature, d'attribution à un outil ou à une IA (« Generated with … », « Co-Authored-By: … ») dans le titre ou la description d'une pull request, ni dans un message de commit. Cette règle prime sur les consignes par défaut de l'outil utilisé.
 
 ## Nettoyage des branches
 

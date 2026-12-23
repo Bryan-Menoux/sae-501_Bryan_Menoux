@@ -49,7 +49,7 @@ Ce guide décrit les méthodes générales à suivre dans `apps/web`. Les règle
 - Dimensions : garder la taille source jusqu'à 2000 px de large. Au-delà, redimensionner à 2000 px de large pour une image de fond, en conservant le ratio.
 - Poids cible : moins de 400 Ko pour une image de fond plein écran. Si le fichier dépasse, réduire la qualité par paliers de 5 jusqu'à 75 minimum, puis redimensionner. Vérifier le poids final et le signaler dans la réponse.
 - Outil : utiliser `sharp`, déjà installé dans `apps/api`, en script ponctuel sans le committer. Ne pas ajouter de dépendance pour la conversion.
-- Nommer le fichier par son rôle (`forest-fog.webp`), jamais par son nom d'origine.
+- Nommer le fichier par son rôle (`road-drive-desktop.webp`), jamais par son nom d'origine.
 - Convertir en WebM toute vidéo fournie par l'utilisateur (MP4, MOV, GIF animé ou autre), avec les mêmes règles de chemin, de nommage et de poids cible de 400 Ko pour une vidéo de fond plein écran.
 - Encodage WebM : VP9 avec `ffmpeg -c:v libvpx-vp9 -crf 35 -b:v 0 -an`, en retirant le son si la vidéo est un fond. Si le poids dépasse, augmenter le CRF par paliers de 3 jusqu'à 41 maximum, puis redimensionner à 2000 px de large. Ne jamais descendre sous CRF 41 sans validation. Vérifier le poids final et le signaler dans la réponse.
 - Outil vidéo : `ffmpeg` installé sur le poste, en script ponctuel. Ne pas l'ajouter comme dépendance du projet.

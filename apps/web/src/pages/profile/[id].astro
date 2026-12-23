@@ -25,8 +25,9 @@ const memberSince = profile
   : "";
 const initial = profile ? profile.user.displayName.trim().charAt(0).toUpperCase() : "";
 const avatarUrl = profile?.user.hasAvatar ? `${apiBaseUrl}/profile/${profile.user.id}/avatar` : null;
+const bannerUrl = profile?.user.hasBanner ? `${apiBaseUrl}/profile/${profile.user.id}/banner` : null;
 const country = profile?.user.homeCountry ? countryName(profile.user.homeCountry) : null;
-const pageTitle = profile ? `${profile.user.displayName} · Altitudes` : "Profil introuvable · Altitudes";
+const pageTitle = profile ? `${profile.user.displayName} · Etavia` : "Profil introuvable · Etavia";
 ---
 
 <Layout title={pageTitle}>
@@ -44,6 +45,7 @@ const pageTitle = profile ? `${profile.user.displayName} · Altitudes` : "Profil
             displayName={profile.user.displayName}
             initial={initial}
             avatarUrl={avatarUrl}
+            bannerUrl={bannerUrl}
             memberSince={memberSince}
             countryName={country}
             bio={profile.user.bio}

@@ -135,8 +135,8 @@
     }
 
     .btn-accent:not(:disabled):hover {
-        background-color: var(--primary);
-        color: var(--primary-foreground);
+        background-color: var(--primary-foreground);
+        color: var(--primary);
     }
 
     .btn-destructive:not(:disabled):hover {
@@ -179,6 +179,57 @@
     .link-underline:hover::after,
     .link-underline:focus-visible::after {
         transform: scaleX(1);
+        transform-origin: left center;
+    }
+}
+
+@layer components {
+    .link-reveal {
+        --link-reveal-color: var(--accent);
+        --link-reveal-thickness: 0.25rem;
+        --link-reveal-offset: 0;
+        position: relative;
+        display: inline-block;
+    }
+
+    .link-reveal-md {
+        --link-reveal-thickness: 0.375rem;
+    }
+
+    .link-reveal-lg {
+        --link-reveal-thickness: 0.5rem;
+    }
+
+    .link-reveal-on-accent {
+        --link-reveal-color: var(--primary);
+        --link-reveal-offset: -0.5rem;
+    }
+
+    @media (min-width: 64rem) {
+        .link-reveal-on-accent {
+            --link-reveal-thickness: 0.5rem;
+        }
+    }
+
+    .link-reveal::after {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        bottom: var(--link-reveal-offset);
+        height: var(--link-reveal-thickness);
+        background-color: var(--link-reveal-color);
+        scale: 0 1;
+        transform-origin: right center;
+        transition-property: scale;
+        transition-duration: 500ms;
+        transition-timing-function: ease-out;
+    }
+
+    .link-reveal:hover::after,
+    .link-reveal:focus-visible::after,
+    a:hover > .link-reveal::after,
+    a:focus-visible > .link-reveal::after {
+        scale: 1;
         transform-origin: left center;
     }
 }

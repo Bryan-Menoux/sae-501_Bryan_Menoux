@@ -20,6 +20,9 @@ const selectedIds = new Set(profile.preferences.selectedIds);
 const groups = groupPreferences(profile.preferences.options);
 const initial = profile.user.displayName.trim().charAt(0).toUpperCase();
 const avatarUrl = profile.user.hasAvatar ? `${apiBaseUrl}/profile/${profile.user.id}/avatar` : null;
+const bannerUrl = profile.user.hasBanner ? `${apiBaseUrl}/profile/${profile.user.id}/banner` : null;
+const uploadClass =
+  "btn-outline inline-flex h-10 w-fit cursor-pointer items-center rounded-lg px-5 text-sm font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent";
 const cardClass = "flex min-w-0 flex-col gap-6 rounded-xl border border-border bg-card p-6 text-card-foreground md:p-8";
 const titleClass = "font-heading text-2xl leading-none font-black uppercase";
 const fieldClass =
@@ -31,7 +34,7 @@ const fileClass =
 const hintClass = "text-sm text-muted-foreground";
 ---
 
-<Layout title="Modifier le profil · Altitudes">
+<Layout title="Modifier le profil · Etavia">
   <main class="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 md:px-8 md:py-12">
     <header class="flex flex-col gap-3">
       <a href="/profile" class="link-underline w-fit text-sm font-semibold text-foreground">Retour au profil</a>
@@ -39,29 +42,6 @@ const hintClass = "text-sm text-muted-foreground";
     </header>
 
     <form id="profile-form" class="grid gap-4 md:grid-cols-2">
-      <section class={cardClass}>
-        <h2 class={`${titleClass} self-start`}>Photo</h2>
-        <div class="flex flex-1 flex-col items-center justify-center gap-5 text-center">
-          <Avatar src={avatarUrl} initial={initial} size="xl" />
-          <input
-            id="avatar"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            aria-describedby="avatar-hint"
-            data-user-id={profile.user.id}
-            class="peer sr-only"
-          />
-          <label
-            for="avatar"
-            class="btn-outline inline-flex h-10 w-fit cursor-pointer items-center rounded-lg px-5 text-sm font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
-          >
-            Changer la photo
-          </label>
-          <p id="avatar-hint" class={hintClass}>JPEG, PNG ou WebP, 2 Mo maximum. Enregistrée dès la sélection.</p>
-          <p data-avatar-status role="status" hidden class="text-sm font-semibold text-foreground"></p>
-        </div>
-      </section>
-
       <section class={cardClass}>
         <h2 class={titleClass}>Identité</h2>
         <FormField id="displayName" label="Nom affiché" type="text" autocomplete="name" value={profile.user.displayName} />
@@ -79,6 +59,47 @@ const hintClass = "text-sm text-muted-foreground";
           </select>
         </div>
         <p class={hintClass}>Email : {profile.user.email}</p>
+      </section>
+
+      <section class={cardClass}>
+        <h2 class={titleClass}>Photos</h2>
+        <div>
+          <div data-banner-frame class="h-32 overflow-hidden rounded-lg bg-accent md:h-36">
+            {bannerUrl && <img src={bannerUrl} alt="" class="size-full object-cover" />}
+          </div>
+          <div class="relative -mt-12 ml-4 w-fit rounded-full border-4 border-card bg-card">
+            <Avatar src={avatarUrl} initial={initial} />
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <div>
+            <input
+              id="avatar"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              aria-describedby="images-hint"
+              data-user-id={profile.user.id}
+              class="peer sr-only"
+            />
+            <label for="avatar" class={uploadClass}>Changer la photo</label>
+          </div>
+          <div>
+            <input
+              id="banner"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              aria-describedby="images-hint"
+              data-user-id={profile.user.id}
+              class="peer sr-only"
+            />
+            <label for="banner" class={uploadClass}>Changer la bannière</label>
+          </div>
+        </div>
+        <p id="images-hint" class={hintClass}>
+          JPEG, PNG ou WebP. Photo : 2 Mo maximum, bannière : 5 Mo. Enregistrées dès la sélection.
+        </p>
+        <p data-avatar-status role="status" hidden class="text-sm font-semibold text-foreground"></p>
+        <p data-banner-status role="status" hidden class="text-sm font-semibold text-foreground"></p>
       </section>
 
       <section class={`${cardClass} md:col-span-2`}>
@@ -137,10 +158,6 @@ const hintClass = "text-sm text-muted-foreground";
       <div class="flex flex-col gap-4 md:col-span-2 md:flex-row md:items-center md:justify-between">
         <div class="flex flex-col gap-3">
           <FormError />
-          <p data-form-success role="status" hidden class="flex flex-wrap items-center gap-3 text-base text-foreground">
-            Profil enregistré.
-            <a href="/profile" class="link-underline font-semibold text-foreground">Voir mon profil</a>
-          </p>
         </div>
         <div class="md:w-64">
           <SubmitButton>Enregistrer</SubmitButton>
@@ -151,9 +168,9 @@ const hintClass = "text-sm text-muted-foreground";
 </Layout>
 
 <script>
-  import { initProfileAvatar } from "../../scripts/profile-avatar";
+  import { initProfileImages } from "../../scripts/profile-images";
   import { initProfileForm } from "../../scripts/profile-form";
 
   initProfileForm();
-  initProfileAvatar();
+  initProfileImages();
 </script>

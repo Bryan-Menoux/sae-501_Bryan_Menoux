@@ -14,10 +14,10 @@ const preferenceOptionSchema = Type.Object({
 
 const nullableString = Type.Union([Type.String(), Type.Null()]);
 
-export const avatarImageSchema = Type.Unsafe<Uint8Array>({});
+export const imageSchema = Type.Unsafe<Uint8Array>({});
 
-export const avatarUploadedSchema = Type.Object({
-  hasAvatar: Type.Boolean(),
+export const imageUploadedSchema = Type.Object({
+  uploaded: Type.Boolean(),
 });
 
 export const userIdParamsSchema = Type.Object({
@@ -32,6 +32,7 @@ export const publicProfileSchema = Type.Object({
     bio: nullableString,
     homeCountry: nullableString,
     hasAvatar: Type.Boolean(),
+    hasBanner: Type.Boolean(),
   }),
   preferences: Type.Array(preferenceOptionSchema),
 });
@@ -45,6 +46,7 @@ export const profileSchema = Type.Object({
     bio: nullableString,
     homeCountry: nullableString,
     hasAvatar: Type.Boolean(),
+    hasBanner: Type.Boolean(),
   }),
   preferences: Type.Object({
     options: Type.Array(preferenceOptionSchema),

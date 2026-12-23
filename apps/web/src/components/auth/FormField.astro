@@ -1,6 +1,7 @@
 ---
 interface Props {
   id: string;
+  name?: string;
   label: string;
   type: "text" | "email" | "password";
   autocomplete: string;
@@ -9,7 +10,7 @@ interface Props {
   value?: string;
 }
 
-const { id, label, type, autocomplete, hint, minlength, value } = Astro.props;
+const { id, name = id, label, type, autocomplete, hint, minlength, value } = Astro.props;
 const hintId = `${id}-hint`;
 ---
 
@@ -17,7 +18,7 @@ const hintId = `${id}-hint`;
   <label for={id} class="text-base font-semibold text-foreground">{label}</label>
   <input
     id={id}
-    name={id}
+    name={name}
     type={type}
     autocomplete={autocomplete}
     required
