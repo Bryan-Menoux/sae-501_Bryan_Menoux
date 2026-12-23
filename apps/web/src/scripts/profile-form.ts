@@ -2,6 +2,7 @@ import { apiBaseUrl, isErrorBody } from "./api-client";
 
 const profilePath = "/profile";
 const loginPath = "/login";
+const savedRedirectPath = "/profile";
 const networkErrorMessage = "Impossible de joindre le serveur. Réessayez.";
 const fallbackErrorMessage = "Une erreur est survenue. Réessayez.";
 const unauthorizedStatus = 401;
@@ -29,12 +30,10 @@ export function initProfileForm(): void {
 
     setBusy(form, true);
     setErrorMessage(form, undefined);
-    setSaved(form, false);
     const result = await saveProfile(readPayload(form));
 
     if (result.ok) {
-      showSavedProfile(form);
-      setBusy(form, false);
+      window.location.assign(savedRedirectPath);
       return;
     }
     if (result.status === unauthorizedStatus) {
@@ -44,13 +43,6 @@ export function initProfileForm(): void {
     setErrorMessage(form, result.message);
     setBusy(form, false);
   });
-}
-
-function showSavedProfile(form: HTMLFormElement): void {
-  const displayName = String(new FormData(form).get("displayName") ?? "").trim();
-  setSaved(form, true);
-  setText("[data-profile-name]", displayName);
-  setText("[data-profile-initial]", displayName.charAt(0).toUpperCase());
 }
 
 function countSelected(form: HTMLFormElement): number {
@@ -106,12 +98,5 @@ function setErrorMessage(form: HTMLFormElement, message: string | undefined): vo
   if (container && text) {
     text.textContent = message ?? "";
     container.hidden = message === undefined;
-  }
-}
-
-function setSaved(form: HTMLFormElement, saved: boolean): void {
-  const status = form.querySelector<HTMLElement>("[data-form-success]");
-  if (status) {
-    status.hidden = !saved;
   }
 }
