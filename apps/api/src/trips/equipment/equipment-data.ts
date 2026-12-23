@@ -1,6 +1,6 @@
 import type { Prisma } from '../../../generated/prisma/client.js';
 import type { Database } from '../../db.js';
-import { nullableDecimalToNumber, sumAmounts } from '../shared/trip-values.js';
+import { nullableDecimalToNumber, splitAmount, sumAmounts } from '../shared/trip-values.js';
 import type { ChoiceBody, PersonalEquipmentBody, SuggestionBody } from './equipment.schemas.js';
 
 const suggestionSelect = {
@@ -9,7 +9,8 @@ const suggestionSelect = {
   description: true,
   recommendedSolution: true,
   location: true,
-  pricePerPersonEur: true,
+  priceEur: true,
+  isForGroup: true,
   stops: { select: { stopId: true } },
 } as const;
 
@@ -25,6 +26,7 @@ const itemSelect = {
 } as const;
 
 type SuggestionRow = Prisma.EquipmentSuggestionGetPayload<{ select: typeof suggestionSelect }>;
+type SuggestionKey = { id: string; name: string; isForGroup: boolean };
 type ItemRow = Prisma.PersonalEquipmentItemGetPayload<{ select: typeof itemSelect }>;
 
 export type PersonalEquipmentCost = {
@@ -33,6 +35,7 @@ export type PersonalEquipmentCost = {
   status: ItemRow['status'] | null;
   plannedEur: number;
   actualEur: number | null;
+  isForGroup: boolean;
   removed: boolean;
 };
 
@@ -43,7 +46,8 @@ function toSuggestionView(suggestion: SuggestionRow) {
     description: suggestion.description,
     recommendedSolution: suggestion.recommendedSolution,
     location: suggestion.location,
-    pricePerPersonEur: nullableDecimalToNumber(suggestion.pricePerPersonEur),
+    priceEur: nullableDecimalToNumber(suggestion.priceEur),
+    isForGroup: suggestion.isForGroup,
     stopIds: suggestion.stops.map((link) => link.stopId),
   };
 }
@@ -58,7 +62,8 @@ function toSuggestionData(body: SuggestionBody) {
     description: body.description?.trim() || null,
     recommendedSolution: body.recommendedSolution?.trim() || null,
     location: body.location?.trim() || null,
-    pricePerPersonEur: body.pricePerPersonEur ?? null,
+    priceEur: body.priceEur ?? null,
+    isForGroup: body.isForGroup ?? false,
   };
 }
 
@@ -71,8 +76,11 @@ export async function listSuggestions(database: Database, tripId: string) {
   return suggestions.map(toSuggestionView);
 }
 
-export function findSuggestion(database: Database, tripId: string, suggestionId: string) {
-  return database.equipmentSuggestion.findFirst({ where: { id: suggestionId, tripId }, select: { id: true, name: true } });
+export function findSuggestion(database: Database, tripId: string, suggestionId: string): Promise<SuggestionKey | null> {
+  return database.equipmentSuggestion.findFirst({
+    where: { id: suggestionId, tripId },
+    select: { id: true, name: true, isForGroup: true },
+  });
 }
 
 export async function createSuggestion(database: Database, tripId: string, body: SuggestionBody) {
@@ -83,13 +91,15 @@ export async function createSuggestion(database: Database, tripId: string, body:
   return toSuggestionView(suggestion);
 }
 
-export async function updateSuggestion(database: Database, suggestionId: string, body: SuggestionBody) {
+export async function updateSuggestion(database: Database, current: SuggestionKey, body: SuggestionBody) {
+  const data = toSuggestionData(body);
   const suggestion = await database.equipmentSuggestion.update({
-    where: { id: suggestionId },
+    where: { id: current.id },
     data: {
-      ...toSuggestionData(body),
+      ...data,
       stops: { deleteMany: {}, create: body.stopIds.map((stopId) => ({ stopId })) },
-      personalItems: { updateMany: { where: {}, data: { name: body.name.trim() } } },
+      personalItems:
+        data.isForGroup === current.isForGroup ? { updateMany: { where: {}, data: { name: data.name } } } : { deleteMany: {} },
     },
     select: suggestionSelect,
   });
@@ -99,7 +109,7 @@ export async function updateSuggestion(database: Database, suggestionId: string,
 export async function deleteSuggestion(database: Database, tripId: string, suggestionId: string): Promise<boolean> {
   const suggestion = await database.equipmentSuggestion.findFirst({
     where: { id: suggestionId, tripId },
-    select: { pricePerPersonEur: true },
+    select: { priceEur: true },
   });
   if (suggestion === null) {
     return false;
@@ -107,7 +117,7 @@ export async function deleteSuggestion(database: Database, tripId: string, sugge
   await database.$transaction([
     database.personalEquipmentItem.updateMany({
       where: { suggestionId },
-      data: { suggestionRemoved: true, keptPriceEur: suggestion.pricePerPersonEur },
+      data: { suggestionRemoved: true, keptPriceEur: suggestion.priceEur },
     }),
     database.equipmentSuggestion.delete({ where: { id: suggestionId } }),
   ]);
@@ -122,16 +132,35 @@ function listItems(database: Database, tripId: string, userId: string) {
   });
 }
 
+function isActiveMember(tripId: string) {
+  return { memberships: { some: { tripId, leftAt: null } } };
+}
+
+function listGroupChoices(database: Database, tripId: string) {
+  return database.personalEquipmentItem.findMany({
+    where: { suggestion: { tripId, isForGroup: true }, budget: { user: isActiveMember(tripId) } },
+    select: { ...itemSelect, budget: { select: { user: { select: { id: true, displayName: true } } } } },
+    orderBy: { id: 'asc' },
+  });
+}
+
 export async function findPersonalEquipment(database: Database, tripId: string, userId: string) {
-  const [suggestions, items] = await Promise.all([listSuggestions(database, tripId), listItems(database, tripId, userId)]);
+  const [suggestions, items, groupChoices] = await Promise.all([
+    listSuggestions(database, tripId),
+    listItems(database, tripId, userId),
+    listGroupChoices(database, tripId),
+  ]);
   return {
     suggested: suggestions.map((suggestion) => {
-      const choice = items.find((item) => item.suggestionId === suggestion.id);
+      const groupChoice = groupChoices.find((item) => item.suggestionId === suggestion.id);
+      const choice = suggestion.isForGroup ? groupChoice : items.find((item) => item.suggestionId === suggestion.id);
       return {
         ...suggestion,
         status: choice?.status ?? null,
         notes: choice?.notes ?? null,
         actualEur: nullableDecimalToNumber(choice?.actualEur ?? null),
+        holderId: groupChoice?.budget.user.id ?? null,
+        holderName: groupChoice?.budget.user.displayName ?? null,
       };
     }),
     items: items.filter((item) => item.suggestionId === null).map(toItemView),
@@ -143,22 +172,33 @@ export async function listPersonalEquipmentCosts(
   tripId: string,
   userId: string,
 ): Promise<PersonalEquipmentCost[]> {
-  const { suggested } = await findPersonalEquipment(database, tripId, userId);
-  const removed = (await listItems(database, tripId, userId)).filter((item) => item.suggestionRemoved);
-  const current = suggested.map((suggestion) => ({
-    suggestionId: suggestion.id,
-    name: suggestion.name,
-    status: suggestion.status,
-    plannedEur: toPlannedEur(suggestion.status, suggestion.pricePerPersonEur),
-    actualEur: suggestion.actualEur,
-    removed: false,
-  }));
+  const [{ suggested }, items, members] = await Promise.all([
+    findPersonalEquipment(database, tripId, userId),
+    listItems(database, tripId, userId),
+    database.tripMembership.findMany({ where: { tripId, leftAt: null }, select: { userId: true }, orderBy: { userId: 'asc' } }),
+  ]);
+  const rank = members.findIndex((member) => member.userId === userId);
+  const toOwnShare = (amount: number) => splitAmount(amount, members.length)[rank] ?? 0;
+  const removed = items.filter((item) => item.suggestionRemoved);
+  const current = suggested.map(({ id, name, status, priceEur, actualEur, isForGroup }) => {
+    const plannedEur = toPlannedEur(status, priceEur);
+    return {
+      suggestionId: id,
+      name,
+      status,
+      plannedEur: isForGroup ? toOwnShare(plannedEur) : plannedEur,
+      actualEur: isForGroup && actualEur !== null ? toOwnShare(actualEur) : actualEur,
+      isForGroup,
+      removed: false,
+    };
+  });
   const kept = removed.map((item) => ({
     suggestionId: null,
     name: item.name,
     status: item.status,
     plannedEur: toPlannedEur(item.status, nullableDecimalToNumber(item.keptPriceEur)),
     actualEur: nullableDecimalToNumber(item.actualEur),
+    isForGroup: false,
     removed: true,
   }));
   return [...current, ...kept];
@@ -169,34 +209,36 @@ function toPlannedEur(status: ItemRow['status'] | null, price: number | null): n
 }
 
 export async function listSharedEquipmentCosts(database: Database, tripId: string) {
-  const activeMember = { memberships: { some: { tripId, leftAt: null } } };
   const [memberCount, suggestions] = await Promise.all([
     database.tripMembership.count({ where: { tripId, leftAt: null } }),
     database.equipmentSuggestion.findMany({
-      where: { tripId, pricePerPersonEur: { not: null } },
+      where: { tripId, priceEur: { not: null } },
       select: {
         id: true,
         name: true,
-        pricePerPersonEur: true,
-        personalItems: { where: { budget: { user: activeMember } }, select: { status: true, actualEur: true } },
+        priceEur: true,
+        isForGroup: true,
+        personalItems: { where: { budget: { user: isActiveMember(tripId) } }, select: { status: true, actualEur: true }, orderBy: { id: 'asc' } },
       },
       orderBy: { name: 'asc' },
     }),
   ]);
   return suggestions.map((suggestion) => {
-    const pricePerPersonEur = nullableDecimalToNumber(suggestion.pricePerPersonEur) ?? 0;
-    const choices = suggestion.personalItems.filter((item) => item.status !== 'ALREADY_OWNED');
-    const neededCount = memberCount - (suggestion.personalItems.length - choices.length);
-    const paidCount = choices.filter((item) => item.actualEur !== null).length;
-    const priceForMembers = (count: number) => sumAmounts(Array.from({ length: count }, () => pricePerPersonEur));
+    const priceEur = nullableDecimalToNumber(suggestion.priceEur) ?? 0;
+    const choices = suggestion.isForGroup ? suggestion.personalItems.slice(0, 1) : suggestion.personalItems;
+    const ownedCount = choices.filter((item) => item.status === 'ALREADY_OWNED').length;
+    const neededCount = (suggestion.isForGroup ? 1 : memberCount) - ownedCount;
+    const paidCount = choices.filter((item) => item.status !== 'ALREADY_OWNED' && item.actualEur !== null).length;
+    const priceOf = (count: number) => sumAmounts(Array.from({ length: count }, () => priceEur));
     return {
       suggestionId: suggestion.id,
       name: suggestion.name,
-      pricePerPersonEur,
+      priceEur,
+      isForGroup: suggestion.isForGroup,
       neededCount,
-      totalEur: priceForMembers(neededCount),
-      paidEur: priceForMembers(paidCount),
-      remainingEur: priceForMembers(neededCount - paidCount),
+      totalEur: priceOf(neededCount),
+      paidEur: priceOf(paidCount),
+      remainingEur: priceOf(neededCount - paidCount),
       paidCount,
     };
   });
@@ -204,20 +246,39 @@ export async function listSharedEquipmentCosts(database: Database, tripId: strin
 
 export async function saveChoice(
   database: Database,
-  budgetId: string,
-  suggestion: { id: string; name: string },
+  tripId: string,
+  ownBudgetId: string,
+  suggestion: SuggestionKey,
   body: ChoiceBody,
 ) {
   const data = { status: body.status, notes: body.notes?.trim() || null, actualEur: body.actualEur ?? null };
-  await database.personalEquipmentItem.upsert({
-    where: { budgetId_suggestionId: { budgetId, suggestionId: suggestion.id } },
-    create: { budgetId, suggestionId: suggestion.id, name: suggestion.name, ...data },
-    update: data,
-  });
+  const suggestionId = suggestion.id;
+  const budgetId = (await findGroupBudgetId(database, tripId, suggestionId)) ?? ownBudgetId;
+  await database.$transaction([
+    database.personalEquipmentItem.deleteMany({
+      where: { suggestionId, suggestion: { isForGroup: true }, budgetId: { not: budgetId } },
+    }),
+    database.personalEquipmentItem.upsert({
+      where: { budgetId_suggestionId: { budgetId, suggestionId } },
+      create: { budgetId, suggestionId, name: suggestion.name, ...data },
+      update: data,
+    }),
+  ]);
 }
 
-export async function deleteChoice(database: Database, tripId: string, userId: string, suggestionId: string) {
-  await database.personalEquipmentItem.deleteMany({ where: { suggestionId, budget: { tripId, userId } } });
+async function findGroupBudgetId(database: Database, tripId: string, suggestionId: string): Promise<string | undefined> {
+  const choice = await database.personalEquipmentItem.findFirst({
+    where: { suggestionId, suggestion: { isForGroup: true }, budget: { user: isActiveMember(tripId) } },
+    select: { budgetId: true },
+    orderBy: { id: 'asc' },
+  });
+  return choice?.budgetId;
+}
+
+export async function deleteChoice(database: Database, tripId: string, userId: string, suggestion: SuggestionKey) {
+  await database.personalEquipmentItem.deleteMany({
+    where: { suggestionId: suggestion.id, ...(suggestion.isForGroup ? {} : { budget: { tripId, userId } }) },
+  });
 }
 
 function toItemData(body: PersonalEquipmentBody) {

@@ -67,6 +67,7 @@ export const personalBudgetSchema = Type.Object({
       status: nullableStringSchema,
       plannedEur: Type.Number(),
       actualEur: nullableAmountSchema,
+      isForGroup: Type.Boolean(),
       removed: Type.Boolean(),
     }),
   ),
@@ -133,7 +134,8 @@ export const sharedBudgetSchema = Type.Object({
     Type.Object({
       suggestionId: Type.String(),
       name: Type.String(),
-      pricePerPersonEur: Type.Number(),
+      priceEur: Type.Number(),
+      isForGroup: Type.Boolean(),
       neededCount: Type.Integer(),
       totalEur: Type.Number(),
       paidEur: Type.Number(),

@@ -428,7 +428,8 @@ model EquipmentSuggestion {
   description         String?                   @db.Text
   recommendedSolution String?                   @map("recommended_solution") @db.Text
   location            String?
-  pricePerPersonEur   Decimal?                  @map("price_per_person_eur") @db.Decimal(12, 2)
+  priceEur            Decimal?                  @map("price_per_person_eur") @db.Decimal(12, 2)
+  isForGroup          Boolean                   @default(false) @map("is_for_group")
   stops               EquipmentSuggestionStop[]
   personalItems       PersonalEquipmentItem[]
   validatedRentals    RentalProposal[]          @relation("ValidatedSuggestion")

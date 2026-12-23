@@ -2,7 +2,7 @@ import type { Prisma } from '../../../generated/prisma/client.js';
 import type { Database } from '../../db.js';
 import { listSharedEquipmentCosts } from '../equipment/equipment-data.js';
 import { allAreActiveMembers } from '../planning/planning-data.js';
-import { decimalToNumber, nullableDecimalToNumber, sumAmounts, sumCosts } from '../shared/trip-values.js';
+import { decimalToNumber, nullableDecimalToNumber, splitAmount, sumAmounts, sumCosts } from '../shared/trip-values.js';
 import { toColorValue } from '../trip/member-colors.js';
 import { findItemStopId, stopSelect } from './budget-links.js';
 import type { SharedItemBody } from './budget.schemas.js';
@@ -38,12 +38,6 @@ function toShares(item: SharedItemRow, activeUserIds: string[]): Share[] {
   const amount = decimalToNumber(item.estimatedEur);
   const amounts = item.isPerPerson ? participants.map(() => amount) : splitAmount(amount, participants.length);
   return participants.map((userId, index) => ({ userId, plannedEur: amounts[index] ?? 0, paidEur: payments.get(userId) ?? null }));
-}
-
-function splitAmount(total: number, count: number): number[] {
-  const cents = Math.round(total * 100);
-  const base = Math.floor(cents / count);
-  return Array.from({ length: count }, (_, index) => (base + (index < cents % count ? 1 : 0)) / 100);
 }
 
 function toSharedItemView(item: SharedItemRow, people: Person[]) {
