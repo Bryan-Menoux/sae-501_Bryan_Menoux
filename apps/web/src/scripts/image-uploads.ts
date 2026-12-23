@@ -10,7 +10,7 @@ const imageNames = ["avatar", "banner"] as const;
 type ImageName = (typeof imageNames)[number];
 type UploadResult = { ok: true } | { ok: false; status: number; message: string };
 
-export function initProfileImages(): void {
+export function initImageUploads(): void {
   imageNames.forEach(initImageUpload);
 }
 
@@ -28,12 +28,12 @@ function initImageUpload(name: ImageName): void {
 
     input.disabled = true;
     setStatus(name, undefined);
-    const result = await uploadImage(name, file);
+    const result = await uploadImage(input.dataset.uploadUrl ?? "", name, file);
     input.disabled = false;
     input.value = "";
 
     if (result.ok) {
-      showImage(name, `${apiBaseUrl}/profile/${input.dataset.userId ?? ""}/${name}?v=${Date.now()}`);
+      showImage(name, `${input.dataset.imageUrl}?v=${Date.now()}`);
       setStatus(name, uploadedMessage);
       return;
     }
@@ -45,11 +45,11 @@ function initImageUpload(name: ImageName): void {
   });
 }
 
-async function uploadImage(name: ImageName, file: File): Promise<UploadResult> {
+async function uploadImage(path: string, name: ImageName, file: File): Promise<UploadResult> {
   const body = new FormData();
   body.append(name, file);
   try {
-    const response = await fetch(`${apiBaseUrl}/profile/${name}`, {
+    const response = await fetch(`${apiBaseUrl}${path}`, {
       method: "PUT",
       credentials: "include",
       body,
