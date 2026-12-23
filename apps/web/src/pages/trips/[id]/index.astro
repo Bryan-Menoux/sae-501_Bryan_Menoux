@@ -57,7 +57,12 @@ const urgent = daysLeft <= urgentDays;
           {editable && stops.length > 1 && <button type="button" class="btn-outline btn-small" data-open-dialog="reorder">Réorganiser</button>}
         </header>
 
-        {missing.length > 0 && <p class:list={["notice", urgent && "notice-urgent"]}>{urgent ? "Départ proche, à compléter" : "À compléter"} : {missing.join(", ")}.</p>}
+        {missing.length > 0 && (
+          <div class="-mt-1 flex flex-wrap items-center gap-2">
+            <p class:list={["mr-1 font-semibold", urgent && "text-destructive"]}>{urgent ? "Départ proche, à compléter" : "À compléter"}</p>
+            {missing.map((label) => <span class="chip">{label}</span>)}
+          </div>
+        )}
         {stops.length === 0 && <p class="text-muted-foreground">{editable ? "Ajoutez votre point de départ pour commencer." : "Les organisateurs n’ont pas encore ajouté d’étape."}</p>}
 
         <ol start={start + 1}>
