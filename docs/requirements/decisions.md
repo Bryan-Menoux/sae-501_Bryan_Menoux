@@ -82,6 +82,8 @@ Choix arrêtés lors de la préparation du modèle de données (14 décembre 202
 - Les messages forment une liste commune au voyage. Tous les membres peuvent en publier.
 - Chacun peut modifier ou supprimer ses propres messages.
 - Une tâche partagée peut être créée, modifiée et cochée par tous les membres. Elle est assignée à personne, à une ou à plusieurs personnes, avec une seule case à cocher.
+- Terminer une tâche attribuée uniquement à d'autres personnes demande une confirmation qui les nomme.
+- Les tâches se filtrent par personne (groupe ou les siennes) et par état (toutes, à faire, faites).
 - Une tâche personnelle n'est visible et modifiable que par son auteur.
 - Une tâche concerne tout le voyage ou une étape.
 
@@ -116,9 +118,13 @@ Choix arrêtés lors de la préparation du modèle de données (14 décembre 202
 
 ## Équipements
 
+- L'équipement et les locations se trouvent dans l'onglet Organisation, à côté des tâches.
+- Les tâches, l'équipement et les locations s'affichent par pages de 10, ce qui reste à faire en premier, avec une recherche dès que la liste dépasse 10 éléments.
 - Les organisateurs proposent des suggestions pour tout le voyage, une étape ou plusieurs étapes, en précisant quoi et où acheter ou louer.
 - Chaque objet demandé apparaît automatiquement dans la liste et le budget personnels de chaque membre concerné.
 - Chaque membre choisit une solution par objet : je l'ai déjà, je l'achète ou je le loue. Il peut aussi ajouter ses propres objets à sa liste privée.
+- Un choix s'annule : décocher un objet possédé le remet à choisir, décocher un achat ou une location le remet à acheter ou à louer et efface le prix payé après confirmation.
+- La liste « Tous » réunit les objets demandés au groupe et ceux ajoutés par la personne ; deux autres listes les séparent. Un filtre montre tout, ce qui reste à préparer ou ce que l'on a déjà.
 - « Déjà possédé » retire le montant de son budget personnel et du budget commun. Tant qu'aucun choix n'est fait, le montant estimé reste compté.
 - États possibles : à acheter, acheté, déjà possédé, à louer, loué, à préparer, prêt.
 - Un objet acheté reste dans le montant prévu, et son coût réel est compté comme dépensé.

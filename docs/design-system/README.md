@@ -80,11 +80,13 @@ Une modale reprend la carte de voyage : un bloc Lichen posé dans la carte, une 
 - **Arrondis** : ils sont concentriques. Le bloc Lichen a le rayon de la carte moins la marge (`--sheet-inset`). L'encoche suit le cercle du bouton, avec la même marge tout autour.
 - **Formulaire** : `FormDialog.astro`. L'action principale est en `btn-primary`, « Supprimer » en `btn-destructive` plein.
 - **Champs** : l'unité (`unit="€"`) et la flèche des listes sont placées dans le champ, à droite. Pas de champ seul sur une demi-ligne.
+- **Choix de personnes** : une seule ligne qui glisse horizontalement (`choices choices-slide`), jamais de retour à la ligne.
 - Sur mobile, la modale est collée au bas de l'écran.
 
 ## Listes longues
 
 - **Pages** : 10 éléments par page avec `Pagination`. Chercher, filtrer ou changer de page mène directement à la liste (`#liste`).
+- **Filtres** : des liens `choice` sur une seule ligne qui glisse, celui affiché rempli en Nuit. Quand une page a deux groupes de filtres, ils deviennent sur téléphone deux menus déroulants côte à côte (`isMenuOnMobile`), avec un titre visible au-dessus de chacun (« Pour qui ? », « État »). Le nombre de résultats et le bouton « Supprimer les filtres » (`ActiveFilters`) viennent juste sous les filtres.
 
 ## Élévations
 
