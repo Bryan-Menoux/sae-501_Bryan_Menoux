@@ -1,5 +1,6 @@
 import { apiBaseUrl } from "./api-client";
-const homePath = "/";
+import { takeReturnPath } from "./return-path";
+const homePath = "/trips";
 const networkErrorMessage = "Impossible de joindre le serveur. Réessayez.";
 const fallbackErrorMessage = "Une erreur est survenue. Réessayez.";
 
@@ -31,7 +32,7 @@ function bindAuthForm(formId: string, endpoint: string): void {
     const result = await submitJson(endpoint, readPayload(form));
 
     if (result.ok) {
-      window.location.assign(homePath);
+      window.location.assign(takeReturnPath(homePath));
       return;
     }
     setErrorMessage(form, result.message);
