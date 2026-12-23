@@ -1,0 +1,27 @@
+---
+import type { PersonalBudget } from "../../lib/trips";
+import Field from "./Field.astro";
+
+interface Props {
+  prefix: string;
+  categoryOptions: { value: string; label: string }[];
+  stopOptions: { value: string; label: string }[];
+  links: { value: string; label: string }[];
+  item?: PersonalBudget["items"][number];
+}
+
+const { prefix, categoryOptions, stopOptions, links, item } = Astro.props;
+const linkFields = ["activityId", "legId", "accommodationId", "personalEquipmentId"] as const;
+const linkKey = linkFields.find((key) => item?.[key]);
+const currentLink = item && linkKey ? `${linkKey}:${item[linkKey]}` : "";
+---
+
+<Field id={`${prefix}-title`} name="title" label="Dépense" placeholder="Restaurant, musée, assurance…" required maxlength="150" pattern=".*\S.*" value={item?.title} wide />
+<Field id={`${prefix}-category`} name="categoryId" label="Catégorie" options={categoryOptions} value={item?.categoryId} />
+{stopOptions.length > 0 && <Field id={`${prefix}-stop`} name="stopId" label="Étape (facultatif)" data-type="nullable" options={[{ value: "", label: "Tout le voyage" }, ...stopOptions]} value={item?.stopId ?? ""} />}
+<div class="form-wide grid grid-cols-2 gap-4">
+  <Field id={`${prefix}-planned`} name="plannedEur" label="Prévu" unit="€" type="number" inputmode="decimal" min="0" step="0.01" required data-type="number" value={item?.plannedEur} />
+  <Field id={`${prefix}-actual`} name="actualEur" label="Payé (facultatif)" unit="€" type="number" inputmode="decimal" min="0" step="0.01" data-type="number" value={item?.actualEur ?? ""} />
+</div>
+{links.length > 0 && <Field id={`${prefix}-link`} name="link" label="Liée à (facultatif)" data-type="link" options={[{ value: "", label: "Rien" }, ...links]} value={currentLink} />}
+<Field id={`${prefix}-currency`} name="localCurrency" label="Devise sur place (facultatif)" placeholder="CHF" pattern="[A-Z]{3}" maxlength="3" data-type="nullable" value={item?.localCurrency} wide={links.length === 0} />

@@ -8,7 +8,7 @@ import { apiBaseUrl } from "../scripts/api-client";
 
 interface Props {
   trip: Trip;
-  section: "" | "planning" | "group" | "settings";
+  section: "" | "planning" | "budget" | "group" | "settings";
   heading?: string;
   back?: { href: string; label: string };
 }
@@ -19,6 +19,7 @@ const Title = heading ? "p" : "h1";
 const sections = [
   { path: "", label: "Itinéraire", icon: "route" },
   { path: "planning", label: "Organisation", icon: "list-checks" },
+  { path: "budget", label: "Budget", icon: "wallet" },
   { path: "group", label: "Groupe", icon: "users" },
 ];
 ---
