@@ -34,6 +34,114 @@
         border-top: 1px solid var(--border);
     }
 
+    .item-card {
+        display: flex;
+        min-width: 0;
+        gap: 0.75rem;
+        padding: 1.25rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        background-color: var(--card);
+        color: var(--card-foreground);
+        box-shadow: var(--elevation-card);
+    }
+
+    .item-card > .btn-icon {
+        margin: -0.625rem -0.625rem 0 0;
+    }
+
+    .item-card p {
+        line-height: 1.5;
+    }
+
+    .item-list,
+    .item-list-bar {
+        width: 100%;
+        max-width: var(--list-width);
+        margin-inline: auto;
+    }
+
+    .item-list-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .item-list-bar:not(:has(*)) {
+        display: none;
+    }
+
+    .item-list {
+        display: grid;
+        gap: 0.5rem;
+    }
+
+    .item-list > .item-card {
+        padding: 1rem;
+    }
+
+    .item-row {
+        display: flex;
+        min-width: 0;
+        flex: 1;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .item-title {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 0.5rem;
+        margin-bottom: 0.25rem;
+        font-weight: 600;
+    }
+
+    .item-side {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1rem;
+    }
+
+    .item-side:not(:has(*)) {
+        display: none;
+    }
+
+    @media (min-width: 64rem) {
+        .item-list > .item-card {
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1rem 0.75rem 1.25rem;
+        }
+
+        .item-list > .item-card > .btn-icon {
+            margin: 0;
+        }
+
+        .item-row {
+            flex-direction: row;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .item-row > :first-child {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .item-side {
+            flex-shrink: 0;
+            flex-wrap: nowrap;
+        }
+    }
+
+    .item-card-done {
+        background-color: var(--muted);
+        box-shadow: none;
+    }
+
     .budget-group {
         border: 1px solid var(--border);
         border-radius: var(--radius-xl);

@@ -74,6 +74,12 @@
 
     --radius: 0.625rem;
 
+    --page-gutter: 1rem;
+    --header-height: 5.75rem;
+    --side-width: clamp(24rem, 30vw, 34rem);
+    --grid-gap: 1rem;
+    --list-width: 90rem;
+
     --frame-share: 52%;
     --frame-thickness: 0.75rem;
     --frame-radius: calc(var(--radius) * 2);
@@ -82,6 +88,12 @@
         0 6px 14px -8px color-mix(in oklab, var(--etavia-nuit) 14%, transparent);
     --elevation-raised: 0 2px 4px color-mix(in oklab, var(--etavia-nuit) 6%, transparent),
         0 18px 32px -14px color-mix(in oklab, var(--etavia-nuit) 20%, transparent);
+}
+
+@media (min-width: 48rem) {
+    :root {
+        --page-gutter: 1.5rem;
+    }
 }
 
 @media (min-width: 64rem) {

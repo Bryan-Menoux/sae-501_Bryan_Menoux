@@ -29,7 +29,7 @@ const countryLabel = countryName ?? "Non renseigné";
 ---
 
 <header class="relative flex flex-col">
-  <div class="relative mx-5 mt-5 h-60 md:mx-7 md:h-80">
+  <div class="relative mx-(--page-gutter) mt-5 h-60 md:h-80">
     <div data-profile-banner class="absolute inset-0 rounded-(--frame-radius) bg-accent">
       {bannerUrl && <img src={bannerUrl} alt="" class="size-full object-cover" />}
     </div>
@@ -40,9 +40,9 @@ const countryLabel = countryName ?? "Non renseigné";
       </div>
     )}
   </div>
-  <div class="mx-auto mt-6 flex w-full max-w-4xl flex-col gap-8 px-5 md:mt-0 md:px-8">
-    <div class="absolute top-5 left-5 md:static md:-mt-20 md:flex">
-      <div data-banner-avatar class="relative rounded-full border-4 border-background bg-background md:ml-20 lg:ml-10 xl:ml-0">
+  <div class="page mt-6 grid gap-8 md:mt-0 lg:grid-cols-[minmax(0,1fr)_var(--side-width)]">
+    <div class="absolute top-5 left-5 md:static md:-mt-20 md:flex lg:col-span-2">
+      <div data-banner-avatar class="relative rounded-full border-4 border-background bg-background md:ml-16">
         <Avatar src={avatarUrl} initial={initial} size="xl" />
       </div>
     </div>
