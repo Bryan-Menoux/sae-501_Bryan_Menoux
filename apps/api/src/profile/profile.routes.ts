@@ -4,6 +4,7 @@ import { errorSchema } from '../auth/auth.schemas.js';
 import { verifyPassword } from '../auth/password.js';
 import { sessionCookieName } from '../auth/session.js';
 import type { Database } from '../db.js';
+import { deleteUnreadableConversations } from '../trips/messages/messages-data.js';
 import { Type } from 'typebox';
 import multipart from '@fastify/multipart';
 import {
@@ -198,7 +199,7 @@ export const profileRoutes: FastifyPluginAsyncTypebox<ProfileRoutesOptions> = as
         if (account._count.ownedTrips > 0) {
           return reply.code(409).send({ error: ownedTripsMessage });
         }
-        await database.user.delete({ where: { id: userId } });
+        await database.$transaction([deleteUnreadableConversations(database, userId), database.user.delete({ where: { id: userId } })]);
         await request.session.destroy();
         reply.clearCookie(sessionCookieName, { path: '/' });
         return reply.code(204).send(null);

@@ -41,6 +41,11 @@ export const tripResponseSchema = Type.Object({
   trip: tripSummarySchema,
 });
 
+export const tripDetailResponseSchema = Type.Object({
+  trip: tripSummarySchema,
+  unreadMessageCount: Type.Integer(),
+});
+
 export const tripBodySchema = Type.Object({
   title: requiredTextSchema(titleMaxLength),
   description: Type.Optional(nullableTextSchema(descriptionMaxLength)),
