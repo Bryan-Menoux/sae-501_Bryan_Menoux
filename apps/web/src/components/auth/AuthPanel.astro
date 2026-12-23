@@ -6,9 +6,9 @@ interface Props {
 }
 
 const { mode, hidden, side } = Astro.props;
-const sideClass = side === "left" ? "pb-14 lg:left-0" : "lg:right-0";
+const sideClass = side === "left" ? "lg:left-0" : "lg:right-0";
 const panelClass =
-  "flex items-center justify-center px-6 py-7 md:px-12 md:py-16 lg:absolute lg:inset-y-0 lg:w-[calc(100%-var(--frame-share))] lg:py-12 [&[hidden]]:hidden";
+  "flex items-center justify-center px-6 pt-25 pb-10 md:px-12 md:pt-31 md:pb-16 lg:absolute lg:inset-y-0 lg:w-[calc(100%-var(--frame-share))] lg:py-12 [&[hidden]]:hidden";
 ---
 
 <section data-auth-panel={mode} hidden={hidden} class={`${panelClass} ${sideClass}`}>
