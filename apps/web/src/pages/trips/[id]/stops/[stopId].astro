@@ -82,7 +82,7 @@ const groups = listStopPlaces(stop).map((group) => ({ ...group, ...texts[group.k
   {
     editable && (
       <>
-        <FormDialog id="edit-stop" title="Modifier l’étape" api={stopUrl} method="PUT" submit="Enregistrer" removeConfirm="Supprimer cette étape, ses activités et ses hébergements ?" removeRedirect={itineraryUrl}>
+        <FormDialog id="edit-stop" title="Modifier l’étape" api={stopUrl} method="PUT" submit="Enregistrer" removeConfirm="Supprimer cette étape ?" removeDetail="Ses activités et ses hébergements seront aussi supprimés." removeRedirect={itineraryUrl}>
           <StopFields prefix="edit-stop" stop={stop} isFirst={index === 0} />
           <p class="hint form-wide">Changer de lieu conserve les activités et les hébergements : vérifiez-les ensuite.</p>
         </FormDialog>

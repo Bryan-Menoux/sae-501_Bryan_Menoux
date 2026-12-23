@@ -2,14 +2,21 @@ import { formatDayName, formatShortMoment, formatTime } from "../lib/format";
 import { deletedAccountName, describeLastMessage, describePlacement, type Conversation, type Message, type MessagePage } from "../lib/messages";
 import { apiBaseUrl } from "./api-client";
 import { callApi, setBusy, showError } from "./api-forms";
+import { askConfirmation, showFailure } from "./dialogs";
 
 const reconnectDelayMs = 10 * 1000;
 const notFoundStatus = 404;
 const mouseQuery = "(pointer: fine)";
-const deleteQuestion = "Supprimer ce message ?";
+const composerLabels = {
+  writing: { field: "Votre message", button: "Envoyer" },
+  editing: { field: "Modifier votre message", button: "Enregistrer la modification" },
+};
+const deleteQuestion = { title: "Supprimer ce message ?", action: "Supprimer", isDestructive: true };
 
 type LiveEvent = { conversationKey: string; message?: Message; deletedMessageId?: string };
 type MessageResponse = { message: Message };
+type ComposerActions = { send: (content: string) => void; save: (id: string, content: string) => void };
+type MenuActions = { edit: (item: HTMLElement) => void; remove: (item: HTMLElement) => void };
 
 export function initChat(): void {
   const root = document.querySelector<HTMLElement>("[data-chat]");
@@ -234,6 +241,175 @@ class MessageThread {
   }
 }
 
+class MessageMenu {
+  private readonly menu: HTMLElement;
+  private readonly scroller: HTMLElement;
+  private chosen: HTMLElement | undefined;
+
+  constructor(
+    private readonly root: HTMLElement,
+    private readonly actions: MenuActions,
+  ) {
+    this.menu = find(document, "[data-message-menu]");
+    this.scroller = find(root, "[data-thread]");
+  }
+
+  start(): void {
+    this.root.addEventListener("click", (event) => this.choose(event.target));
+    this.menu.addEventListener("toggle", () => this.chosen?.classList.toggle("message-chosen", this.menu.matches(":popover-open")));
+    this.menu.querySelector("[data-edit-message]")?.addEventListener("click", () => this.run(this.actions.edit));
+    find(this.menu, "[data-delete-message]").addEventListener("click", () => this.run(this.actions.remove));
+    this.scroller.addEventListener("scroll", () => this.menu.hidePopover());
+    window.visualViewport?.addEventListener("resize", () => this.menu.hidePopover());
+    [this.scroller, this.menu].forEach((area) => area.addEventListener("mousedown", keepFocus));
+  }
+
+  private choose(target: EventTarget | null): void {
+    const button = target instanceof Element ? target.closest("[popovertarget]") : null;
+    const item = button?.closest<HTMLElement>("[data-message]");
+    if (button && item) {
+      this.chosen?.classList.remove("message-chosen");
+      this.chosen = item;
+      this.placeNextTo(button);
+    }
+  }
+
+  private placeNextTo(button: Element): void {
+    const { top, bottom, right } = button.getBoundingClientRect();
+    const area = this.scroller.getBoundingClientRect();
+    const isAbove = top > area.top + area.height / 2;
+    this.menu.classList.toggle("message-menu-above", isAbove);
+    this.menu.style.setProperty("--menu-top", `${isAbove ? top : bottom}px`);
+    this.menu.style.setProperty("--menu-end", `${right}px`);
+  }
+
+  private run(action: (item: HTMLElement) => void): void {
+    this.menu.hidePopover();
+    if (this.chosen) {
+      action(this.chosen);
+    }
+  }
+}
+
+class Composer {
+  private readonly field: HTMLTextAreaElement;
+  private readonly button: HTMLButtonElement;
+  private edited: HTMLElement | undefined;
+  private draft = "";
+
+  constructor(
+    private readonly form: HTMLFormElement,
+    private readonly actions: ComposerActions,
+  ) {
+    this.field = find<HTMLTextAreaElement>(form, "textarea");
+    this.button = find<HTMLButtonElement>(form, '[type="submit"]');
+  }
+
+  start(): void {
+    this.button.addEventListener("mousedown", (event) => event.preventDefault());
+    this.field.addEventListener("input", () => fitHeight(this.field));
+    this.field.addEventListener("keydown", (event) => this.handleKey(event));
+    find(this.form, "[data-cancel-edit]").addEventListener("click", () => this.cancelEditing());
+    this.form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      this.submit();
+    });
+  }
+
+  edit(item: HTMLElement): void {
+    const content = readContent(item);
+    if (!this.edited) {
+      this.draft = this.field.value;
+    }
+    this.markEdited(item);
+    find(this.form, "[data-edited-text]").textContent = content;
+    this.showError(undefined);
+    this.write(content);
+    this.field.focus({ preventScroll: true });
+    this.field.setSelectionRange(content.length, content.length);
+    this.field.scrollTop = this.field.scrollHeight;
+    item.scrollIntoView({ block: "nearest" });
+  }
+
+  stopEditing(id: string): void {
+    if (this.edited?.dataset.message !== id) {
+      return;
+    }
+    this.markEdited(undefined);
+    this.showError(undefined);
+    this.write(this.draft);
+    this.draft = "";
+  }
+
+  returnDrafts(contents: string[]): void {
+    const current = this.edited ? this.draft : this.field.value;
+    const draft = [...contents, current].filter((text) => text !== "").join("\n");
+    if (this.edited) {
+      this.draft = draft;
+    } else {
+      this.write(draft);
+    }
+  }
+
+  setBusy(busy: boolean): void {
+    setBusy(this.button, busy);
+  }
+
+  showError(message: string | undefined): void {
+    showError(this.form, message);
+  }
+
+  private handleKey(event: KeyboardEvent): void {
+    if (event.isComposing) {
+      return;
+    }
+    if (event.key === "Escape") {
+      this.cancelEditing();
+    } else if (event.key === "Enter" && !event.shiftKey && window.matchMedia(mouseQuery).matches) {
+      event.preventDefault();
+      this.form.requestSubmit();
+    }
+  }
+
+  private cancelEditing(): void {
+    if (this.edited) {
+      this.stopEditing(this.edited.dataset.message ?? "");
+      this.field.focus({ preventScroll: true });
+    }
+  }
+
+  private submit(): void {
+    const content = this.field.value.trim();
+    if (content === "" || this.button.disabled) {
+      return;
+    }
+    this.showError(undefined);
+    if (!this.edited) {
+      this.write("");
+      this.actions.send(content);
+    } else if (content === readContent(this.edited)) {
+      this.cancelEditing();
+    } else {
+      this.actions.save(this.edited.dataset.message ?? "", content);
+    }
+  }
+
+  private markEdited(item: HTMLElement | undefined): void {
+    const labels = item ? composerLabels.editing : composerLabels.writing;
+    this.edited?.classList.remove("message-editing");
+    item?.classList.add("message-editing");
+    this.edited = item;
+    this.form.toggleAttribute("data-editing", item !== undefined);
+    this.field.setAttribute("aria-label", labels.field);
+    this.button.setAttribute("aria-label", labels.button);
+  }
+
+  private write(text: string): void {
+    this.field.value = text;
+    fitHeight(this.field);
+  }
+}
+
 class Chat {
   private readonly key: string;
   private readonly tripUrl: string;
@@ -241,13 +417,13 @@ class Chat {
   private readonly userId: string;
   private readonly thread: MessageThread;
   private readonly conversations: ConversationList;
-  private readonly editor: HTMLFormElement;
+  private readonly menu: MessageMenu;
+  private readonly composer: Composer | undefined;
   private readonly outbox: { content: string; item: HTMLElement }[] = [];
   private socket: WebSocket | undefined;
   private changes: Promise<void> = Promise.resolve();
   private refreshCount = 0;
   private isEndVisible = false;
-  private editedId = "";
 
   constructor(private readonly root: HTMLElement) {
     const { conversationKey = "", tripUrl = "", user = "" } = root.dataset;
@@ -257,12 +433,22 @@ class Chat {
     this.userId = user;
     this.thread = new MessageThread(root, user);
     this.conversations = new ConversationList(root, tripUrl, user);
-    this.editor = find<HTMLFormElement>(document, "[data-edit-message]");
+    this.menu = new MessageMenu(root, {
+      edit: (item) => this.composer?.edit(item),
+      remove: (item) => void this.deleteMessage(item.dataset.message ?? ""),
+    });
+    const form = root.querySelector<HTMLFormElement>("[data-composer]");
+    this.composer = form
+      ? new Composer(form, {
+          send: (content) => this.send(content),
+          save: (id, content) => void this.saveMessage(id, content),
+        })
+      : undefined;
   }
 
   start(): void {
-    this.bindComposer();
-    this.bindEditor();
+    this.menu.start();
+    this.composer?.start();
     followKeyboard(find(this.root, "[data-conversation-view]"));
     this.thread.olderButton.addEventListener("click", () => void this.queue(() => this.loadOlder()));
     new IntersectionObserver((entries) => this.handleEndVisibility(entries.at(-1)?.isIntersecting ?? false)).observe(find(this.root, "[data-thread-end]"));
@@ -365,51 +551,24 @@ class Chat {
     if (result.ok) {
       this.thread.showOlder(result.data);
     } else {
-      window.alert(result.message);
+      showFailure(result.message);
     }
   }
 
-  private bindComposer(): void {
-    const composer = this.root.querySelector<HTMLFormElement>("[data-composer]");
-    if (!composer) {
-      return;
-    }
-    const field = find<HTMLTextAreaElement>(composer, "textarea");
-    find(composer, '[type="submit"]').addEventListener("mousedown", (event) => event.preventDefault());
-    field.addEventListener("input", () => fitHeight(field));
-    field.addEventListener("keydown", (event) => {
-      const isSending = event.key === "Enter" && !event.shiftKey && !event.isComposing;
-      if (isSending && window.matchMedia(mouseQuery).matches) {
-        event.preventDefault();
-        composer.requestSubmit();
-      }
-    });
-    composer.addEventListener("submit", (event) => {
-      event.preventDefault();
-      this.send(composer, field);
-    });
-  }
-
-  private send(composer: HTMLFormElement, field: HTMLTextAreaElement): void {
-    const content = field.value.trim();
-    if (content === "") {
-      return;
-    }
-    showError(composer, undefined);
-    writeDraft(field, "");
+  private send(content: string): void {
     this.outbox.push({ content, item: this.thread.showPending(content) });
     if (this.outbox.length === 1) {
-      void this.emptyOutbox(composer, field);
+      void this.emptyOutbox();
     }
   }
 
-  private async emptyOutbox(composer: HTMLFormElement, field: HTMLTextAreaElement): Promise<void> {
+  private async emptyOutbox(): Promise<void> {
     for (let next = this.outbox[0]; next !== undefined; next = this.outbox[0]) {
       const { content, item } = next;
       const result = await callApi<MessageResponse>(`${this.conversationUrl}/messages`, "POST", { content });
       if (!result.ok) {
-        this.returnDrafts(field);
-        showError(composer, result.message);
+        this.returnUnsent();
+        this.composer?.showError(result.message);
         return;
       }
       await this.queue(() => {
@@ -421,10 +580,10 @@ class Chat {
     this.refreshWithoutSocket();
   }
 
-  private returnDrafts(field: HTMLTextAreaElement): void {
+  private returnUnsent(): void {
     const unsent = this.outbox.splice(0);
     unsent.forEach(({ item }) => this.thread.remove(item));
-    writeDraft(field, [...unsent.map(({ content }) => content), field.value].filter((text) => text !== "").join("\n"));
+    this.composer?.returnDrafts(unsent.map(({ content }) => content));
   }
 
   private refreshWithoutSocket(): void {
@@ -433,57 +592,43 @@ class Chat {
     }
   }
 
-  private bindEditor(): void {
-    this.root.addEventListener("click", (event) => {
-      const button = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-open-dialog]") : null;
-      const item = button?.closest<HTMLElement>("[data-message]");
-      if (item) {
-        this.edit(item);
-      }
-    });
-    this.editor.addEventListener("submit", (event) => {
-      event.preventDefault();
-      void this.saveEdited();
-    });
-    find(this.editor, "[data-delete-message]").addEventListener("click", () => void this.deleteEdited());
-  }
-
-  private edit(item: HTMLElement): void {
-    this.editedId = item.dataset.message ?? "";
-    find<HTMLTextAreaElement>(this.editor, "textarea").value = find(item, "[data-content]").textContent ?? "";
-    showError(this.editor, undefined);
-  }
-
-  private async saveEdited(): Promise<void> {
-    const button = find<HTMLButtonElement>(this.editor, '[type="submit"]');
-    const { value: content } = find<HTMLTextAreaElement>(this.editor, "textarea");
-    setBusy(button, true);
-    const result = await callApi<MessageResponse>(`${this.tripUrl}/messages/${this.editedId}`, "PUT", { content });
-    setBusy(button, false);
+  private async saveMessage(id: string, content: string): Promise<void> {
+    this.composer?.setBusy(true);
+    const result = await callApi<MessageResponse>(`${this.tripUrl}/messages/${id}`, "PUT", { content });
+    this.composer?.setBusy(false);
     if (!result.ok) {
-      showError(this.editor, result.message);
+      this.composer?.showError(result.message);
       return;
     }
-    this.closeEditor(() => this.thread.show([result.data.message]));
+    this.finishChange(id, () => this.thread.show([result.data.message]));
   }
 
-  private async deleteEdited(): Promise<void> {
-    if (!window.confirm(deleteQuestion)) {
+  private async deleteMessage(id: string): Promise<void> {
+    if (!(await askConfirmation(deleteQuestion))) {
       return;
     }
-    const id = this.editedId;
     const result = await callApi(`${this.tripUrl}/messages/${id}`, "DELETE");
     if (!result.ok) {
-      showError(this.editor, result.message);
+      showFailure(result.message);
       return;
     }
-    this.closeEditor(() => this.thread.remove(this.thread.findItem(id)));
+    this.finishChange(id, () => this.thread.remove(this.thread.findItem(id)));
   }
 
-  private closeEditor(change: () => void): void {
-    this.editor.closest("dialog")?.close();
+  private finishChange(id: string, change: () => void): void {
+    this.composer?.stopEditing(id);
     void this.queue(change);
     this.refreshWithoutSocket();
+  }
+}
+
+function readContent(item: HTMLElement): string {
+  return find(item, "[data-content]").textContent ?? "";
+}
+
+function keepFocus(event: MouseEvent): void {
+  if (event.target instanceof Element && event.target.closest("button")) {
+    event.preventDefault();
   }
 }
 
@@ -497,11 +642,6 @@ function followKeyboard(view: HTMLElement): void {
   };
   visualViewport?.addEventListener("resize", fit);
   visualViewport?.addEventListener("scroll", fit);
-}
-
-function writeDraft(field: HTMLTextAreaElement, text: string): void {
-  field.value = text;
-  fitHeight(field);
 }
 
 function fitHeight(field: HTMLTextAreaElement): void {

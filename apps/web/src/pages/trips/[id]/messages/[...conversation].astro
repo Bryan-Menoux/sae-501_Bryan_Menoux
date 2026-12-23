@@ -1,11 +1,9 @@
 ---
 import FormError from "../../../../components/auth/FormError.astro";
-import SubmitButton from "../../../../components/auth/SubmitButton.astro";
 import ConversationRow from "../../../../components/trips/ConversationRow.astro";
 import MessageItem from "../../../../components/trips/MessageItem.astro";
 import PersonPhoto from "../../../../components/trips/PersonPhoto.astro";
 import TripPhoto from "../../../../components/trips/TripPhoto.astro";
-import Dialog from "../../../../components/ui/Dialog.astro";
 import Icon from "../../../../components/ui/Icon.astro";
 import TripLayout from "../../../../layouts/TripLayout.astro";
 import { getCurrentUser } from "../../../../lib/current-user";
@@ -95,11 +93,22 @@ const infoUrl = isGroup ? `${tripUrl}/group` : conversation.name === null ? unde
 
       {
         conversation.canWrite ? (
-          <form class="flex flex-col gap-2 border-t p-3 md:px-6 lg:px-5 lg:py-4" data-composer>
+          <form class="group/composer flex flex-col gap-2 border-t p-3 md:px-6 lg:px-5 lg:py-4" data-composer>
             <FormError />
+            <div class="hidden items-center gap-3 rounded-lg bg-accent py-1 pr-1 pl-4 text-accent-foreground group-data-editing/composer:flex">
+              <Icon name="pencil" />
+              <p class="min-w-0 flex-1 text-sm">
+                <span class="block font-extrabold">Modification du message</span>
+                <span class="block truncate" data-edited-text></span>
+              </p>
+              <button type="button" class="btn-accent btn-icon" data-cancel-edit aria-label="Annuler la modification"><Icon name="x" /></button>
+            </div>
             <div class="flex items-end gap-2">
               <textarea name="content" class="field max-h-36 resize-none! rounded-3xl! bg-background py-2.75! leading-6" rows="1" maxlength="2000" placeholder={isGroup ? "Écrire au groupe" : "Écrire un message"} aria-label="Votre message"></textarea>
-              <button type="submit" class="btn-primary size-12 shrink-0 rounded-full p-0" aria-label="Envoyer"><Icon name="send" /></button>
+              <button type="submit" class="btn-primary size-12 shrink-0 rounded-full p-0" aria-label="Envoyer">
+                <Icon name="send" class="size-5 group-data-editing/composer:hidden" />
+                <Icon name="check" class="size-6 not-group-data-editing/composer:hidden" />
+              </button>
             </div>
           </form>
         ) : (
@@ -112,16 +121,10 @@ const infoUrl = isGroup ? `${tripUrl}/group` : conversation.name === null ? unde
   </div>
 
   <template data-message-template><MessageItem /></template>
-  <Dialog id="edit-message" title="Votre message">
-    <form class="flex flex-col gap-4" data-edit-message>
-      <textarea name="content" class="field" rows="5" required maxlength="2000" aria-label="Message"></textarea>
-      <FormError />
-      <div class="flex flex-col gap-3 md:flex-row-reverse">
-        <div class="grow"><SubmitButton>Enregistrer</SubmitButton></div>
-        <button type="button" class="btn-destructive" data-delete-message>Supprimer</button>
-      </div>
-    </form>
-  </Dialog>
+  <div id="message-menu" class="message-menu" popover data-message-menu>
+    {conversation.canWrite && <button type="button" class="message-menu-item" data-edit-message><Icon name="pencil" />Modifier</button>}
+    <button type="button" class="message-menu-item message-menu-delete" data-delete-message><Icon name="trash" />Supprimer</button>
+  </div>
 </TripLayout>
 
 <script>

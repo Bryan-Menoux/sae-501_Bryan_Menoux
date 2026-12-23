@@ -22,8 +22,10 @@ if (!/^[\w-]{1,200}$/.test(token)) {
 
 <script>
   import { initApiForms } from "../../scripts/api-forms";
+  import { initDialogs } from "../../scripts/dialogs";
   import { initInvitationPreview } from "../../scripts/invitation-link";
 
+  initDialogs();
   initApiForms();
   initInvitationPreview();
 </script>

@@ -62,16 +62,16 @@ const describeSuggested = (item: SuggestedItem) => {
 };
 
 const describeHolder = (item: SuggestedItem) => (item.holderId === user.id ? "Vous vous en occupez" : `${item.holderName} s’en occupe`);
-const toUncheckWarning = (item: SuggestedItem) => {
+const toUncheckQuestion = (item: SuggestedItem) => {
   const warnings = [
     item.isForGroup && item.holderId !== user.id && `${describeHolder(item)}.`,
     item.actualEur !== null && `Le prix payé de ${formatEuros(item.actualEur)} sera effacé.`,
   ].filter(Boolean);
-  return warnings.length === 0 ? undefined : `Annuler ? ${warnings.join(" ")}`;
+  return warnings.length === 0 ? {} : { "data-confirm": "Décocher cet objet ?", "data-confirm-detail": warnings.join(" "), "data-confirm-action": "Décocher" };
 };
 const toCheckAction = (item: SuggestedItem, chosen: Solution | undefined, choiceUrl: string) => {
   if (item.status === "ALREADY_OWNED") {
-    return { "data-action": choiceUrl, "data-method": "DELETE", "data-confirm": toUncheckWarning(item) };
+    return { "data-action": choiceUrl, "data-method": "DELETE", ...toUncheckQuestion(item) };
   }
   if (!chosen?.settled) {
     return { "data-action": choiceUrl, "data-method": "PUT", "data-body": JSON.stringify({ status: "ALREADY_OWNED" }) };
@@ -83,7 +83,7 @@ const toCheckAction = (item: SuggestedItem, chosen: Solution | undefined, choice
     "data-action": choiceUrl,
     "data-method": "PUT",
     "data-body": JSON.stringify({ status: chosen.status }),
-    "data-confirm": toUncheckWarning(item),
+    ...toUncheckQuestion(item),
   };
 };
 
