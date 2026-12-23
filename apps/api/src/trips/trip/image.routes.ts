@@ -2,8 +2,8 @@ import multipart from '@fastify/multipart';
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { Type } from 'typebox';
 import type { Database } from '../../db.js';
-import { UnsupportedImageError, storeImage } from '../../profile/profile-images.js';
-import { imageSchema, imageUploadedSchema } from '../../profile/profile.schemas.js';
+import { UnsupportedImageError, findOriginal, imageMaxBytes, recropImage, storeImage } from '../../profile/profile-images.js';
+import { cropSchema, imageSchema, imageUploadedSchema } from '../../profile/profile.schemas.js';
 import { requireOrganizer, requireTripAccess, serverErrorBody } from '../shared/trip-access.js';
 import { tripCommonResponses, tripIdParamsSchema } from '../shared/trip-schemas.js';
 import { tripImageKinds } from './trip-images.js';
@@ -30,6 +30,7 @@ export const imageRoutes: FastifyPluginAsyncTypebox<ImageRoutesOptions> = async 
       {
         schema: {
           params: tripIdParamsSchema,
+          querystring: cropSchema,
           response: { 200: imageUploadedSchema, ...tripCommonResponses, 413: Type.Object({ error: Type.String() }) },
         },
       },
@@ -41,19 +42,73 @@ export const imageRoutes: FastifyPluginAsyncTypebox<ImageRoutesOptions> = async 
           if (!request.isMultipart()) {
             return reply.code(400).send({ error: imageFormMessage });
           }
-          const file = await request.file({ limits: { fileSize: kind.maxBytes } });
+          const file = await request.file({ limits: { fileSize: imageMaxBytes } });
           if (file === undefined) {
             return reply.code(400).send({ error: missingImageMessage });
           }
-          await storeImage(database, request.params.tripId, kind, await file.toBuffer());
+          await storeImage(database, request.params.tripId, kind, await file.toBuffer(), request.query);
           return reply.send({ uploaded: true });
         } catch (error) {
           if (error instanceof UnsupportedImageError) {
             return reply.code(400).send({ error: unsupportedImageMessage });
           }
           if (error instanceof Error && 'code' in error && error.code === fileTooLargeCode) {
-            return reply.code(413).send({ error: `L’image dépasse ${kind.maxBytes / (1024 * 1024)} Mo.` });
+            return reply.code(413).send({ error: `L’image dépasse ${imageMaxBytes / (1024 * 1024)} Mo.` });
           }
+          return reply.code(500).send(serverErrorBody(request.log, error));
+        }
+      },
+    );
+
+    app.patch(
+      `/:tripId/${kind.name}`,
+      { schema: { params: tripIdParamsSchema, body: cropSchema, response: { 200: imageUploadedSchema, ...tripCommonResponses } } },
+      async (request, reply) => {
+        try {
+          if ((await requireOrganizer(database, request, reply)) === undefined) {
+            return reply;
+          }
+          if (!(await recropImage(database, request.params.tripId, kind, request.body))) {
+            return reply.code(404).send({ error: imageNotFoundMessage });
+          }
+          return reply.send({ uploaded: true });
+        } catch (error) {
+          return reply.code(500).send(serverErrorBody(request.log, error));
+        }
+      },
+    );
+
+    app.get(
+      `/:tripId/${kind.name}/original`,
+      { schema: { params: tripIdParamsSchema, response: { 200: imageSchema, ...tripCommonResponses } } },
+      async (request, reply) => {
+        try {
+          if ((await requireOrganizer(database, request, reply)) === undefined) {
+            return reply;
+          }
+          const original = await findOriginal(database, request.params.tripId, kind);
+          if (original === null) {
+            return reply.code(404).send({ error: imageNotFoundMessage });
+          }
+          reply.header('Content-Type', original.mimeType).header('Cache-Control', 'private, no-store');
+          return reply.send(original.content);
+        } catch (error) {
+          return reply.code(500).send(serverErrorBody(request.log, error));
+        }
+      },
+    );
+
+    app.get(
+      `/:tripId/${kind.name}/crop`,
+      { schema: { params: tripIdParamsSchema, response: { 200: cropSchema, ...tripCommonResponses } } },
+      async (request, reply) => {
+        try {
+          if ((await requireOrganizer(database, request, reply)) === undefined) {
+            return reply;
+          }
+          const original = await findOriginal(database, request.params.tripId, kind);
+          return original === null ? reply.code(404).send({ error: imageNotFoundMessage }) : reply.send(original.crop);
+        } catch (error) {
           return reply.code(500).send(serverErrorBody(request.log, error));
         }
       },

@@ -8,6 +8,7 @@ import { deleteUnreadableConversations } from '../trips/messages/messages-data.j
 import { Type } from 'typebox';
 import multipart from '@fastify/multipart';
 import {
+  cropSchema,
   deleteAccountBodySchema,
   imageSchema,
   imageUploadedSchema,
@@ -17,7 +18,7 @@ import {
   userIdParamsSchema,
 } from './profile.schemas.js';
 import { countKnownPreferences, findProfile, findPublicProfile, saveProfile } from './profile-data.js';
-import { UnsupportedImageError, profileImageKinds, storeImage } from './profile-images.js';
+import { UnsupportedImageError, findOriginal, imageMaxBytes, profileImageKinds, recropImage, storeImage } from './profile-images.js';
 
 type ProfileRoutesOptions = {
   database: Database;
@@ -37,7 +38,7 @@ const saveErrorMessage = 'Impossible d’enregistrer le profil.';
 const imageFormMessage = 'Envoyez l’image en multipart/form-data.';
 const missingImageMessage = 'Aucune image envoyée.';
 const unsupportedImageMessage = 'Format non pris en charge. Utilisez JPEG, PNG ou WebP.';
-const imageTooLargeMessage = (maxBytes: number) => `L’image dépasse ${maxBytes / (1024 * 1024)} Mo.`;
+const imageTooLargeMessage = `L’image dépasse ${imageMaxBytes / (1024 * 1024)} Mo.`;
 const saveImageErrorMessage = 'Impossible d’enregistrer l’image.';
 const imageNotFoundMessage = 'Aucune image pour ce profil.';
 
@@ -49,6 +50,7 @@ export const profileRoutes: FastifyPluginAsyncTypebox<ProfileRoutesOptions> = as
       `/${kind.name}`,
       {
         schema: {
+          querystring: cropSchema,
           response: {
             200: imageUploadedSchema,
             400: errorSchema,
@@ -67,20 +69,82 @@ export const profileRoutes: FastifyPluginAsyncTypebox<ProfileRoutesOptions> = as
           return reply.code(400).send({ error: imageFormMessage });
         }
         try {
-          const file = await request.file({ limits: { fileSize: kind.maxBytes } });
+          const file = await request.file({ limits: { fileSize: imageMaxBytes } });
           if (file === undefined) {
             return reply.code(400).send({ error: missingImageMessage });
           }
-          await storeImage(database, userId, kind, await file.toBuffer());
+          await storeImage(database, userId, kind, await file.toBuffer(), request.query);
           return reply.send({ uploaded: true });
         } catch (error) {
           if (error instanceof UnsupportedImageError) {
             return reply.code(400).send({ error: unsupportedImageMessage });
           }
           if (isFileTooLargeError(error)) {
-            return reply.code(413).send({ error: imageTooLargeMessage(kind.maxBytes) });
+            return reply.code(413).send({ error: imageTooLargeMessage });
           }
           return reply.code(500).send(serverErrorBody(request.log, saveImageErrorMessage, error));
+        }
+      },
+    );
+
+    app.patch(
+      `/${kind.name}`,
+      {
+        schema: {
+          body: cropSchema,
+          response: { 200: imageUploadedSchema, 401: errorSchema, 404: errorSchema, 500: errorSchema },
+        },
+      },
+      async (request, reply) => {
+        const userId = request.session.userId;
+        if (userId === undefined) {
+          return reply.code(401).send({ error: notLoggedInMessage });
+        }
+        try {
+          if (!(await recropImage(database, userId, kind, request.body))) {
+            return reply.code(404).send({ error: imageNotFoundMessage });
+          }
+          return reply.send({ uploaded: true });
+        } catch (error) {
+          return reply.code(500).send(serverErrorBody(request.log, saveImageErrorMessage, error));
+        }
+      },
+    );
+
+    app.get(
+      `/${kind.name}/original`,
+      { schema: { response: { 200: imageSchema, 401: errorSchema, 404: errorSchema, 500: errorSchema } } },
+      async (request, reply) => {
+        const userId = request.session.userId;
+        if (userId === undefined) {
+          return reply.code(401).send({ error: notLoggedInMessage });
+        }
+        try {
+          const original = await findOriginal(database, userId, kind);
+          if (original === null) {
+            return reply.code(404).send({ error: imageNotFoundMessage });
+          }
+          reply.header('Content-Type', original.mimeType).header('Cache-Control', 'private, no-store');
+          return reply.send(original.content);
+        } catch (error) {
+          return reply.code(500).send(serverErrorBody(request.log, loadErrorMessage, error));
+        }
+      },
+    );
+
+    app.get(
+      `/${kind.name}/crop`,
+      { schema: { response: { 200: cropSchema, 401: errorSchema, 404: errorSchema, 500: errorSchema } } },
+      async (request, reply) => {
+        const userId = request.session.userId;
+        if (userId === undefined) {
+          return reply.code(401).send({ error: notLoggedInMessage });
+        }
+        try {
+          const original = await findOriginal(database, userId, kind);
+          return original === null ? reply.code(404).send({ error: imageNotFoundMessage }) : reply.send(original.crop);
+        } catch (error) {
+          return reply.code(500).send(serverErrorBody(request.log, loadErrorMessage, error));
         }
       },
     );

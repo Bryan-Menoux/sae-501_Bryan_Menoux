@@ -40,6 +40,10 @@ model UserAvatar {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   content   Bytes    @db.ByteA
   mimeType  String   @map("mime_type")
+  original  Bytes?   @db.ByteA
+  cropX     Float?   @map("crop_x")
+  cropY     Float?   @map("crop_y")
+  cropZoom  Float?   @map("crop_zoom")
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
 }
 
@@ -48,6 +52,10 @@ model UserBanner {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   content   Bytes    @db.ByteA
   mimeType  String   @map("mime_type")
+  original  Bytes?   @db.ByteA
+  cropX     Float?   @map("crop_x")
+  cropY     Float?   @map("crop_y")
+  cropZoom  Float?   @map("crop_zoom")
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
 }
 
@@ -157,6 +165,10 @@ model TripAvatar {
   trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
   content   Bytes    @db.ByteA
   mimeType  String   @map("mime_type")
+  original  Bytes?   @db.ByteA
+  cropX     Float?   @map("crop_x")
+  cropY     Float?   @map("crop_y")
+  cropZoom  Float?   @map("crop_zoom")
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
 }
 
@@ -165,6 +177,10 @@ model TripBanner {
   trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
   content   Bytes    @db.ByteA
   mimeType  String   @map("mime_type")
+  original  Bytes?   @db.ByteA
+  cropX     Float?   @map("crop_x")
+  cropY     Float?   @map("crop_y")
+  cropZoom  Float?   @map("crop_zoom")
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
 }
 

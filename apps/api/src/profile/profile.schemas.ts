@@ -1,4 +1,5 @@
 import { Type } from 'typebox';
+import { maxCropZoom } from './profile-images.js';
 
 const displayNameMaxLength = 100;
 const bioMaxLength = 280;
@@ -15,6 +16,12 @@ const preferenceOptionSchema = Type.Object({
 const nullableString = Type.Union([Type.String(), Type.Null()]);
 
 export const imageSchema = Type.Unsafe<Uint8Array>({});
+
+export const cropSchema = Type.Object({
+  x: Type.Number({ minimum: 0, maximum: 1 }),
+  y: Type.Number({ minimum: 0, maximum: 1 }),
+  zoom: Type.Number({ minimum: 1, maximum: maxCropZoom }),
+});
 
 export const imageUploadedSchema = Type.Object({
   uploaded: Type.Boolean(),
