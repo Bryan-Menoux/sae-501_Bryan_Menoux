@@ -46,6 +46,34 @@
         box-shadow: var(--elevation-raised);
     }
 
+    .check-button {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.5rem;
+        height: 1.5rem;
+        flex-shrink: 0;
+        border: 2px solid var(--primary);
+        border-radius: 9999px;
+        color: transparent;
+    }
+
+    .check-button::after {
+        position: absolute;
+        inset: -0.75rem;
+        content: "";
+    }
+
+    .check-button:hover {
+        background-color: var(--accent);
+    }
+
+    .check-button[aria-pressed="true"] {
+        background-color: var(--accent);
+        color: var(--accent-foreground);
+    }
+
     .member-dot {
         width: 0.75rem;
         height: 0.75rem;
@@ -124,6 +152,11 @@
         color: var(--secondary-foreground);
         font-size: 0.875rem;
         font-weight: 600;
+    }
+
+    .chip-accent {
+        background-color: var(--accent);
+        color: var(--accent-foreground);
     }
 
     .notice {

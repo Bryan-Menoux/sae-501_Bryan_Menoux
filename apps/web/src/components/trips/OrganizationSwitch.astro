@@ -1,0 +1,17 @@
+---
+import PaneSwitch from "./PaneSwitch.astro";
+
+interface Props {
+  tripUrl: string;
+  current: "tasks" | "equipment" | "rentals";
+}
+
+const { tripUrl, current } = Astro.props;
+const panes = [
+  { id: "tasks", label: "Tâches", href: `${tripUrl}/planning` },
+  { id: "equipment", label: "Équipement", href: `${tripUrl}/equipment` },
+  { id: "rentals", label: "Locations", href: `${tripUrl}/equipment?vue=rentals` },
+];
+---
+
+<PaneSwitch class="w-full lg:max-w-xl" label="Organisation" current={current} panes={panes} />

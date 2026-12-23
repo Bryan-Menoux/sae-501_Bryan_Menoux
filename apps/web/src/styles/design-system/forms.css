@@ -110,6 +110,21 @@
         min-width: 0;
     }
 
+    .choices-slide {
+        flex-wrap: nowrap;
+        margin: -0.25rem;
+        padding: 0.25rem 0.25rem 0.75rem;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-color: var(--border) transparent;
+        scrollbar-width: thin;
+    }
+
+    .choices-slide .choice {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
     .choice {
         position: relative;
         display: inline-flex;
@@ -127,7 +142,8 @@
         background-color: var(--secondary);
     }
 
-    .choice:has(:checked) {
+    .choice:has(:checked),
+    .choice[aria-current="page"] {
         background-color: var(--primary);
         color: var(--primary-foreground);
     }

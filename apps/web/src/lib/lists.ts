@@ -27,3 +27,18 @@ export function paginate<T>(items: T[], requestedPage: number, perPage = 10) {
   const start = (page - 1) * perPage;
   return { page, pageCount, start, shown: items.slice(start, start + perPage) };
 }
+
+export function matchesSearch(search: string, texts: (string | null | undefined)[]): boolean {
+  const content = simplify(texts.filter(Boolean).join(" "));
+  return simplify(search)
+    .split(/\s+/)
+    .every((word) => content.includes(word));
+}
+
+function simplify(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replaceAll("’", "'")
+    .toLowerCase();
+}
