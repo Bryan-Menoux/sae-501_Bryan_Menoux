@@ -11,7 +11,7 @@ export const authTitles: Record<AuthMode, string> = {
 const desktopQuery = "(min-width: 1024px)";
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
-type FrameState = { start: number; end: number; notch: number };
+type FrameState = { start: number; end: number; notch: number; brand: number };
 
 type NotchName = keyof NotchSizes;
 
@@ -28,10 +28,10 @@ function frameShare(): number {
 
 function restingState(mode: AuthMode): FrameState {
   if (!isDesktop()) {
-    return { start: 0, end: 1, notch: 1 };
+    return { start: 0, end: 1, notch: 1, brand: mode === "login" ? 1 : 0 };
   }
   const share = frameShare();
-  return mode === "login" ? { start: 0, end: share, notch: 1 } : { start: 1 - share, end: 1, notch: 1 };
+  return mode === "login" ? { start: 0, end: share, notch: 1, brand: 1 } : { start: 1 - share, end: 1, notch: 1, brand: 1 };
 }
 
 function readLength(element: HTMLElement, token: string): number {
@@ -43,15 +43,17 @@ function modeFromPath(path: string): AuthMode {
 }
 
 class AuthFrame {
+  private readonly root: HTMLElement;
   private readonly stage: HTMLElement;
   private readonly surface: HTMLElement;
   private readonly photo: HTMLElement;
   private readonly media: HTMLElement;
   private readonly labels: Record<NotchName, HTMLElement>;
-  private mirrored: boolean;
+  private mode: AuthMode;
   readonly state: FrameState;
 
-  constructor(stage: HTMLElement, mode: AuthMode) {
+  constructor(root: HTMLElement, stage: HTMLElement, mode: AuthMode) {
+    this.root = root;
     this.stage = stage;
     this.surface = this.find("[data-auth-surface]");
     this.photo = this.find("[data-auth-photo]");
@@ -62,12 +64,16 @@ class AuthFrame {
       edgeStart: this.find('[data-auth-notch="edgeStart"]'),
       bottomEnd: this.find('[data-auth-notch="bottomEnd"]'),
     };
-    this.mirrored = mode === "register";
+    this.mode = mode;
     this.state = restingState(mode);
   }
 
-  setMirrored(mode: AuthMode): void {
-    this.mirrored = mode === "register";
+  setMode(mode: AuthMode): void {
+    this.mode = mode;
+  }
+
+  private get mirrored(): boolean {
+    return this.mode === "register" && isDesktop();
   }
 
   render = (): void => {
@@ -87,16 +93,16 @@ class AuthFrame {
   };
 
   private measureNotches(height: number, inset: number): NotchSizes {
-    const size = (name: NotchName, verticalInset: number) => {
+    const size = (name: NotchName, verticalInset: number, opening = this.state.notch) => {
       const label = this.labels[name];
       const visible = label.offsetParent !== null;
       return {
-        width: visible ? Math.max(0, label.offsetWidth - inset) * this.state.notch : 0,
-        height: visible ? Math.max(0, label.offsetHeight - verticalInset) * this.state.notch : 0,
+        width: visible ? Math.max(0, label.offsetWidth - inset) * opening : 0,
+        height: visible ? Math.max(0, label.offsetHeight - verticalInset) * opening : 0,
       };
     };
     return {
-      topStart: size("topStart", inset),
+      topStart: size("topStart", inset, this.state.brand),
       bottomEnd: size("bottomEnd", inset),
       edgeEnd: { ...size("edgeEnd", 0), top: height * edgeNotchPositions.edgeEnd },
       edgeStart: { ...size("edgeStart", 0), top: height * edgeNotchPositions.edgeStart },
@@ -104,23 +110,23 @@ class AuthFrame {
   }
 
   private placeLabels(left: number, right: number, height: number): void {
-    const place = (name: NotchName, atStart: boolean, y: (label: HTMLElement) => number) => {
+    const place = (name: NotchName, atStart: boolean, y: (label: HTMLElement) => number, opening = this.state.notch) => {
       const label = this.labels[name];
       const onLeft = atStart !== this.mirrored;
       gsap.set(label, {
         x: onLeft ? left : right - label.offsetWidth,
         y: y(label),
-        autoAlpha: gsap.utils.clamp(0, 1, this.state.notch * 2 - 1),
+        autoAlpha: gsap.utils.clamp(0, 1, opening * 2 - 1),
       });
     };
-    place("topStart", true, () => 0);
+    place("topStart", true, () => 0, isDesktop() ? this.state.brand : 1);
     place("bottomEnd", false, (label) => height - label.offsetHeight);
     place("edgeEnd", false, () => height * edgeNotchPositions.edgeEnd);
     place("edgeStart", true, () => height * edgeNotchPositions.edgeStart);
   }
 
   private find(selector: string): HTMLElement {
-    const element = this.stage.querySelector<HTMLElement>(selector);
+    const element = this.root.querySelector<HTMLElement>(selector);
     if (!element) {
       throw new Error(`Missing auth element: ${selector}`);
     }
@@ -134,12 +140,13 @@ class AuthScreen {
   private readonly frame: AuthFrame;
   private mode: AuthMode;
   private timeline: gsap.core.Timeline | undefined;
+  private slide: gsap.core.Tween | undefined;
 
   constructor(root: HTMLElement, stage: HTMLElement) {
     this.root = root;
     this.stage = stage;
     this.mode = modeFromPath(window.location.pathname);
-    this.frame = new AuthFrame(stage, this.mode);
+    this.frame = new AuthFrame(root, stage, this.mode);
     new ResizeObserver(() => this.onResize()).observe(stage);
     this.frame.render();
     this.bindNavigation();
@@ -177,7 +184,7 @@ class AuthScreen {
 
   private buildTimeline(mode: AuthMode): gsap.core.Timeline {
     const { state, render } = this.frame;
-    const cover = isDesktop() ? { start: 0, end: 1, notch: 0 } : { notch: 0 };
+    const cover = isDesktop() ? { start: 0, end: 1, notch: 0, brand: 0 } : { notch: 0 };
     return gsap
       .timeline({ onUpdate: render })
       .to(state, { ...cover, ...travel })
@@ -186,18 +193,38 @@ class AuthScreen {
   }
 
   private switchContent(): void {
-    const before = this.stage.offsetTop;
+    const from = {
+      top: this.stage.offsetTop + Number(gsap.getProperty(this.stage, "y")),
+      height: this.stage.offsetHeight,
+    };
+    this.releaseStage();
     this.showMode();
     if (!isDesktop()) {
-      this.slideStage(before - this.stage.offsetTop);
+      this.slideStage(from);
+      this.revealPanel();
     }
   }
 
-  private slideStage(distance: number): void {
+  private releaseStage(): void {
+    this.slide?.kill();
+    gsap.set(this.stage, { clearProps: "height,transform" });
+  }
+
+  private slideStage(position: { top: number; height: number }): void {
+    const target = { top: this.stage.offsetTop, height: this.stage.offsetHeight };
+    const place = () => {
+      this.stage.style.height = `${position.height}px`;
+      gsap.set(this.stage, { y: position.top - this.stage.offsetTop });
+      this.frame.render();
+    };
+    place();
+    this.slide = gsap.to(position, { ...target, ...travel, onUpdate: place, onComplete: () => this.releaseStage() });
+  }
+
+  private revealPanel(): void {
     const incoming = this.root.querySelector<HTMLElement>(`[data-auth-panel="${this.mode}"]`);
-    gsap.killTweensOf([this.stage, incoming]);
-    gsap.fromTo(this.stage, { y: distance }, { y: 0, ...travel });
     if (incoming) {
+      gsap.killTweensOf(incoming);
       gsap.fromTo(incoming, { autoAlpha: 0, y: 32 }, { autoAlpha: 1, y: 0, duration: 0.5, delay: 0.2, ease: "power2.out" });
     }
   }
@@ -210,7 +237,7 @@ class AuthScreen {
 
   private showMode(): void {
     this.root.dataset.mode = this.mode;
-    this.frame.setMirrored(this.mode);
+    this.frame.setMode(this.mode);
     this.root.querySelectorAll<HTMLElement>("[data-auth-panel]").forEach((panel) => {
       panel.hidden = panel.dataset.authPanel !== this.mode;
     });
