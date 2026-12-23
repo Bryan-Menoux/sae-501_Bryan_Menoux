@@ -135,8 +135,8 @@
     }
 
     .btn-accent:not(:disabled):hover {
-        background-color: var(--primary);
-        color: var(--primary-foreground);
+        background-color: var(--primary-foreground);
+        color: var(--primary);
     }
 
     .btn-destructive:not(:disabled):hover {

@@ -36,7 +36,7 @@ Astro, Tailwind CSS, shadcn/ui, GSAP, TypeScript, Node.js, Fastify, Prisma, Post
 - Before implementing code, read `docs/agent-guidelines/development.md` and the relevant frontend/backend guide. For security-sensitive or user-data work, also read `docs/agent-guidelines/security.md`.
 - Before choosing or running verification commands, read `docs/agent-guidelines/testing.md`.
 - Before creating or switching branches, committing, synchronizing branches, or cleaning up branches, read `docs/agent-guidelines/git-workflow.md`.
-- Before creating or modifying UI, styles, responsive behavior, or theme tokens, read `docs/agent-guidelines/design-system.md`. This guide defines rules only; implement theme values and CSS only when the user requests the design system itself.
+- Before creating or modifying UI, styles, responsive behavior, or theme tokens, read `docs/agent-guidelines/design-system.md` and `docs/design-system/direction-artistique.md`. These documents describe rules only; implement theme values and CSS only when the user requests the design system itself.
 - Add a new guide only when a distinct category has enough related guidance to justify its own source of truth. Put a small addition in the existing relevant document; use `AGENTS.md` only when it applies broadly.
 - Write rules as concrete, scoped guidance, including the trigger or files they apply to when that is not obvious. Before finishing, check for conflicts and duplicates, and report which document now owns the rule.
 
