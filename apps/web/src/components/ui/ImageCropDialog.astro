@@ -1,0 +1,35 @@
+---
+import Dialog from "./Dialog.astro";
+---
+
+<Dialog id="image-crop" title="Recadrer">
+  <form method="dialog" class="flex flex-col gap-5">
+    <div
+      data-crop-stage
+      tabindex="0"
+      role="group"
+      aria-label="Zone de recadrage"
+      aria-describedby="image-crop-hint"
+      class="relative h-72 cursor-grab touch-none overflow-hidden rounded-lg bg-primary select-none active:cursor-grabbing md:h-80"
+    >
+      <img data-crop-image alt="" draggable="false" class="absolute top-1/2 left-1/2 max-w-none origin-top-left" />
+      <div
+        data-crop-frame
+        class="pointer-events-none absolute top-1/2 left-1/2 -translate-1/2 border-2 border-accent shadow-[0_0_0_100vmax] shadow-primary/70 data-[shape=avatar]:size-60 data-[shape=avatar]:rounded-full data-[shape=banner]:aspect-8/3 data-[shape=banner]:w-[calc(100%-2rem)] data-[shape=banner]:rounded-lg md:data-[shape=avatar]:size-68"
+      >
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <label for="image-crop-zoom" class="field-label">Zoom</label>
+      <input id="image-crop-zoom" data-crop-zoom type="range" step="0.01" class="h-11 min-w-0 grow accent-primary" />
+    </div>
+    <p id="image-crop-hint" class="hint">
+      Déplacez l’image avec la souris, le doigt ou les flèches du clavier.
+      <span data-crop-banner-hint class="block">Gardez l’essentiel au centre : les bords sont coupés sur certains écrans.</span>
+    </p>
+    <div class="flex flex-col gap-3 md:flex-row-reverse">
+      <button type="submit" value="save" class="btn-primary grow">Enregistrer</button>
+      <button type="button" class="btn-outline" data-close-dialog>Annuler</button>
+    </div>
+  </form>
+</Dialog>

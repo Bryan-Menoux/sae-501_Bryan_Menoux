@@ -179,10 +179,12 @@ const showsMap = step === 3;
 
 <script>
   import { fillLocalDates, initApiForms } from "../../scripts/api-forms";
+  import { initDialogs } from "../../scripts/dialogs";
   import { initPlacePickers } from "../../scripts/place-picker";
   import { initTripMap } from "../../scripts/trip-map";
   import { initLivePoster } from "../../scripts/trip-wizard";
 
+  initDialogs();
   initApiForms();
   fillLocalDates();
   initLivePoster();

@@ -1,20 +1,24 @@
 import { apiBaseUrl, isErrorBody } from "./api-client";
+import { findImageCropper, type ImageCropper, type ImageName } from "./image-cropper";
 
 const loginPath = "/login";
 const networkErrorMessage = "Impossible de joindre le serveur. Réessayez.";
 const fallbackErrorMessage = "Impossible d’envoyer l’image. Réessayez.";
 const unauthorizedStatus = 401;
+const unreadableImageMessage = "Impossible d’ouvrir cette image. Choisissez un fichier JPEG, PNG ou WebP.";
 const uploadedMessage = "Image mise à jour.";
-const imageNames = ["avatar", "banner"] as const;
+const imageNames: ImageName[] = ["avatar", "banner"];
 
-type ImageName = (typeof imageNames)[number];
 type UploadResult = { ok: true } | { ok: false; status: number; message: string };
 
 export function initImageUploads(): void {
-  imageNames.forEach(initImageUpload);
+  const cropper = findImageCropper();
+  if (cropper) {
+    imageNames.forEach((name) => initImageUpload(name, cropper));
+  }
 }
 
-function initImageUpload(name: ImageName): void {
+function initImageUpload(name: ImageName, cropper: ImageCropper): void {
   const input = document.getElementById(name);
   if (!(input instanceof HTMLInputElement)) {
     return;
@@ -26,11 +30,17 @@ function initImageUpload(name: ImageName): void {
       return;
     }
 
-    input.disabled = true;
     setStatus(name, undefined);
-    const result = await uploadImage(input.dataset.uploadUrl ?? "", name, file);
-    input.disabled = false;
+    const image = await cropper.crop(file, name).catch(() => undefined);
     input.value = "";
+    if (!image) {
+      setStatus(name, image === undefined ? unreadableImageMessage : undefined);
+      return;
+    }
+
+    input.disabled = true;
+    const result = await uploadImage(input.dataset.uploadUrl ?? "", name, image);
+    input.disabled = false;
 
     if (result.ok) {
       showImage(name, `${input.dataset.imageUrl}?v=${Date.now()}`);
@@ -45,9 +55,9 @@ function initImageUpload(name: ImageName): void {
   });
 }
 
-async function uploadImage(path: string, name: ImageName, file: File): Promise<UploadResult> {
+async function uploadImage(path: string, name: ImageName, image: Blob): Promise<UploadResult> {
   const body = new FormData();
-  body.append(name, file);
+  body.append(name, image, name);
   try {
     const response = await fetch(`${apiBaseUrl}${path}`, {
       method: "PUT",

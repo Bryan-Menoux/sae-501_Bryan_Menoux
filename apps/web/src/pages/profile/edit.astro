@@ -4,6 +4,7 @@ import Avatar from "../../components/profile/Avatar.astro";
 import FormError from "../../components/auth/FormError.astro";
 import FormField from "../../components/auth/FormField.astro";
 import SubmitButton from "../../components/auth/SubmitButton.astro";
+import ImageCropDialog from "../../components/ui/ImageCropDialog.astro";
 import { listCountries } from "../../lib/countries";
 import { getProfile } from "../../lib/profile";
 import { groupPreferences } from "../../lib/preferences";
@@ -98,7 +99,7 @@ const hintClass = "text-sm text-muted-foreground";
           </div>
         </div>
         <p id="images-hint" class={hintClass}>
-          JPEG, PNG ou WebP. Photo : 2 Mo maximum, bannière : 5 Mo. Enregistrées dès la sélection.
+          JPEG, PNG ou WebP. Vous pourrez recadrer l’image avant de l’enregistrer.
         </p>
         <p data-avatar-status role="status" hidden class="text-sm font-semibold text-foreground"></p>
         <p data-banner-status role="status" hidden class="text-sm font-semibold text-foreground"></p>
@@ -179,14 +180,17 @@ const hintClass = "text-sm text-muted-foreground";
         </form>
       </details>
     </section>
+    <ImageCropDialog />
   </main>
 </Layout>
 
 <script>
   import { initApiForms } from "../../scripts/api-forms";
+  import { initDialogs } from "../../scripts/dialogs";
   import { initImageUploads } from "../../scripts/image-uploads";
   import { initProfileForm } from "../../scripts/profile-form";
 
+  initDialogs();
   initProfileForm();
   initImageUploads();
   initApiForms();

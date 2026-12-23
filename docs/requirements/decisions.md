@@ -18,6 +18,7 @@ Choix arrêtés lors de la préparation du modèle de données (14 décembre 202
 - Un voyage créé en solo peut accueillir des membres plus tard.
 - Il a sa propre date de départ.
 - Il peut avoir une photo et une bannière, modifiables par le propriétaire et les administrateurs.
+- Les photos et les bannières, du profil comme des voyages, se recadrent avant l’envoi : on déplace et on zoome l’image dans le cadre. Seule la partie choisie est envoyée et conservée.
 
 | Rôle | Droits |
 |---|---|
