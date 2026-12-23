@@ -71,6 +71,7 @@ model Session {
 
 enum TripRole {
   OWNER
+  ADMIN
   MEMBER
 }
 
