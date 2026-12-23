@@ -1,0 +1,30 @@
+---
+import { transportLabels } from "../../lib/format";
+import type { Transport } from "../../lib/trips";
+import Field from "./Field.astro";
+
+interface Props {
+  prefix: string;
+  transport?: Transport;
+}
+
+const { prefix, transport } = Astro.props;
+const chosen = transport?.transportMode ?? "TRAIN";
+---
+
+<fieldset class="form-wide">
+  <legend class="field-label mb-3">Moyen de transport</legend>
+  <div class="choices">
+    {
+      Object.entries(transportLabels).map(([value, label]) => (
+        <label class="choice">
+          <input type="radio" name="transportMode" value={value} checked={value === chosen} />
+          {label}
+        </label>
+      ))
+    }
+  </div>
+</fieldset>
+<Field id={`${prefix}-from`} name="departureAt" label="Départ" type="datetime-local" data-type="datetime" data-datetime={transport?.departureAt} />
+<Field id={`${prefix}-to`} name="arrivalAt" label="Arrivée" type="datetime-local" data-type="datetime" data-datetime={transport?.arrivalAt} />
+<Field id={`${prefix}-notes`} name="notes" label="Notes" maxlength="1000" value={transport?.notes} wide />
