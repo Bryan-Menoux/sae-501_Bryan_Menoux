@@ -85,6 +85,7 @@ Une modale reprend la carte de voyage : un bloc Lichen posé dans la carte, une 
 
 ## Listes longues
 
+- **Groupes de dépenses** (`budget-group`) : une carte bordée par groupe, repliée au-delà de 10 dépenses au total. Le titre, le nombre, le total et la barre de paiement restent lisibles sans ouvrir. Un groupe montre 10 lignes, puis le reste à la demande.
 - **Pages** : 10 éléments par page avec `Pagination`. Chercher, filtrer ou changer de page mène directement à la liste (`#liste`).
 - **Filtres** : des liens `choice` sur une seule ligne qui glisse, celui affiché rempli en Nuit. Quand une page a deux groupes de filtres, ils deviennent sur téléphone deux menus déroulants côte à côte (`isMenuOnMobile`), avec un titre visible au-dessus de chacun (« Pour qui ? », « État »). Le nombre de résultats et le bouton « Supprimer les filtres » (`ActiveFilters`) viennent juste sous les filtres.
 
