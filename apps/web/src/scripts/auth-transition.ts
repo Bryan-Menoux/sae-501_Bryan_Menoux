@@ -207,13 +207,13 @@ class AuthScreen {
 
   private releaseStage(): void {
     this.slide?.kill();
-    gsap.set(this.stage, { clearProps: "height,transform" });
+    gsap.set(this.stage, { clearProps: "flex,height,minHeight,transform" });
   }
 
   private slideStage(position: { top: number; height: number }): void {
     const target = { top: this.stage.offsetTop, height: this.stage.offsetHeight };
     const place = () => {
-      this.stage.style.height = `${position.height}px`;
+      Object.assign(this.stage.style, { flex: "none", minHeight: "0", height: `${position.height}px` });
       gsap.set(this.stage, { y: position.top - this.stage.offsetTop });
       this.frame.render();
     };
