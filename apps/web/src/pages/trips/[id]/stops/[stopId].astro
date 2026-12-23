@@ -1,0 +1,136 @@
+---
+import AccommodationFields from "../../../../components/trips/AccommodationFields.astro";
+import ActivityFields from "../../../../components/trips/ActivityFields.astro";
+import StopFields from "../../../../components/trips/StopFields.astro";
+import FormDialog from "../../../../components/ui/FormDialog.astro";
+import Icon from "../../../../components/ui/Icon.astro";
+import TripLayout from "../../../../layouts/TripLayout.astro";
+import { formatMoment, formatPeriod } from "../../../../lib/format";
+import { canOrganize, findStopPage, findTrip, requireFromApi, toItineraryUrl, toMapPoints, type Itinerary } from "../../../../lib/trips";
+
+const trip = await findTrip(Astro.request, Astro.params.id ?? "");
+if (trip === null) {
+  return Astro.redirect("/trips");
+}
+const tripUrl = `/trips/${trip.id}`;
+const { stops } = await requireFromApi<Itinerary>(Astro.request, `${tripUrl}/itinerary`);
+const index = stops.findIndex((item) => item.id === Astro.params.stopId);
+const stop = stops[index];
+if (stop === undefined) {
+  return Astro.redirect(tripUrl);
+}
+const editable = canOrganize(trip);
+const previous = stops[index - 1];
+const next = stops[index + 1];
+const stopUrl = `${tripUrl}/stops/${stop.id}`;
+const itineraryUrl = toItineraryUrl(trip.id, findStopPage(index));
+const groups = [
+  {
+    id: "activity",
+    title: "Activités",
+    empty: "Aucune activité prévue ici.",
+    add: "Ajouter une activité",
+    items: stop.activities.map((activity) => ({
+      id: activity.id,
+      name: activity.title,
+      details: [activity.startsAt && formatMoment(activity.startsAt), activity.location, activity.bookingReference && `Réservation ${activity.bookingReference}`],
+      notes: activity.description,
+    })),
+  },
+  {
+    id: "accommodation",
+    title: "Hébergements",
+    empty: "Aucun hébergement pour cette étape.",
+    add: "Ajouter un hébergement",
+    items: stop.accommodations.map((item) => ({
+      id: item.id,
+      name: item.name,
+      details: [formatPeriod(item.checkInAt, item.checkOutAt), item.address, item.bookingReference && `Réservation ${item.bookingReference}`],
+      notes: null,
+    })),
+  },
+];
+---
+
+<TripLayout trip={trip} section="" heading={stop.name} back={{ href: itineraryUrl, label: "Retour à l’itinéraire" }}>
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <p class="font-semibold">Étape {index + 1} sur {stops.length}<span class="hint block font-normal">{formatPeriod(stop.arrivalAt, stop.departureAt) ?? "Dates à préciser"}</span></p>
+    <div class="flex gap-2">
+      {editable && <button type="button" class="btn-outline btn-small" data-open-dialog="edit-stop"><Icon name="pencil" />Modifier</button>}
+      {previous && <a href={`${tripUrl}/stops/${previous.id}`} class="btn-outline btn-icon" aria-label={`Étape précédente : ${previous.name}`}><Icon name="chevron-left" /></a>}
+      {next && <a href={`${tripUrl}/stops/${next.id}`} class="btn-outline btn-icon" aria-label={`Étape suivante : ${next.name}`}><Icon name="chevron-right" /></a>}
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="map-frame lg:sticky lg:top-28 lg:order-last" data-trip-map data-first-rank={index + 1} data-points={JSON.stringify(toMapPoints([stop]))}></div>
+    <div class="flex flex-col gap-10">
+      {
+        groups.map((group) => (
+          <section class="pane" aria-labelledby={`${group.id}-title`}>
+            <header class="pane-header">
+              <h2 id={`${group.id}-title`} class="panel-title">{group.title}</h2>
+              {editable && (
+                <button type="button" class="btn-primary btn-icon" data-open-dialog={`new-${group.id}`} aria-label={group.add}>
+                  <Icon name="plus" />
+                </button>
+              )}
+            </header>
+            {group.items.length === 0 && <p class="text-muted-foreground">{group.empty}</p>}
+            <ul>
+              {group.items.map((item) => (
+                <li class="panel-row">
+                  <div class="min-w-0 flex-1">
+                    <p class="font-semibold break-words">{item.name}</p>
+                    <p class="hint">{item.details.filter(Boolean).join(", ")}</p>
+                    {item.notes && <p class="hint whitespace-pre-line">{item.notes}</p>}
+                  </div>
+                  {editable && (
+                    <button type="button" class="btn-ghost btn-icon" data-open-dialog={`${group.id}-${item.id}`} aria-label={`Modifier ${item.name}`}>
+                      <Icon name="pencil" />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+
+  {
+    editable && (
+      <>
+        <FormDialog id="edit-stop" title="Modifier l’étape" api={stopUrl} method="PUT" submit="Enregistrer" removeConfirm="Supprimer cette étape, ses activités et ses hébergements ?" removeRedirect={itineraryUrl}>
+          <StopFields prefix="edit-stop" stop={stop} isFirst={index === 0} />
+          <p class="hint form-wide">Changer de lieu conserve les activités et les hébergements : vérifiez-les ensuite.</p>
+        </FormDialog>
+        <FormDialog id="new-activity" title="Nouvelle activité" api={`${stopUrl}/activities`} submit="Ajouter l’activité">
+          <ActivityFields prefix="new-activity" />
+        </FormDialog>
+        <FormDialog id="new-accommodation" title="Nouvel hébergement" api={`${stopUrl}/accommodations`} submit="Ajouter l’hébergement">
+          <AccommodationFields prefix="new-accommodation" />
+        </FormDialog>
+        {stop.activities.map((activity) => (
+          <FormDialog id={`activity-${activity.id}`} title="Modifier l’activité" api={`${tripUrl}/activities/${activity.id}`} method="PUT" submit="Enregistrer" removeConfirm="Supprimer cette activité ?">
+            <ActivityFields prefix={activity.id} activity={activity} />
+          </FormDialog>
+        ))}
+        {stop.accommodations.map((item) => (
+          <FormDialog id={`accommodation-${item.id}`} title="Modifier l’hébergement" api={`${tripUrl}/accommodations/${item.id}`} method="PUT" submit="Enregistrer" removeConfirm="Supprimer cet hébergement ?">
+            <AccommodationFields prefix={item.id} accommodation={item} />
+          </FormDialog>
+        ))}
+      </>
+    )
+  }
+</TripLayout>
+
+<script>
+  import { initPlacePickers } from "../../../../scripts/place-picker";
+  import { initTripMap } from "../../../../scripts/trip-map";
+
+  initTripMap();
+  initPlacePickers();
+</script>
