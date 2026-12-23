@@ -1,0 +1,299 @@
+---
+import BudgetGroup from "../../../components/trips/BudgetGroup.astro";
+import BudgetItemFields from "../../../components/trips/BudgetItemFields.astro";
+import BudgetSummary from "../../../components/trips/BudgetSummary.astro";
+import Field from "../../../components/trips/Field.astro";
+import PaneSwitch from "../../../components/trips/PaneSwitch.astro";
+import PaymentCheck from "../../../components/trips/PaymentCheck.astro";
+import SharedCostDetails from "../../../components/trips/SharedCostDetails.astro";
+import SharedItemFields from "../../../components/trips/SharedItemFields.astro";
+import CostAmount from "../../../components/trips/CostAmount.astro";
+import FormDialog from "../../../components/ui/FormDialog.astro";
+import ActiveFilters from "../../../components/ui/ActiveFilters.astro";
+import FilterLinks from "../../../components/ui/FilterLinks.astro";
+import Icon from "../../../components/ui/Icon.astro";
+import Pagination from "../../../components/ui/Pagination.astro";
+import SearchForm from "../../../components/ui/SearchForm.astro";
+import TripLayout from "../../../layouts/TripLayout.astro";
+import { formatCount, formatEuros, statusLabels, transportLabels } from "../../../lib/format";
+import { BudgetSorter, shownLinesLimit, sumLines, type BudgetSort } from "../../../lib/budget-lines";
+import { paginate, readPage, readSearch, toListAnchor, toListUrl } from "../../../lib/lists";
+import { canOrganize, findTrip, requireFromApi, type Category, type Itinerary, type Member, type PersonalBudget, type PersonalEquipment, type SharedBudget } from "../../../lib/trips";
+
+const equipmentCategory = "Équipement";
+const openGroupsLimit = 10;
+const trip = await findTrip(Astro.request, Astro.params.id ?? "");
+if (trip === null) {
+  return Astro.redirect("/trips");
+}
+const tripUrl = `/trips/${trip.id}`;
+const [personal, shared, { categories }, { stops, segments }, equipment, { members }] = await Promise.all([
+  requireFromApi<PersonalBudget>(Astro.request, `${tripUrl}/budget/personal`),
+  requireFromApi<SharedBudget>(Astro.request, `${tripUrl}/budget/shared`),
+  requireFromApi<{ categories: Category[] }>(Astro.request, "/trips/budget-categories"),
+  requireFromApi<Itinerary>(Astro.request, `${tripUrl}/itinerary`),
+  requireFromApi<PersonalEquipment>(Astro.request, `${tripUrl}/equipment/personal`),
+  requireFromApi<{ members: Member[] }>(Astro.request, `${tripUrl}/members`),
+]);
+const editable = canOrganize(trip);
+const view = Astro.url.searchParams.get("vue") === "personal" ? "personal" : "shared";
+const { showLocalCurrency, totalPlannedEur, totalActualEur, totalRemainingEur } = personal.budget;
+const memberNames = new Map(members.map((member) => [member.userId, member.displayName]));
+
+const parents = categories.filter((category) => category.parentId === null);
+const childrenOf = (parent: Category) => categories.filter((category) => category.parentId === parent.id);
+const categoryOptions = parents.flatMap((parent) => [
+  { value: parent.id, label: parent.name },
+  ...childrenOf(parent).map((child) => ({ value: child.id, label: `${parent.name}, ${child.name.toLowerCase()}` })),
+]);
+const emptyMessages = {
+  personal: "Aucune dépense pour l’instant.",
+  shared: editable ? "Aucune dépense commune. Commencez par le trajet ou l’hébergement." : "Les organisateurs n’ont pas encore ajouté de dépense.",
+};
+const sum = (amounts: number[]) => amounts.reduce((total, amount) => total + amount, 0);
+const sharePaymentUrl = (itemId: string) => `${tripUrl}/budget/shared/items/${itemId}/payment`;
+const ownEstimate = sum(personal.shares.map((share) => share.plannedEur));
+const ownSettled = sum(personal.shares.map((share) => (share.paidEur === null ? 0 : share.plannedEur)));
+const describeParticipants = (item: SharedBudget["items"][number]) =>
+  item.isForEveryone ? undefined : `Pour ${item.participantIds.map((id) => memberNames.get(id)).filter(Boolean).join(", ") || "personne"}`;
+
+const sorter = new BudgetSorter(categories, stops);
+const equipmentCategoryId = parents.find((category) => category.name === equipmentCategory)?.id ?? "";
+const findEquipmentStop = (suggestionId: string | null) => {
+  const stopIds = equipment.suggested.find((suggestion) => suggestion.id === suggestionId)?.stopIds ?? [];
+  return stopIds.length === 1 ? (stopIds[0] ?? null) : null;
+};
+const sharedLines = [
+  ...shared.items.map((item) => ({
+    title: item.title,
+    categoryId: item.categoryId,
+    stopId: item.stopId,
+    totalEur: item.estimatedEur,
+    settledEur: item.paidEur,
+    remaining: item.remainingEur,
+    perPerson: item.participantIds.length > 1 ? item.estimatedEur / item.participantIds.length : null,
+    people: describeParticipants(item),
+    item,
+  })),
+  ...shared.equipment.map((line) => ({
+    title: line.name,
+    categoryId: equipmentCategoryId,
+    stopId: findEquipmentStop(line.suggestionId),
+    totalEur: line.totalEur,
+    settledEur: line.paidEur,
+    remaining: line.remainingEur,
+    perPerson: line.neededCount > 1 ? line.pricePerPersonEur : null,
+    people: line.neededCount < trip.memberCount ? `Pour ${formatCount(line.neededCount, "personne")}` : undefined,
+    item: undefined,
+  })),
+];
+const toPersonalAmounts = (planned: number, paid: number | null) => ({ planned, paid, totalEur: paid ?? planned, settledEur: paid ?? 0 });
+const personalLines = [
+  ...personal.items.map((item) => ({
+    ...toPersonalAmounts(item.plannedEur, item.actualEur),
+    title: item.title,
+    categoryId: item.categoryId,
+    stopId: item.stopId,
+    hint: null,
+    localCurrency: item.localCurrency,
+    payment: `${tripUrl}/budget/personal/items/${item.id}/payment`,
+    dialog: `expense-${item.id}`,
+  })),
+  ...personal.shares.map((share) => ({
+    ...toPersonalAmounts(share.plannedEur, share.paidEur),
+    title: share.title,
+    categoryId: share.categoryId,
+    stopId: share.stopId,
+    hint: share.participantCount > 1 ? `dépense commune partagée à ${share.participantCount}` : "dépense commune",
+    localCurrency: null,
+    payment: sharePaymentUrl(share.itemId),
+    dialog: `pay-${share.itemId}`,
+  })),
+  ...personal.equipment.map((line) => ({
+    ...toPersonalAmounts(line.plannedEur, line.actualEur),
+    title: line.name,
+    categoryId: equipmentCategoryId,
+    stopId: findEquipmentStop(line.suggestionId),
+    hint: line.removed ? "suggestion retirée" : line.status ? statusLabels[line.status].toLowerCase() : "choix à faire",
+    localCurrency: null,
+    equipmentUrl: `${tripUrl}/equipment?${new URLSearchParams({ liste: line.removed ? "perso" : "groupe", search: line.name })}`,
+  })),
+].sort((first, second) => first.title.localeCompare(second.title, "fr"));
+
+const lineCount = view === "shared" ? sharedLines.length : personalLines.length;
+const search = readSearch(Astro.url);
+const sort: BudgetSort = Astro.url.searchParams.get("par") === "etape" ? "etape" : "categorie";
+const foundShared = sorter.search(sharedLines, search);
+const foundPersonal = sorter.search(personalLines, search);
+const foundCount = view === "shared" ? foundShared.length : foundPersonal.length;
+const requestedPage = readPage(Astro.url);
+const sharedGroups = paginate(sorter.group(foundShared, sort), requestedPage);
+const personalGroups = paginate(sorter.group(foundPersonal, sort), requestedPage);
+const { page, pageCount } = view === "shared" ? sharedGroups : personalGroups;
+const areGroupsOpen = search !== "" || lineCount <= openGroupsLimit;
+const shownDialogs = new Set([
+  ...sharedGroups.shown.flatMap((group) => group.lines.map((line) => line.item?.id)),
+  ...personalGroups.shown.flatMap((group) => group.lines.map((line) => ("dialog" in line ? line.dialog : undefined))),
+]);
+const describePersonalLine = (line: (typeof personalLines)[number]) => {
+  const text = [sorter.describe(line, sort), line.hint].filter(Boolean).join(", ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
+const stopOptions = stops.map((stop) => ({ value: stop.id, label: stop.name }));
+const stopName = (id: string) => stops.find((stop) => stop.id === id)?.name ?? "";
+const links = [
+  ...stops.flatMap((stop) => stop.activities.map((activity) => ({ value: `activityId:${activity.id}`, label: `Activité : ${activity.title}` }))),
+  ...segments.map((segment) => ({
+    value: `legId:${segment.id}`,
+    label: `Trajet : ${stopName(segment.fromStopId)} – ${stopName(segment.toStopId)} (${segment.transports.map((transport) => transportLabels[transport.transportMode]).join(", ")})`,
+  })),
+  ...stops.flatMap((stop) => stop.accommodations.map((item) => ({ value: `accommodationId:${item.id}`, label: `Hébergement : ${item.name}` }))),
+  ...equipment.items.map((item) => ({ value: `personalEquipmentId:${item.id}`, label: `Équipement : ${item.name}` })),
+];
+---
+
+<TripLayout trip={trip} section="budget" heading="Budget">
+  <PaneSwitch
+    class="w-full lg:max-w-md"
+    label="Budget"
+    current={view}
+    panes={[
+      { id: "shared", label: "Commun", href: toListUrl(Astro.url, { vue: "shared", search: "" }) },
+      { id: "personal", label: "Mon budget", href: toListUrl(Astro.url, { vue: "personal", search: "" }) },
+    ]}
+  />
+
+  <div class="split">
+    {
+      view === "shared" ? (
+        <BudgetSummary planned={shared.budget.totalEstimatedEur} paid={shared.budget.totalPaidEur} remaining={shared.budget.totalRemainingEur} isShared>
+          <p>Pour {trip.memberCount > 1 ? "tout le groupe" : "le voyage"}. Tous les membres voient ce budget.</p>
+          {personal.shares.length > 0 && (
+            <a href="?vue=personal" class="link-underline after:bg-current w-fit font-semibold">
+              Ma part : {formatEuros(ownEstimate)}, dont {formatEuros(ownSettled)} payés
+            </a>
+          )}
+        </BudgetSummary>
+      ) : (
+        <BudgetSummary planned={totalPlannedEur} paid={totalActualEur} remaining={totalRemainingEur}>
+          <p>Ma part du budget commun et mes dépenses. Vous seul voyez cette page.</p>
+        </BudgetSummary>
+      )
+    }
+
+    <section id="liste" class="pane scroll-mt-24" aria-labelledby="expenses-title">
+      <header class="pane-header">
+        <h2 id="expenses-title" class="panel-title">{view === "shared" ? "Dépenses communes" : "Mes dépenses"}</h2>
+        {(editable || view === "personal") && (
+          <button type="button" class="btn-primary btn-small" data-open-dialog={view === "shared" ? "new-shared" : "new-expense"}><Icon name="plus" />Dépense</button>
+        )}
+      </header>
+      {lineCount === 0 && <p class="text-muted-foreground">{emptyMessages[view]}</p>}
+      {view === "personal" && lineCount > 0 && <p class="text-muted-foreground">Cochez une dépense quand vous l’avez payée.</p>}
+      {(lineCount > openGroupsLimit || search !== "") && <SearchForm label="Rechercher une dépense" placeholder="Une dépense, une étape…" />}
+      {lineCount > 0 && stops.length > 0 && (
+        <FilterLinks label="Classer les dépenses" name="par" current={sort} options={[{ value: "categorie", label: "Par catégorie" }, { value: "etape", label: "Par étape" }]} />
+      )}
+
+      <ActiveFilters count={foundCount} noun="dépense" />
+
+      <div class="flex flex-col gap-3">
+        {view === "shared" && sharedGroups.shown.map((group) => (
+          <BudgetGroup name={group.name} position={group.position} count={group.lines.length} total={sumLines(group.lines, "totalEur")} paid={sumLines(group.lines, "settledEur")} isOpen={areGroupsOpen}>
+            {group.lines.map((line, index) => (
+              <li class="panel-row" hidden={index >= shownLinesLimit}>
+                <SharedCostDetails
+                  title={line.title}
+                  people={[sorter.describe(line, sort), line.people].filter(Boolean).join(". ")}
+                  total={line.totalEur}
+                  perPerson={line.perPerson}
+                  paid={line.settledEur}
+                  remaining={line.remaining}
+                  notes={line.item?.notes}
+                  shares={line.item?.shares}
+                />
+                {editable && line.item && (
+                  <button type="button" class="btn-ghost btn-icon" data-open-dialog={`shared-${line.item.id}`} aria-label={`Modifier ${line.title}`}>
+                    <Icon name="pencil" />
+                  </button>
+                )}
+              </li>
+            ))}
+          </BudgetGroup>
+        ))}
+        {view === "personal" && personalGroups.shown.map((group) => (
+          <BudgetGroup name={group.name} position={group.position} count={group.lines.length} total={sumLines(group.lines, "totalEur")} paid={sumLines(group.lines, "settledEur")} isOpen={areGroupsOpen}>
+            {group.lines.map((line, index) => (
+              <li class="panel-row" hidden={index >= shownLinesLimit}>
+                {"payment" in line && <PaymentCheck title={line.title} api={line.payment} planned={line.planned} paid={line.paid} />}
+                <div class="min-w-0 flex-1">
+                  <p class="font-semibold break-words">{line.title}</p>
+                  <p class="hint break-words empty:hidden">{describePersonalLine(line)}</p>
+                </div>
+                <CostAmount planned={line.planned} paid={line.paid} localCurrency={showLocalCurrency ? line.localCurrency : null} />
+                {"dialog" in line ? (
+                  <button type="button" class="btn-ghost btn-icon" data-open-dialog={line.dialog} aria-label={`Modifier ${line.title}`}>
+                    <Icon name="pencil" />
+                  </button>
+                ) : (
+                  <a href={line.equipmentUrl} class="btn-ghost btn-icon" aria-label={`Voir ${line.title} dans l’équipement`}>
+                    <Icon name="chevron-right" />
+                  </a>
+                )}
+              </li>
+            ))}
+          </BudgetGroup>
+        ))}
+      </div>
+      <Pagination page={page} pageCount={pageCount} toUrl={(number) => toListAnchor(Astro.url, { page: String(number) })} label="Pages des dépenses" />
+      {view === "personal" && personal.items.some((item) => item.localCurrency) && (
+        <button type="button" class="btn-outline btn-small" data-action={`${tripUrl}/budget/personal`} data-method="PATCH" data-body={JSON.stringify({ showLocalCurrency: !showLocalCurrency })}>
+          {showLocalCurrency ? "Masquer la devise locale" : "Afficher la devise locale"}
+        </button>
+      )}
+      <p class="notice" data-currency-warning hidden></p>
+    </section>
+  </div>
+
+  {
+    view === "personal" && personal.shares.filter((share) => shownDialogs.has(`pay-${share.itemId}`)).map((share) => (
+      <FormDialog id={`pay-${share.itemId}`} title={share.title} api={sharePaymentUrl(share.itemId)} method="PUT" submit="Enregistrer">
+        <Field id={`pay-${share.itemId}-paid`} name="paidEur" label="Montant payé pour ma part" unit="€" type="number" inputmode="decimal" min="0" step="0.01" required data-type="number" value={share.paidEur ?? share.plannedEur} wide />
+        <p class="hint form-wide">Votre budget sera recalculé. Le groupe ne voit pas ce montant.</p>
+      </FormDialog>
+    ))
+  }
+  <FormDialog id="new-expense" title="Nouvelle dépense" api={`${tripUrl}/budget/personal/items`} submit="Ajouter la dépense">
+    <BudgetItemFields prefix="new-expense" categoryOptions={categoryOptions} stopOptions={stopOptions} links={links} />
+  </FormDialog>
+  {
+    view === "personal" && personal.items.filter((item) => shownDialogs.has(`expense-${item.id}`)).map((item) => (
+      <FormDialog id={`expense-${item.id}`} title="Modifier la dépense" api={`${tripUrl}/budget/personal/items/${item.id}`} method="PUT" submit="Enregistrer" removeConfirm="Supprimer cette dépense ?">
+        <BudgetItemFields prefix={item.id} categoryOptions={categoryOptions} stopOptions={stopOptions} links={links} item={item} />
+      </FormDialog>
+    ))
+  }
+  {
+    editable && (
+      <FormDialog id="new-shared" title="Nouvelle dépense commune" api={`${tripUrl}/budget/shared/items`} submit="Ajouter la dépense">
+        <SharedItemFields prefix="new-shared" categoryOptions={categoryOptions} stopOptions={stopOptions} members={members} />
+      </FormDialog>
+    )
+  }
+  {
+    view === "shared" && editable && shared.items.filter((item) => shownDialogs.has(item.id)).map((item) => (
+      <FormDialog id={`shared-${item.id}`} title="Modifier la dépense" api={`${tripUrl}/budget/shared/items/${item.id}`} method="PUT" submit="Enregistrer" removeConfirm="Supprimer cette dépense commune ? Les paiements déjà notés seront effacés.">
+        <SharedItemFields prefix={item.id} categoryOptions={categoryOptions} stopOptions={stopOptions} members={members} item={item} />
+      </FormDialog>
+    ))
+  }
+</TripLayout>
+
+<script>
+  import { initCurrencies } from "../../../scripts/currency";
+  import { initOpenGroups } from "../../../scripts/open-groups";
+
+  initOpenGroups();
+  void initCurrencies();
+</script>

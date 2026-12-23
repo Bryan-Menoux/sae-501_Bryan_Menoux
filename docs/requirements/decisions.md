@@ -91,6 +91,7 @@ Choix arrêtés lors de la préparation du modèle de données (14 décembre 202
 
 - Chaque membre a un budget privé par voyage. Personne d'autre ne le voit, pas même le propriétaire ni les administrateurs.
 - Une ligne a un montant prévu et, au besoin, un montant réel.
+- Le grand total affiché est le coût réel du voyage pour la personne : le montant payé pour ce qui est payé, le montant prévu pour le reste. Un vol prévu à 600 € et payé 450 € fait baisser le budget de 150 €. L'écart avec le prévu reste indiqué.
 - Elle peut être liée à un seul élément au maximum : activité, trajet, hébergement ou équipement.
 - Si l'élément partagé est supprimé, la ligne est conservée et seul le lien disparaît.
 - Les montants sont en euros. Chacun peut activer l'affichage d'une devise locale entre parenthèses, différente selon la ligne.
@@ -110,11 +111,20 @@ Choix arrêtés lors de la préparation du modèle de données (14 décembre 202
 
 ## Budget commun
 
-- C'est une estimation collective des dépenses du groupe.
+- C'est la page ouverte par défaut dans l'onglet Budget. Le budget personnel vient ensuite.
+- C'est une estimation : chaque part y compte au prix prévu, même payée. Le prix réellement payé par une personne, avec une réduction par exemple, n'apparaît que dans son budget personnel. Si le prix change pour tout le monde, un organisateur modifie la dépense commune.
+- Les dépenses, communes ou personnelles, se classent par catégorie ou par étape et se cherchent par nom, étape ou catégorie. Chaque groupe montre son nombre de dépenses, son total et ce qui est payé. La recherche ne change pas les totaux du budget.
+- Une dépense peut être rattachée à une étape. Sans choix, l'étape de l'activité, de l'hébergement ou du trajet lié est reprise. Sans étape, la dépense concerne tout le voyage. Si l'étape est supprimée, la dépense est conservée.
+- Dans « Mon budget », la part d'une dépense commune est rangée avec les autres dépenses, avec la mention « dépense commune ».
+- Il distingue le budget estimé, ce que le groupe a déjà payé et ce qui reste à payer.
+- Une dépense commune concerne tout le monde ou les personnes choisies, au moins deux. Une dépense pour une seule personne va dans son budget personnel. On saisit soit le total, partagé à parts égales, soit le prix pour une personne, multiplié par le nombre de personnes. Chaque part s'ajoute au budget personnel concerné.
+- Une dépense pour tout le monde suit les arrivées et les départs. Avec un prix par personne, son total change aussi. Une personne qui a déjà payé reste comptée.
+- Chacun coche sa propre part quand il l'a payée, depuis son budget personnel. Le montant prévu est repris et peut être corrigé avec le montant réel, sans changer le prévu.
 - Tous les membres la voient ; le propriétaire et les administrateurs la modifient.
 - Pour un équipement demandé à tout le groupe, les organisateurs estiment un prix par personne. Les membres qui le possèdent déjà sont retirés du total : pour quatre personnes à 50 € dont une équipée, 150 € au lieu de 200 €.
-- Aucun nom n'est affiché et aucun budget personnel n'est visible. Dans un petit groupe, la baisse du total peut toutefois laisser deviner qui possède déjà l'objet.
-- Les autres choix et les coûts personnels ne modifient pas l'estimation commune.
+- Tout le groupe voit, pour chaque dépense commune, qui a payé sa part et le montant prévu de cette part. La barre a un morceau par personne, à sa couleur si elle a payé, gris sinon. Le nom et le montant s'affichent au survol, ou dans une liste ouverte en touchant la barre. Sans paiement noté, on écrit « N'a pas indiqué avoir payé », pas « N'a pas payé ».
+- Les dépenses personnelles restent privées. Pour l'équipement demandé, seuls des totaux sont affichés, sans nom, car on verrait sinon qui possède déjà l'objet. Dans un petit groupe, la baisse du total peut toutefois le laisser deviner.
+- Les autres choix et les coûts personnels ne modifient pas l'estimation commune. Un équipement demandé et payé compte dans le total payé par le groupe, à son prix estimé.
 
 ## Équipements
 

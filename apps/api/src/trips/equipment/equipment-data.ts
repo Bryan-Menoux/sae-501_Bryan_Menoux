@@ -1,6 +1,6 @@
 import type { Prisma } from '../../../generated/prisma/client.js';
 import type { Database } from '../../db.js';
-import { nullableDecimalToNumber } from '../shared/trip-values.js';
+import { nullableDecimalToNumber, sumAmounts } from '../shared/trip-values.js';
 import type { ChoiceBody, PersonalEquipmentBody, SuggestionBody } from './equipment.schemas.js';
 
 const suggestionSelect = {
@@ -26,6 +26,15 @@ const itemSelect = {
 
 type SuggestionRow = Prisma.EquipmentSuggestionGetPayload<{ select: typeof suggestionSelect }>;
 type ItemRow = Prisma.PersonalEquipmentItemGetPayload<{ select: typeof itemSelect }>;
+
+export type PersonalEquipmentCost = {
+  suggestionId: string | null;
+  name: string;
+  status: ItemRow['status'] | null;
+  plannedEur: number;
+  actualEur: number | null;
+  removed: boolean;
+};
 
 function toSuggestionView(suggestion: SuggestionRow) {
   return {
@@ -127,6 +136,70 @@ export async function findPersonalEquipment(database: Database, tripId: string, 
     }),
     items: items.filter((item) => item.suggestionId === null).map(toItemView),
   };
+}
+
+export async function listPersonalEquipmentCosts(
+  database: Database,
+  tripId: string,
+  userId: string,
+): Promise<PersonalEquipmentCost[]> {
+  const { suggested } = await findPersonalEquipment(database, tripId, userId);
+  const removed = (await listItems(database, tripId, userId)).filter((item) => item.suggestionRemoved);
+  const current = suggested.map((suggestion) => ({
+    suggestionId: suggestion.id,
+    name: suggestion.name,
+    status: suggestion.status,
+    plannedEur: toPlannedEur(suggestion.status, suggestion.pricePerPersonEur),
+    actualEur: suggestion.actualEur,
+    removed: false,
+  }));
+  const kept = removed.map((item) => ({
+    suggestionId: null,
+    name: item.name,
+    status: item.status,
+    plannedEur: toPlannedEur(item.status, nullableDecimalToNumber(item.keptPriceEur)),
+    actualEur: nullableDecimalToNumber(item.actualEur),
+    removed: true,
+  }));
+  return [...current, ...kept];
+}
+
+function toPlannedEur(status: ItemRow['status'] | null, price: number | null): number {
+  return status === 'ALREADY_OWNED' ? 0 : (price ?? 0);
+}
+
+export async function listSharedEquipmentCosts(database: Database, tripId: string) {
+  const activeMember = { memberships: { some: { tripId, leftAt: null } } };
+  const [memberCount, suggestions] = await Promise.all([
+    database.tripMembership.count({ where: { tripId, leftAt: null } }),
+    database.equipmentSuggestion.findMany({
+      where: { tripId, pricePerPersonEur: { not: null } },
+      select: {
+        id: true,
+        name: true,
+        pricePerPersonEur: true,
+        personalItems: { where: { budget: { user: activeMember } }, select: { status: true, actualEur: true } },
+      },
+      orderBy: { name: 'asc' },
+    }),
+  ]);
+  return suggestions.map((suggestion) => {
+    const pricePerPersonEur = nullableDecimalToNumber(suggestion.pricePerPersonEur) ?? 0;
+    const choices = suggestion.personalItems.filter((item) => item.status !== 'ALREADY_OWNED');
+    const neededCount = memberCount - (suggestion.personalItems.length - choices.length);
+    const paidCount = choices.filter((item) => item.actualEur !== null).length;
+    const priceForMembers = (count: number) => sumAmounts(Array.from({ length: count }, () => pricePerPersonEur));
+    return {
+      suggestionId: suggestion.id,
+      name: suggestion.name,
+      pricePerPersonEur,
+      neededCount,
+      totalEur: priceForMembers(neededCount),
+      paidEur: priceForMembers(paidCount),
+      remainingEur: priceForMembers(neededCount - paidCount),
+      paidCount,
+    };
+  });
 }
 
 export async function saveChoice(

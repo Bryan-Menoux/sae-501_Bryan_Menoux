@@ -1,0 +1,38 @@
+---
+import { describeGap, formatEuros } from "../../lib/format";
+
+interface Props {
+  planned: number;
+  paid: number;
+  remaining: number;
+  isShared?: boolean;
+}
+
+const { planned, paid, remaining, isShared = false } = Astro.props;
+const total = paid + remaining;
+const gap = describeGap(planned, total);
+---
+
+<div class:list={["flex flex-col gap-5 rounded-xl p-6 lg:sticky lg:top-28", isShared ? "bg-accent text-primary" : "bg-primary text-primary-foreground"]}>
+  <p>
+    <span class="block font-semibold">{isShared ? "Budget estimé" : "Budget total"}</span>
+    <strong class="block font-heading text-5xl font-black md:text-6xl">{formatEuros(total)}</strong>
+  </p>
+  <progress
+    class:list={["h-2 w-full appearance-none overflow-hidden rounded-full bg-current/25 [&::-moz-progress-bar]:bg-current [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-current", !isShared && "text-accent"]}
+    value={paid}
+    max={Math.max(total, 1)}
+    aria-label="Part déjà payée"></progress>
+  <dl class="grid grid-cols-2 gap-4">
+    <div>
+      <dt>Déjà payé</dt>
+      <dd class:list={["font-heading text-3xl font-black", !isShared && "text-accent"]}>{formatEuros(paid)}</dd>
+    </div>
+    <div>
+      <dt>Reste à payer</dt>
+      <dd class="font-heading text-3xl font-black">{formatEuros(remaining)}</dd>
+    </div>
+  </dl>
+  {gap && <p class="font-semibold">{gap}</p>}
+  <slot />
+</div>

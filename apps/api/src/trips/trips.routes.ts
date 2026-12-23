@@ -1,5 +1,6 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import type { Database } from '../db.js';
+import { budgetRoutes } from './budget/budget.routes.js';
 import { equipmentRoutes } from './equipment/equipment.routes.js';
 import { invitationRoutes } from './trip/invitation.routes.js';
 import { memberRoutes } from './trip/member.routes.js';
@@ -20,6 +21,7 @@ export const tripsRoutes: FastifyPluginAsyncTypebox<TripsRoutesOptions> = async 
   await app.register(imageRoutes, { database });
   await app.register(itineraryRoutes, { database });
   await app.register(planningRoutes, { database });
+  await app.register(budgetRoutes, { database });
   await app.register(equipmentRoutes, { database });
   await app.register(rentalRoutes, { database });
 };

@@ -1,0 +1,43 @@
+---
+import { shownLinesLimit } from "../../lib/budget-lines";
+import { formatCount, formatEuros } from "../../lib/format";
+import Icon from "../ui/Icon.astro";
+
+interface Props {
+  name: string;
+  position?: number | undefined;
+  count: number;
+  total: number;
+  paid: number;
+  isOpen: boolean;
+}
+
+const { name, position, count, total, paid, isOpen } = Astro.props;
+const hiddenCount = count - shownLinesLimit;
+---
+
+<details class="budget-group group" data-group={name} open={isOpen}>
+  <summary class="flex cursor-pointer list-none flex-col gap-3 p-4 md:px-5 [&::-webkit-details-marker]:hidden">
+    <span class="flex items-center gap-3">
+      {position !== undefined && <span class="map-number size-8 shrink-0 text-sm">{position}</span>}
+      <span class="min-w-0 flex-1">
+        <span class="block font-heading text-xl leading-tight font-black break-words" role="heading" aria-level="3">{name}</span>
+        <span class="hint block">{formatCount(count, "dépense")}</span>
+      </span>
+      <span class="shrink-0 text-right font-bold">
+        {formatEuros(total)}
+        <span class="hint block font-normal">{total > 0 && paid >= total ? "Tout est payé" : `${formatEuros(paid)} payés`}</span>
+      </span>
+      <Icon name="chevron-right" class="size-5 rotate-90 transition-transform group-open:-rotate-90 motion-reduce:transition-none" />
+    </span>
+    <progress
+      class="h-1.5 w-full appearance-none overflow-hidden rounded-full bg-border [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-primary"
+      value={paid}
+      max={Math.max(total, 1)}
+      aria-hidden="true"></progress>
+  </summary>
+  <div class="px-4 pb-2 md:px-5">
+    <ul><slot /></ul>
+    {hiddenCount > 0 && <button type="button" class="btn-outline my-2 w-full" data-show-all>{hiddenCount === 1 ? "Voir la dernière dépense" : `Voir les ${hiddenCount} autres dépenses`}</button>}
+  </div>
+</details>

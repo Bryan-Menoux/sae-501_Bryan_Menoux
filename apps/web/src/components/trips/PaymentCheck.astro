@@ -1,0 +1,28 @@
+---
+import { formatEuros } from "../../lib/format";
+import Icon from "../ui/Icon.astro";
+
+interface Props {
+  title: string;
+  api: string;
+  planned: number;
+  paid: number | null;
+}
+
+const { title, api, planned, paid } = Astro.props;
+const isPaid = paid !== null;
+const cancelConfirm = isPaid && paid !== planned ? `Annuler ce paiement de ${formatEuros(paid)} ?` : undefined;
+---
+
+<button
+  type="button"
+  class="check-button"
+  aria-pressed={isPaid}
+  aria-label={`Payé : ${title}`}
+  data-action={api}
+  data-method={isPaid ? "DELETE" : "PUT"}
+  data-body={isPaid ? undefined : JSON.stringify({ paidEur: planned })}
+  data-confirm={cancelConfirm}
+>
+  <Icon name="check" class="size-3.5" />
+</button>

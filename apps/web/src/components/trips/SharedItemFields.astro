@@ -1,0 +1,49 @@
+---
+import type { Member, SharedBudget } from "../../lib/trips";
+import Field from "./Field.astro";
+
+interface Props {
+  prefix: string;
+  categoryOptions: { value: string; label: string }[];
+  stopOptions: { value: string; label: string }[];
+  members: Member[];
+  item?: SharedBudget["items"][number];
+}
+
+const { prefix, categoryOptions, stopOptions, members, item } = Astro.props;
+const isForEveryone = item?.isForEveryone ?? true;
+---
+
+<Field id={`${prefix}-title`} name="title" label="Dépense commune" required maxlength="150" pattern=".*\S.*" value={item?.title} wide />
+<Field id={`${prefix}-category`} name="categoryId" label="Catégorie" options={categoryOptions} value={item?.categoryId} />
+<Field id={`${prefix}-amount`} name="estimatedEur" label="Montant prévu" unit="€" type="number" inputmode="decimal" min="0" step="0.01" required data-type="number" value={item?.enteredEur} />
+{stopOptions.length > 0 && <Field id={`${prefix}-stop`} name="stopId" label="Étape (facultatif)" data-type="nullable" options={[{ value: "", label: "Tout le voyage" }, ...stopOptions]} value={item?.stopId ?? ""} wide />}
+{
+  (members.length > 1 || item?.isPerPerson) && (
+    <label class="form-wide flex min-h-11 w-fit items-center gap-3">
+      <input type="checkbox" name="isPerPerson" data-type="boolean" class="size-5 accent-primary" checked={item?.isPerPerson} />
+      C’est le prix pour une personne
+    </label>
+  )
+}
+{
+  (members.length > 1 || !isForEveryone) && (
+    <fieldset class="form-wide group">
+      <legend class="field-label mb-1">Pour qui ?</legend>
+      <label class="flex min-h-11 w-fit items-center gap-3">
+        <input type="checkbox" name="isForEveryone" data-type="boolean" class="size-5 accent-primary" checked={isForEveryone} />
+        Tout le monde
+      </label>
+      <div class="choices choices-slide mt-2 group-has-[[name=isForEveryone]:checked]:hidden">
+        {members.map((member) => (
+          <label class="choice">
+            <input type="checkbox" name="participantIds" value={member.userId} data-type="array" checked={!isForEveryone && item?.participantIds.includes(member.userId)} />
+            {member.displayName}
+          </label>
+        ))}
+      </div>
+      <p class="hint mt-2">La part de chacun est calculée et ajoutée à son budget.</p>
+    </fieldset>
+  )
+}
+<Field id={`${prefix}-notes`} name="notes" label="Notes (facultatif)" maxlength="2000" data-type="nullable" value={item?.notes} wide />
