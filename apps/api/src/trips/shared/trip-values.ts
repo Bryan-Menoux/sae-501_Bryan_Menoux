@@ -12,6 +12,10 @@ export function decimalToNumber(value: Prisma.Decimal): number {
   return value.toNumber();
 }
 
+export function nullableDecimalToNumber(value: Prisma.Decimal | null): number | null {
+  return value === null ? null : value.toNumber();
+}
+
 export function isChronological(start: string | null | undefined, end: string | null | undefined): boolean {
   return !start || !end || Date.parse(start) <= Date.parse(end);
 }
