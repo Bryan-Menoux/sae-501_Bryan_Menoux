@@ -63,3 +63,5 @@ export const updateProfileBodySchema = Type.Object({
     uniqueItems: true,
   }),
 });
+
+export const deleteAccountBodySchema = Type.Object({ password: Type.String({ minLength: 1 }) });
