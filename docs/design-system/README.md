@@ -44,7 +44,7 @@ Ce site a une couleur qui attire l'œil et une couleur qui structure.
 - **Une seule couleur de bouton** : l'action principale est `btn-primary` (Nuit alpine) partout. La hiérarchie vient du style (plein, contour, discret), pas d'une seconde couleur. Une seule action pleine par vue, sauf dans une liste où chaque ligne attend une décision (« Accepter » en `btn-primary`, « Refuser » en `btn-destructive`).
 - **Aucun bouton à texte sans fond, bordure ni couleur de rôle** : `btn-ghost` sert seulement aux boutons à icône et aux numéros de page. Une action secondaire est en `btn-outline`.
 - **`btn-accent` uniquement sur fond Nuit alpine**, ou quand le bleu domine autour du bouton au point qu'un bouton bleu s'y perdrait. Jamais à côté d'un `btn-primary` comme second choix.
-- `btn-destructive` reste réservé aux refus et aux suppressions : c'est un rôle, pas une variante décorative.
+- `btn-destructive` reste réservé aux refus et aux suppressions : c'est un rôle, pas une variante décorative. Dans une ligne de liste, « Supprimer » est en `btn-remove` : texte Vermillon sans fond, puis fond Vermillon et texte clair au survol.
 - **Fonds de texte** : un bloc Nuit alpine porte du texte Neige (13,42:1) ; un mot peut y être mis en Lichen (10,91:1). Le surlignage d'un titre sur fond clair reste Lichen.
 - Le Lichen s'emploie en aplat avec un texte Nuit alpine. Jamais comme texte sur fond clair.
 
@@ -78,6 +78,7 @@ Une modale reprend la carte de voyage : un bloc Lichen posé dans la carte, une 
 
 - **En-tête** : bloc `bg-accent`, titre en `frame-label` aligné en bas à gauche, bouton de fermeture dans l'encoche de l'angle haut droit. C'est la seule encoche qui porte un bouton au lieu d'un texte.
 - **Arrondis** : ils sont concentriques. Le bloc Lichen a le rayon de la carte moins la marge (`--sheet-inset`). L'encoche suit le cercle du bouton, avec la même marge tout autour.
+- **Formulaire** : `FormDialog.astro`. L'action principale est en `btn-primary`, « Supprimer » en `btn-destructive` plein.
 - **Champs** : l'unité (`unit="€"`) et la flèche des listes sont placées dans le champ, à droite. Pas de champ seul sur une demi-ligne.
 - Sur mobile, la modale est collée au bas de l'écran.
 
