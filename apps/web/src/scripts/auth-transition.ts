@@ -28,7 +28,7 @@ function frameShare(): number {
 
 function restingState(mode: AuthMode): FrameState {
   if (!isDesktop()) {
-    return { start: 0, end: 1, notch: 1, brand: mode === "login" ? 1 : 0 };
+    return { start: 0, end: 1, notch: 1, brand: 0 };
   }
   const share = frameShare();
   return mode === "login" ? { start: 0, end: share, notch: 1, brand: 1 } : { start: 1 - share, end: 1, notch: 1, brand: 1 };
@@ -236,7 +236,6 @@ class AuthScreen {
   }
 
   private showMode(): void {
-    this.root.dataset.mode = this.mode;
     this.frame.setMode(this.mode);
     this.root.querySelectorAll<HTMLElement>("[data-auth-panel]").forEach((panel) => {
       panel.hidden = panel.dataset.authPanel !== this.mode;

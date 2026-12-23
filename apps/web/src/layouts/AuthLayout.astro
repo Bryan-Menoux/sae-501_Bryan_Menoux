@@ -29,7 +29,7 @@ const labelClass = "frame-label invisible absolute top-0 left-0";
 ---
 
 <Layout title={title} showHeader={false}>
-  <main data-auth-screen data-mode={mode} class="relative min-h-dvh bg-card text-card-foreground lg:min-h-[max(100dvh,44rem)]">
+  <main data-auth-screen class="relative min-h-dvh bg-card text-card-foreground lg:min-h-[max(100dvh,44rem)]">
     <a
       data-auth-notch="topStart"
       href="/"
@@ -125,7 +125,7 @@ const labelClass = "frame-label invisible absolute top-0 left-0";
       flex-direction: column;
     }
 
-    [data-auth-screen][data-mode="register"] [data-auth-stage] {
+    [data-auth-stage] {
       order: 2;
       flex: 1 0 auto;
       height: auto;
