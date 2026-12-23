@@ -24,7 +24,7 @@ const { message, isMine, placement } = Astro.props;
   <div class="message-line">
     <PersonPhoto name={message?.authorName} photoPath={message?.authorPhotoPath} class="message-photo size-8 text-lg in-[.message-mine]:hidden" />
     <p class="message-bubble" data-content>{message?.content}</p>
-    <button type="button" class="message-action btn-ghost btn-icon" data-open-dialog="edit-message" aria-label="Modifier ou supprimer ce message">
+    <button type="button" class="message-action btn-ghost btn-icon" popovertarget="message-menu" aria-label="Actions sur ce message">
       <Icon name="ellipsis-vertical" class="size-4" />
     </button>
   </div>
