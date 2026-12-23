@@ -1,0 +1,47 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "../ui/Icon.astro";
+
+type Props = HTMLAttributes<"input"> & {
+  id: string;
+  label: string;
+  wide?: boolean;
+  multiline?: boolean;
+  unit?: string;
+  options?: { value: string; label: string }[];
+  "data-type"?: string;
+  "data-datetime"?: string | null;
+};
+
+const { id, label, wide = false, multiline = false, unit, options, value, ...rest } = Astro.props;
+const attributes = rest as Record<string, unknown>;
+---
+
+<div class:list={["field-group", wide && "form-wide"]}>
+  <label for={id} class="field-label">{label}</label>
+  {
+    options ? (
+      <div class="relative">
+        <select id={id} class="field" {...attributes}>
+          {options.map((option) => (
+            <option value={option.value} selected={option.value === String(value ?? "")}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <span class="field-unit">
+          <Icon name="chevron-right" class="size-5 rotate-90" />
+        </span>
+      </div>
+    ) : multiline ? (
+      <textarea id={id} class="field" rows="3" {...attributes}>{value}</textarea>
+    ) : unit ? (
+      <div class="relative">
+        <input id={id} class="field pr-10" value={value} {...attributes} />
+        <span class="field-unit">{unit}</span>
+      </div>
+    ) : (
+      <input id={id} class="field" value={value} {...attributes} />
+    )
+  }
+</div>

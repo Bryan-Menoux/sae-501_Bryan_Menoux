@@ -1,0 +1,20 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  id: string;
+  title: string;
+}
+
+const { id, title } = Astro.props;
+---
+
+<dialog id={id} class="sheet" aria-labelledby={`${id}-heading`}>
+  <header class="sheet-header">
+    <h2 id={`${id}-heading`} class="frame-label min-w-0 text-4xl break-words outline-none md:text-5xl" tabindex="-1" autofocus>{title}</h2>
+    <div class="notch notch-on-card notch-top-end notch-around-close absolute top-0 right-0">
+      <button type="button" class="btn-cancel btn-icon" data-close-dialog aria-label="Fermer"><Icon name="x" /></button>
+    </div>
+  </header>
+  <div class="sheet-body"><slot /></div>
+</dialog>

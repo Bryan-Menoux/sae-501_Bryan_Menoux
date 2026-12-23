@@ -1,0 +1,27 @@
+---
+import Layout from "./Layout.astro";
+
+interface Props {
+  title: string;
+  exit: { href: string; label: string };
+}
+
+const { title, exit } = Astro.props;
+---
+
+<Layout title={title} showHeader={false}>
+  <main class="flex min-h-dvh flex-col bg-card text-card-foreground lg:grid lg:grid-cols-[calc(100%-var(--frame-share))_var(--frame-share)]">
+    <div class="flex flex-col gap-8 px-6 pt-6 pb-10 md:px-12 lg:min-h-dvh lg:px-10 lg:pt-10">
+      <header class="flex items-center justify-between gap-4">
+        <a href="/trips" class="link-reveal font-heading text-4xl font-black uppercase lg:text-5xl">Etavia</a>
+        <a href={exit.href} class="link-underline font-semibold">{exit.label}</a>
+      </header>
+      <div class="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center gap-8">
+        <slot />
+      </div>
+    </div>
+    <div class="flex min-h-72 flex-1 lg:sticky lg:top-0 lg:h-dvh">
+      <slot name="poster" />
+    </div>
+  </main>
+</Layout>

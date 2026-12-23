@@ -1,0 +1,27 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  page: number;
+  pageCount: number;
+  toUrl: (page: number) => string;
+  label?: string;
+}
+
+const { page, pageCount, toUrl, label = "Pages" } = Astro.props;
+const numbers = Array.from({ length: pageCount }, (_, index) => index + 1).filter((number) => number === 1 || number === pageCount || Math.abs(number - page) <= 1);
+---
+
+{
+  pageCount > 1 && (
+    <nav class="flex items-center justify-center gap-1 md:gap-2" aria-label={label}>
+      {page > 1 && <a href={toUrl(page - 1)} class="btn-outline btn-icon" aria-label="Page précédente"><Icon name="chevron-left" /></a>}
+      {numbers.map((number) => (
+        <a href={toUrl(number)} class:list={["btn-ghost btn-icon", number === page && "bg-accent"]} aria-current={number === page ? "page" : undefined}>
+          {number}
+        </a>
+      ))}
+      {page < pageCount && <a href={toUrl(page + 1)} class="btn-outline btn-icon" aria-label="Page suivante"><Icon name="chevron-right" /></a>}
+    </nav>
+  )
+}

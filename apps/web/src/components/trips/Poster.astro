@@ -1,0 +1,27 @@
+---
+import desktopRoad from "../../assets/img/road-drive-desktop.webp";
+import mobileRoad from "../../assets/img/road-drive-mobile.webp";
+
+interface Props {
+  image?: string | null;
+  class?: string;
+}
+
+const { image, class: className } = Astro.props;
+---
+
+<div class:list={["relative bg-accent", className]}>
+  <div data-banner-frame class="absolute isolate inset-(--frame-thickness) overflow-hidden rounded-(--frame-radius)">
+    {
+      image ? (
+        <img src={image} alt="" class="size-full object-cover" />
+      ) : (
+        <picture>
+          <source media="(min-width: 1024px)" srcset={desktopRoad.src} />
+          <img src={mobileRoad.src} alt="" class="size-full object-cover" />
+        </picture>
+      )
+    }
+  </div>
+  <slot />
+</div>

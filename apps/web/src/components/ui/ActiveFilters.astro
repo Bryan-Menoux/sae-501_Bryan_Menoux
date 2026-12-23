@@ -1,0 +1,29 @@
+---
+import { formatCount } from "../../lib/format";
+import { readSearch, toListAnchor } from "../../lib/lists";
+import Icon from "./Icon.astro";
+
+interface Props {
+  count: number;
+  noun: string;
+  filters?: string[];
+}
+
+const { count, noun, filters = [] } = Astro.props;
+const search = readSearch(Astro.url);
+const isActive = search !== "" || filters.some((name) => Astro.url.searchParams.has(name));
+const cleared = Object.fromEntries(["search", ...filters].map((name) => [name, ""]));
+const result = count === 0 ? "Aucun résultat" : formatCount(count, noun);
+---
+
+{
+  isActive && (
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <p role="status">{search === "" ? result : `${result} pour «\u00a0${search}\u00a0»`}</p>
+      <a href={toListAnchor(Astro.url, cleared)} class="btn-outline btn-small">
+        <Icon name="x" class="size-4" />
+        Supprimer les filtres
+      </a>
+    </div>
+  )
+}
