@@ -130,12 +130,14 @@ class AuthFrame {
 
 class AuthScreen {
   private readonly root: HTMLElement;
+  private readonly stage: HTMLElement;
   private readonly frame: AuthFrame;
   private mode: AuthMode;
   private timeline: gsap.core.Timeline | undefined;
 
   constructor(root: HTMLElement, stage: HTMLElement) {
     this.root = root;
+    this.stage = stage;
     this.mode = modeFromPath(window.location.pathname);
     this.frame = new AuthFrame(stage, this.mode);
     new ResizeObserver(() => this.onResize()).observe(stage);
@@ -179,8 +181,25 @@ class AuthScreen {
     return gsap
       .timeline({ onUpdate: render })
       .to(state, { ...cover, ...travel })
-      .call(() => this.showMode())
+      .call(() => this.switchContent())
       .to(state, { ...restingState(mode), ...travel, onComplete: () => this.focusTitle() });
+  }
+
+  private switchContent(): void {
+    const before = this.stage.offsetTop;
+    this.showMode();
+    if (!isDesktop()) {
+      this.slideStage(before - this.stage.offsetTop);
+    }
+  }
+
+  private slideStage(distance: number): void {
+    const incoming = this.root.querySelector<HTMLElement>(`[data-auth-panel="${this.mode}"]`);
+    gsap.killTweensOf([this.stage, incoming]);
+    gsap.fromTo(this.stage, { y: distance }, { y: 0, ...travel });
+    if (incoming) {
+      gsap.fromTo(incoming, { autoAlpha: 0, y: 32 }, { autoAlpha: 1, y: 0, duration: 0.5, delay: 0.2, ease: "power2.out" });
+    }
   }
 
   private settle(): void {
@@ -190,6 +209,7 @@ class AuthScreen {
   }
 
   private showMode(): void {
+    this.root.dataset.mode = this.mode;
     this.frame.setMirrored(this.mode);
     this.root.querySelectorAll<HTMLElement>("[data-auth-panel]").forEach((panel) => {
       panel.hidden = panel.dataset.authPanel !== this.mode;
