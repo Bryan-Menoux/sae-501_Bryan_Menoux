@@ -1,0 +1,46 @@
+---
+import type { Trip } from "../../lib/trips";
+import { apiBaseUrl } from "../../scripts/api-client";
+
+interface Props {
+  trip: Trip | null;
+}
+
+const { trip } = Astro.props;
+const tripUrl = `/trips/${trip?.id}`;
+const images = [
+  { name: "banner", label: trip?.bannerPath ? "Changer la bannière" : "Choisir la bannière", hint: "Paysage, 5 Mo maximum." },
+  { name: "avatar", label: trip?.avatarPath ? "Changer la photo" : "Choisir la photo", hint: "Carrée de préférence, 2 Mo maximum." },
+];
+---
+
+<div class="flex flex-col divide-y divide-border">
+  {
+    images.map((image) => (
+      <div class="flex flex-wrap items-center justify-between gap-3 py-5 first:pt-0 last:pb-0">
+        <div>
+          <input
+            id={image.name}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            aria-describedby={`${image.name}-hint`}
+            data-upload-url={`${tripUrl}/${image.name}`}
+            data-image-url={`${apiBaseUrl}${tripUrl}/${image.name}`}
+            class="peer sr-only"
+          />
+          <label for={image.name} class="btn-outline cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+            {image.label}
+          </label>
+        </div>
+        <p id={`${image.name}-hint`} class="hint">{image.hint}</p>
+        <p {...{ [`data-${image.name}-status`]: "" }} role="status" hidden class="w-full font-semibold" />
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  import { initImageUploads } from "../../scripts/image-uploads";
+
+  initImageUploads();
+</script>
