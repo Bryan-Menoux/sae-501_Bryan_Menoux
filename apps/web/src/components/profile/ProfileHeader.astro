@@ -28,30 +28,26 @@ const {
 const countryLabel = countryName ?? "Non renseigné";
 ---
 
-<header class="flex flex-col">
+<header class="relative flex flex-col">
   <div class="relative mx-5 mt-5 h-60 md:mx-7 md:h-80">
     <div data-profile-banner class="absolute inset-0 rounded-(--frame-radius) bg-accent">
-      {bannerUrl && (
-        <div data-banner-photo class="absolute inset-0 [clip-path:inset(var(--frame-thickness)_round_var(--frame-radius))]">
-          <img src={bannerUrl} alt="" class="size-full object-cover" />
-        </div>
-      )}
+      {bannerUrl && <img src={bannerUrl} alt="" class="size-full object-cover" />}
     </div>
     {editHref && (
-      <div class="absolute inset-x-0 top-6 flex justify-center gap-2 md:inset-x-auto md:top-auto md:right-8 md:bottom-8">
+      <div class="absolute right-4 bottom-4 flex gap-2 md:right-8 md:bottom-8">
         <BtnLogout />
         <a href={editHref} class="btn-cancel h-fit px-4 py-2 text-sm font-semibold hover:bg-primary hover:text-primary-foreground">Modifier le profil</a>
       </div>
     )}
   </div>
-  <div class="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 md:px-8">
-    <div class="-mt-16 flex justify-center md:-mt-20 md:justify-start">
+  <div class="mx-auto mt-6 flex w-full max-w-4xl flex-col gap-8 px-5 md:mt-0 md:px-8">
+    <div class="absolute top-5 left-5 md:static md:-mt-20 md:flex">
       <div data-banner-avatar class="relative rounded-full border-4 border-background bg-background md:ml-20 lg:ml-10 xl:ml-0">
         <Avatar src={avatarUrl} initial={initial} size="xl" />
       </div>
     </div>
 
-    <div class="flex flex-col items-center gap-3 text-center md:items-start md:text-left">
+    <div class="flex flex-col items-start gap-3">
       <h1 class="break-words font-heading text-4xl leading-none font-black uppercase md:text-6xl">
         {displayName}
       </h1>
