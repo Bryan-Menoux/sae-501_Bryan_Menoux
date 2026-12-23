@@ -1,6 +1,5 @@
 import { apiBaseUrl } from "./api-client";
 const homePath = "/";
-const loginPath = "/login";
 const networkErrorMessage = "Impossible de joindre le serveur. Réessayez.";
 const fallbackErrorMessage = "Une erreur est survenue. Réessayez.";
 
@@ -8,14 +7,14 @@ type Payload = Record<string, string>;
 type SubmitResult = { ok: true } | { ok: false; message: string };
 
 export function initLoginForm(): void {
-  bindAuthForm("login-form", "/auth/login", () => window.location.assign(homePath));
+  bindAuthForm("login-form", "/auth/login");
 }
 
 export function initRegisterForm(): void {
-  bindAuthForm("register-form", "/auth/register", () => window.location.assign(loginPath));
+  bindAuthForm("register-form", "/auth/register");
 }
 
-function bindAuthForm(formId: string, endpoint: string, onSuccess: () => void): void {
+function bindAuthForm(formId: string, endpoint: string): void {
   const form = document.getElementById(formId);
   if (!(form instanceof HTMLFormElement)) {
     return;
@@ -32,7 +31,7 @@ function bindAuthForm(formId: string, endpoint: string, onSuccess: () => void): 
     const result = await submitJson(endpoint, readPayload(form));
 
     if (result.ok) {
-      onSuccess();
+      window.location.assign(homePath);
       return;
     }
     setErrorMessage(form, result.message);
