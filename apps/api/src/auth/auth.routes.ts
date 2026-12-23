@@ -58,10 +58,9 @@ export const authRoutes: FastifyPluginAsyncTypebox<AuthRoutesOptions> = async (a
           email: request.body.email,
           passwordHash: await hashPassword(password),
         });
-        return reply.code(201).send({
-          message: 'Compte créé. Vous pouvez vous connecter.',
-          user,
-        });
+        await request.session.regenerate();
+        request.session.userId = user.id;
+        return reply.code(201).send({ message: 'Compte créé.', user });
       } catch (error) {
         if (error instanceof EmailAlreadyUsedError) {
           return reply.code(409).send({ error: 'Cet email est déjà utilisé.' });
