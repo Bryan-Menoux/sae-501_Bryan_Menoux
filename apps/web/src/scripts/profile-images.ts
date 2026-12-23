@@ -1,16 +1,21 @@
 import { apiBaseUrl, isErrorBody } from "./api-client";
 
-const avatarPath = "/profile/avatar";
 const loginPath = "/login";
 const networkErrorMessage = "Impossible de joindre le serveur. Réessayez.";
-const fallbackErrorMessage = "Impossible d’envoyer la photo. Réessayez.";
+const fallbackErrorMessage = "Impossible d’envoyer l’image. Réessayez.";
 const unauthorizedStatus = 401;
-const uploadedMessage = "Photo mise à jour.";
+const uploadedMessage = "Image mise à jour.";
+const imageNames = ["avatar", "banner"] as const;
 
+type ImageName = (typeof imageNames)[number];
 type UploadResult = { ok: true } | { ok: false; status: number; message: string };
 
-export function initProfileAvatar(): void {
-  const input = document.getElementById("avatar");
+export function initProfileImages(): void {
+  imageNames.forEach(initImageUpload);
+}
+
+function initImageUpload(name: ImageName): void {
+  const input = document.getElementById(name);
   if (!(input instanceof HTMLInputElement)) {
     return;
   }
@@ -22,29 +27,29 @@ export function initProfileAvatar(): void {
     }
 
     input.disabled = true;
-    setStatus(undefined);
-    const result = await uploadAvatar(file);
+    setStatus(name, undefined);
+    const result = await uploadImage(name, file);
     input.disabled = false;
     input.value = "";
 
     if (result.ok) {
-      showAvatar(`${apiBaseUrl}/profile/${input.dataset.userId ?? ""}/avatar?v=${Date.now()}`);
-      setStatus(uploadedMessage);
+      showImage(name, `${apiBaseUrl}/profile/${input.dataset.userId ?? ""}/${name}?v=${Date.now()}`);
+      setStatus(name, uploadedMessage);
       return;
     }
     if (result.status === unauthorizedStatus) {
       window.location.assign(loginPath);
       return;
     }
-    setStatus(result.message);
+    setStatus(name, result.message);
   });
 }
 
-async function uploadAvatar(file: File): Promise<UploadResult> {
+async function uploadImage(name: ImageName, file: File): Promise<UploadResult> {
   const body = new FormData();
-  body.append("avatar", file);
+  body.append(name, file);
   try {
-    const response = await fetch(`${apiBaseUrl}${avatarPath}`, {
+    const response = await fetch(`${apiBaseUrl}/profile/${name}`, {
       method: "PUT",
       credentials: "include",
       body,
@@ -59,8 +64,8 @@ async function uploadAvatar(file: File): Promise<UploadResult> {
   }
 }
 
-function showAvatar(url: string): void {
-  document.querySelectorAll<HTMLElement>("[data-avatar-frame]").forEach((frame) => {
+function showImage(name: ImageName, url: string): void {
+  document.querySelectorAll<HTMLElement>(`[data-${name}-frame]`).forEach((frame) => {
     const image = document.createElement("img");
     image.src = url;
     image.alt = "";
@@ -69,8 +74,8 @@ function showAvatar(url: string): void {
   });
 }
 
-function setStatus(message: string | undefined): void {
-  const status = document.querySelector<HTMLElement>("[data-avatar-status]");
+function setStatus(name: ImageName, message: string | undefined): void {
+  const status = document.querySelector<HTMLElement>(`[data-${name}-status]`);
   if (status) {
     status.textContent = message ?? "";
     status.hidden = message === undefined;

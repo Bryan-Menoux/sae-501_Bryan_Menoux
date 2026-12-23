@@ -9,6 +9,7 @@ export type ProfileView = {
     bio: string | null;
     homeCountry: string | null;
     hasAvatar: boolean;
+    hasBanner: boolean;
   };
   preferences: {
     options: { id: string; category: string; label: string }[];
@@ -31,6 +32,7 @@ export type PublicProfileView = {
     bio: string | null;
     homeCountry: string | null;
     hasAvatar: boolean;
+    hasBanner: boolean;
   };
   preferences: { id: string; category: string; label: string }[];
 };
@@ -47,6 +49,7 @@ export async function findProfile(database: Database, userId: string): Promise<P
         bio: true,
         homeCountry: true,
         avatar: { select: { userId: true } },
+        banner: { select: { userId: true } },
         preferences: { select: { preferenceId: true } },
       },
     }),
@@ -67,6 +70,7 @@ export async function findProfile(database: Database, userId: string): Promise<P
       bio: user.bio,
       homeCountry: user.homeCountry,
       hasAvatar: user.avatar !== null,
+      hasBanner: user.banner !== null,
     },
     preferences: {
       options,
@@ -85,6 +89,7 @@ export async function findPublicProfile(database: Database, userId: string): Pro
       bio: true,
       homeCountry: true,
       avatar: { select: { userId: true } },
+        banner: { select: { userId: true } },
       preferences: {
         select: { preference: { select: { id: true, category: true, label: true } } },
       },
@@ -104,6 +109,7 @@ export async function findPublicProfile(database: Database, userId: string): Pro
       bio: user.bio,
       homeCountry: user.homeCountry?.trim() ?? null,
       hasAvatar: user.avatar !== null,
+      hasBanner: user.banner !== null,
     },
     preferences,
   };
