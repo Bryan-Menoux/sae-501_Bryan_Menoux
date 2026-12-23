@@ -1,0 +1,61 @@
+@layer components {
+    .field-group {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .field-label {
+        font-weight: 600;
+        color: var(--foreground);
+    }
+
+    .field {
+        width: 100%;
+        height: 3rem;
+        padding-inline: 1rem;
+        border: 1px solid var(--input);
+        border-radius: var(--radius-lg);
+        background-color: var(--background);
+        color: var(--foreground);
+        font-size: 1rem;
+    }
+
+    select.field {
+        padding-inline-end: 3rem;
+        appearance: none;
+        text-overflow: ellipsis;
+    }
+
+    .field-unit {
+        position: absolute;
+        inset-block: 0;
+        right: 1rem;
+        display: flex;
+        align-items: center;
+        color: var(--muted-foreground);
+        font-weight: 600;
+        pointer-events: none;
+    }
+
+    textarea.field {
+        height: auto;
+        padding-block: 0.75rem;
+        resize: vertical;
+    }
+
+    .field:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 0;
+    }
+
+    .hint {
+        font-size: 0.875rem;
+        color: var(--muted-foreground);
+    }
+
+    fieldset {
+        min-width: 0;
+    }
+}
