@@ -5,9 +5,10 @@ import Icon from "./Icon.astro";
 interface Props {
   label: string;
   placeholder: string;
+  isCompact?: boolean;
 }
 
-const { label, placeholder } = Astro.props;
+const { label, placeholder, isCompact = false } = Astro.props;
 const search = readSearch(Astro.url);
 const keptParams = [...Astro.url.searchParams].filter(([name]) => name !== "search" && name !== "page");
 ---
@@ -17,6 +18,6 @@ const keptParams = [...Astro.url.searchParams].filter(([name]) => name !== "sear
   <input type="search" name="search" value={search} class="field min-w-0 bg-card" placeholder={placeholder} aria-label={label} maxlength="150" />
   <button type="submit" class="btn-outline gap-2 px-4!">
     <Icon name="search" />
-    <span class="max-md:sr-only">Rechercher</span>
+    <span class={isCompact ? "sr-only" : "max-md:sr-only"}>Rechercher</span>
   </button>
 </form>

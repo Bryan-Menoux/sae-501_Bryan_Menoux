@@ -1,5 +1,5 @@
 ---
-import type { Member, Stop, Task } from "../../lib/trips";
+import type { Member, Stop, Task, TaskMode } from "../../lib/trips";
 import Field from "./Field.astro";
 
 interface Props {
@@ -10,31 +10,50 @@ interface Props {
 }
 
 const { prefix, members, stops, task } = Astro.props;
+const mode = task?.mode ?? "GROUP";
+const modes: { value: TaskMode; label: string; hint: string }[] = [
+  { value: "GROUP", label: "Une fois pour le groupe", hint: "Réserver l’hôtel : dès qu’une personne coche, c’est fait pour tous." },
+  { value: "EACH", label: "Chacun de son côté", hint: "Vérifier son passeport : chaque personne coche pour elle." },
+  { value: "PRIVATE", label: "Moi seul", hint: "Personne d’autre ne voit cette tâche." },
+];
+const choosableModes = task ? modes.filter((option) => option.value !== "PRIVATE") : modes;
 const stopOptions = [{ value: "", label: "Tout le voyage" }, ...stops.map((stop) => ({ value: stop.id, label: stop.name }))];
 ---
 
 <Field id={`${prefix}-title`} name="title" label="Tâche" required maxlength="200" pattern=".*\S.*" value={task?.title} wide />
 {stops.length > 0 && <Field id={`${prefix}-stop`} name="stopId" label="Étape concernée" data-type="nullable" options={stopOptions} value={task?.stopId ?? ""} wide />}
 {
-  !task?.isPrivate && members.length > 1 && (
-    <fieldset class="form-wide">
-      <legend class="field-label mb-3">Qui s’en occupe ?</legend>
-      <div class="choices choices-slide">
-        {members.map((member) => (
-          <label class="choice">
-            <input type="checkbox" name="assigneeIds" value={member.userId} data-type="array" checked={task?.assigneeIds.includes(member.userId)} />
-            {member.displayName}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  )
-}
-{
-  !task && (
-    <label class="form-wide flex min-h-11 items-center gap-3">
-      <input type="checkbox" name="isPrivate" data-type="boolean" class="size-5 accent-primary" />
-      Visible par moi seul
-    </label>
+  mode !== "PRIVATE" && (
+    <div class="form-wide group flex flex-col gap-6">
+      <fieldset>
+        <legend class="field-label mb-3">Comment la faire ?</legend>
+        <div class="flex flex-col gap-4">
+          {choosableModes.map((option) => (
+            <label class="flex items-start gap-3">
+              <input type="radio" name="mode" value={option.value} class="mt-0.5 size-5 shrink-0 accent-primary" checked={option.value === mode} />
+              <span>
+                {option.label}
+                <span class="hint block">{option.hint}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {members.length > 1 && (
+        <fieldset class="group-has-[[value=PRIVATE]:checked]:hidden">
+          <legend class="field-label mb-3">Pour qui ?</legend>
+          <div class="choices choices-slide">
+            {members.map((member) => (
+              <label class="choice">
+                <input type="checkbox" name="assigneeIds" value={member.userId} data-type="array" checked={task?.assigneeIds.includes(member.userId)} />
+                {member.displayName}
+              </label>
+            ))}
+          </div>
+          <p class="hint group-has-[[value=EACH]:checked]:hidden">Sans choix, quelqu’un pourra la prendre plus tard.</p>
+          <p class="hint hidden group-has-[[value=EACH]:checked]:block">Sans choix, tout le monde est concerné.</p>
+        </fieldset>
+      )}
+    </div>
   )
 }

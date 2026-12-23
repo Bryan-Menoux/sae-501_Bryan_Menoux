@@ -1,5 +1,6 @@
 ---
 import StopFields from "../../../components/trips/StopFields.astro";
+import StopPlaces from "../../../components/trips/StopPlaces.astro";
 import TransportFields from "../../../components/trips/TransportFields.astro";
 import FormError from "../../../components/auth/FormError.astro";
 import SubmitButton from "../../../components/auth/SubmitButton.astro";
@@ -10,6 +11,7 @@ import Pagination from "../../../components/ui/Pagination.astro";
 import TripLayout from "../../../layouts/TripLayout.astro";
 import { formatCount, formatMoment, formatPeriod, transportLabels } from "../../../lib/format";
 import { readPage } from "../../../lib/lists";
+import { listStopPlaces } from "../../../lib/stop-places";
 import { canOrganize, findStopPage, findTrip, paginateStops, requireFromApi, toItineraryUrl, toMapPoints, type Itinerary } from "../../../lib/trips";
 
 const urgentDays = 14;
@@ -35,16 +37,14 @@ const missing = [
 ].filter(Boolean);
 const daysLeft = trip.departureAt ? (Date.parse(trip.departureAt) - Date.now()) / 86_400_000 : Infinity;
 const urgent = daysLeft <= urgentDays;
-const describeContent = (activityCount: number, accommodationCount: number) =>
-  [activityCount > 0 && formatCount(activityCount, "activité"), accommodationCount > 0 && formatCount(accommodationCount, "hébergement")].filter(Boolean).join(", ");
 ---
 
-<TripLayout trip={trip} section="">
+<TripLayout trip={trip} section="" isEdgeToEdge>
   {trip.description && <p class="max-w-prose whitespace-pre-line">{trip.description}</p>}
-  <div class="split">
-    <div class="map-frame lg:sticky lg:top-28 lg:order-last" data-trip-map data-points={JSON.stringify(toMapPoints(stops))}></div>
+  <div class="split split-map">
+    <div class="map-frame map-frame-large lg:order-last" data-trip-map data-points={JSON.stringify(toMapPoints(stops, tripUrl))}></div>
 
-    <section id="etapes" class="pane scroll-mt-24 lg:scroll-mt-28" aria-labelledby="stops-title">
+    <section id="etapes" class="pane scroll-mt-24 lg:scroll-mt-28 lg:pb-16" aria-labelledby="stops-title">
       <header class="pane-header">
         <h2 id="stops-title" class="panel-title">{stops.length === 0 ? "Itinéraire" : formatCount(stops.length, "étape")}</h2>
         {editable && stops.length > 1 && <button type="button" class="btn-outline btn-small" data-open-dialog="reorder">Réorganiser</button>}
@@ -57,17 +57,22 @@ const describeContent = (activityCount: number, accommodationCount: number) =>
         {
           shown.map(({ stop, next, segment, transports }, index) => (
             <li>
-              <a href={`${tripUrl}/stops/${stop.id}`} class="link-card flex min-w-0 items-center gap-4 rounded-xl p-4">
-                <span class="map-number size-11 shrink-0 font-heading text-xl">{start + index + 1}</span>
-                <span class="flex min-w-0 flex-1 flex-col gap-1">
-                  <span class="panel-title break-words">{stop.name}</span>
-                  <span class="hint">{formatPeriod(stop.arrivalAt, stop.departureAt) ?? "Dates à préciser"}</span>
-                  <span class="text-sm font-semibold empty:hidden">{describeContent(stop.activities.length, stop.accommodations.length)}</span>
-                </span>
-                <Icon name="chevron-right" />
-              </a>
+              <div class="panel gap-0 p-0">
+                <div class="flex items-center gap-2 p-2">
+                  <button type="button" class="map-target flex min-w-0 flex-1 items-center gap-4" data-map-focus={stop.id} aria-pressed="false">
+                    <span class="map-number size-11 shrink-0 font-heading text-xl">{start + index + 1}</span>
+                    <span class="flex min-w-0 flex-col gap-1">
+                      <span class="sr-only">Voir sur la carte : </span>
+                      <span class="panel-title text-3xl leading-none break-words">{stop.name}</span>
+                      <span class="text-sm font-medium">{formatPeriod(stop.arrivalAt, stop.departureAt) ?? "Dates à préciser"}</span>
+                    </span>
+                  </button>
+                  <a href={`${tripUrl}/stops/${stop.id}`} class="btn-outline btn-small mr-2 shrink-0" aria-label={`Ouvrir ${stop.name}`}>Ouvrir</a>
+                </div>
+                {listStopPlaces(stop).map((group) => <StopPlaces group={group} stopUrl={`${tripUrl}/stops/${stop.id}`} />)}
+              </div>
               {next && (
-                <div class="ml-9 flex min-h-14 flex-col items-start justify-center gap-2 border-l-2 border-dashed border-primary py-3 pl-6">
+                <div class="ml-10 flex flex-col items-start gap-5 border-l-2 border-dashed border-primary py-8 pl-6">
                   {transports.map((transport) => (
                     <button type="button" class="text-left" disabled={!editable} data-open-dialog={`transport-${transport.id}`}>
                       <span class="chip">{transportLabels[transport.transportMode]}</span>

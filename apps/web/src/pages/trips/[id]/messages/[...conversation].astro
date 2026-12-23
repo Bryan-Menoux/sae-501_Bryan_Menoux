@@ -36,10 +36,10 @@ const name = conversation.name ?? deletedAccountName;
 const infoUrl = isGroup ? `${tripUrl}/group` : conversation.name === null ? undefined : `/profile/${key}`;
 ---
 
-<TripLayout trip={trip} section="messages" heading="Messages" fullScreenOnMobile={isOpened}>
+<TripLayout trip={trip} section="messages" heading="Messages" fullScreenOnMobile={isOpened} isEdgeToEdge>
   <div
     id="discussion"
-    class="lg:grid lg:h-[calc(100dvh-9rem)] lg:min-h-112 lg:scroll-mt-28 lg:grid-cols-[20rem_minmax(0,1fr)] lg:overflow-hidden lg:rounded-xl lg:border lg:bg-card lg:shadow-card"
+    class="lg:-mx-(--page-gutter) lg:grid lg:h-[calc(100dvh-var(--header-height))] lg:min-h-112 lg:scroll-mt-(--header-height) lg:grid-cols-[var(--side-width)_minmax(0,1fr)] lg:overflow-hidden lg:border-t lg:bg-card"
     data-chat
     data-trip-url={tripUrl}
     data-conversation-key={key}

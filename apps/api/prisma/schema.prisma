@@ -28,6 +28,7 @@ model User {
   createdTasks        Task[]               @relation("TaskCreator")
   privateTasks        Task[]               @relation("PrivateTaskOwner")
   taskAssignments     TaskAssignee[]
+  taskCompletions     TaskCompletion[]
   personalBudgets     PersonalBudget[]
   sharedBudgetShares  SharedBudgetShare[]
   rentalProposals     RentalProposal[]     @relation("RentalProposalAuthor")
@@ -39,6 +40,10 @@ model UserAvatar {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   content   Bytes    @db.ByteA
   mimeType  String   @map("mime_type")
+  original  Bytes?   @db.ByteA
+  cropX     Float?   @map("crop_x")
+  cropY     Float?   @map("crop_y")
+  cropZoom  Float?   @map("crop_zoom")
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
 }
 
@@ -47,6 +52,10 @@ model UserBanner {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   content   Bytes    @db.ByteA
   mimeType  String   @map("mime_type")
+  original  Bytes?   @db.ByteA
+  cropX     Float?   @map("crop_x")
+  cropY     Float?   @map("crop_y")
+  cropZoom  Float?   @map("crop_zoom")
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
 }
 
@@ -156,6 +165,10 @@ model TripAvatar {
   trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
   content   Bytes    @db.ByteA
   mimeType  String   @map("mime_type")
+  original  Bytes?   @db.ByteA
+  cropX     Float?   @map("crop_x")
+  cropY     Float?   @map("crop_y")
+  cropZoom  Float?   @map("crop_zoom")
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
 }
 
@@ -164,6 +177,10 @@ model TripBanner {
   trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
   content   Bytes    @db.ByteA
   mimeType  String   @map("mime_type")
+  original  Bytes?   @db.ByteA
+  cropX     Float?   @map("crop_x")
+  cropY     Float?   @map("crop_y")
+  cropZoom  Float?   @map("crop_zoom")
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
 }
 
@@ -211,24 +228,37 @@ model Message {
 }
 
 model Task {
-  id             String         @id @default(uuid())
-  tripId         String         @map("trip_id")
-  trip           Trip           @relation(fields: [tripId], references: [id], onDelete: Cascade)
-  stopId         String?        @map("stop_id")
-  stop           TripStop?      @relation(fields: [stopId], references: [id], onDelete: SetNull)
-  creatorId      String?        @map("creator_id")
-  creator        User?          @relation("TaskCreator", fields: [creatorId], references: [id], onDelete: SetNull)
-  privateOwnerId String?        @map("private_owner_id")
-  privateOwner   User?          @relation("PrivateTaskOwner", fields: [privateOwnerId], references: [id], onDelete: Cascade)
+  id             String           @id @default(uuid())
+  tripId         String           @map("trip_id")
+  trip           Trip             @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  stopId         String?          @map("stop_id")
+  stop           TripStop?        @relation(fields: [stopId], references: [id], onDelete: SetNull)
+  creatorId      String?          @map("creator_id")
+  creator        User?            @relation("TaskCreator", fields: [creatorId], references: [id], onDelete: SetNull)
+  privateOwnerId String?          @map("private_owner_id")
+  privateOwner   User?            @relation("PrivateTaskOwner", fields: [privateOwnerId], references: [id], onDelete: Cascade)
   title          String
-  isDone         Boolean        @default(false) @map("is_done")
-  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz()
+  isDone         Boolean          @default(false) @map("is_done")
+  isPerPerson    Boolean          @default(false) @map("is_per_person")
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt      DateTime         @default(now()) @map("updated_at") @db.Timestamptz()
   assignees      TaskAssignee[]
+  completions    TaskCompletion[]
 
   @@index([tripId])
 }
 
 model TaskAssignee {
+  id     String @id @default(uuid())
+  taskId String @map("task_id")
+  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, userId])
+}
+
+model TaskCompletion {
   id     String @id @default(uuid())
   taskId String @map("task_id")
   task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
@@ -415,7 +445,10 @@ model EquipmentSuggestion {
   description         String?                   @db.Text
   recommendedSolution String?                   @map("recommended_solution") @db.Text
   location            String?
-  pricePerPersonEur   Decimal?                  @map("price_per_person_eur") @db.Decimal(12, 2)
+  priceEur            Decimal?                  @map("price_per_person_eur") @db.Decimal(12, 2)
+  isForGroup          Boolean                   @default(false) @map("is_for_group")
+  createdAt           DateTime                  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt           DateTime                  @default(now()) @map("updated_at") @db.Timestamptz()
   stops               EquipmentSuggestionStop[]
   personalItems       PersonalEquipmentItem[]
   validatedRentals    RentalProposal[]          @relation("ValidatedSuggestion")
@@ -443,6 +476,8 @@ model PersonalEquipmentItem {
   actualEur         Decimal?             @map("actual_eur") @db.Decimal(12, 2)
   suggestionRemoved Boolean              @default(false) @map("suggestion_removed")
   keptPriceEur      Decimal?             @map("kept_price_eur") @db.Decimal(12, 2)
+  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt         DateTime             @default(now()) @map("updated_at") @db.Timestamptz()
   budgetItems       PersonalBudgetItem[]
 
   @@unique([budgetId, suggestionId])
@@ -463,6 +498,7 @@ model RentalProposal {
   validatedSuggestionId String?              @map("validated_suggestion_id")
   validatedSuggestion   EquipmentSuggestion? @relation("ValidatedSuggestion", fields: [validatedSuggestionId], references: [id], onDelete: SetNull)
   createdAt             DateTime             @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt             DateTime             @default(now()) @map("updated_at") @db.Timestamptz()
 
   @@index([tripId])
 }

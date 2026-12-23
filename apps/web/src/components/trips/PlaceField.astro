@@ -1,4 +1,6 @@
 ---
+import type { MapPoint, Place } from "../../lib/trips";
+
 interface Props {
   id: string;
   name: string;
@@ -6,12 +8,14 @@ interface Props {
   value?: string | null;
   latitude?: number;
   longitude?: number;
+  kind?: MapPoint["kind"];
+  near?: Place;
 }
 
-const { id, name, label, value, latitude, longitude } = Astro.props;
+const { id, name, label, value, latitude, longitude, kind, near } = Astro.props;
 ---
 
-<div class="field-group form-wide" data-place>
+<div class="field-group form-wide" data-place data-kind={kind} data-near-latitude={near?.latitude} data-near-longitude={near?.longitude}>
   <label for={id} class="field-label">{label}</label>
   <div class="relative">
     <input

@@ -34,7 +34,7 @@ export type TripSummary = {
 
 export type TripPage = { trips: TripSummary[]; page: number; pageCount: number; total: number };
 
-const tripsPerPage = 10;
+const tripsPerPage = 12;
 
 const tripFields = {
   id: true,

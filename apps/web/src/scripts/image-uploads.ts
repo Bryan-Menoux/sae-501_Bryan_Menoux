@@ -1,15 +1,15 @@
-import { apiBaseUrl, isErrorBody } from "./api-client";
-import { findImageCropper, type ImageCropper, type ImageName } from "./image-cropper";
+import { callApi, setBusy, type ApiResult } from "./api-forms";
+import { apiBaseUrl } from "./api-client";
+import { findImageCropper, type Crop, type ImageCropper, type ImageName } from "./image-cropper";
 
-const loginPath = "/login";
-const networkErrorMessage = "Impossible de joindre le serveur. Réessayez.";
-const fallbackErrorMessage = "Impossible d’envoyer l’image. Réessayez.";
-const unauthorizedStatus = 401;
 const unreadableImageMessage = "Impossible d’ouvrir cette image. Choisissez un fichier JPEG, PNG ou WebP.";
 const uploadedMessage = "Image mise à jour.";
 const imageNames: ImageName[] = ["avatar", "banner"];
-
-type UploadResult = { ok: true } | { ok: false; status: number; message: string };
+const centeredCrop: Crop = { x: 0.5, y: 0.5, zoom: 1 };
+const uploadMaxBytes = 10 * 1024 * 1024;
+const reducedMaxSide = 3000;
+const reducedType = "image/jpeg";
+const reducedQuality = 0.9;
 
 export function initImageUploads(): void {
   const cropper = findImageCropper();
@@ -20,58 +20,84 @@ export function initImageUploads(): void {
 
 function initImageUpload(name: ImageName, cropper: ImageCropper): void {
   const input = document.getElementById(name);
-  if (!(input instanceof HTMLInputElement)) {
+  const recropButton = document.querySelector<HTMLButtonElement>(`[data-recrop="${name}"]`);
+  if (!(input instanceof HTMLInputElement) || !recropButton) {
     return;
   }
+  const { uploadUrl = "", imageUrl = "" } = input.dataset;
 
   input.addEventListener("change", async () => {
     const file = input.files?.[0];
     if (!file) {
       return;
     }
-
-    setStatus(name, undefined);
-    const image = await cropper.crop(file, name).catch(() => undefined);
-    input.value = "";
-    if (!image) {
-      setStatus(name, image === undefined ? unreadableImageMessage : undefined);
-      return;
-    }
-
     input.disabled = true;
-    const result = await uploadImage(input.dataset.uploadUrl ?? "", name, image);
+    await uploadImage(file, name, uploadUrl, imageUrl, cropper);
+    input.value = "";
     input.disabled = false;
-
-    if (result.ok) {
-      showImage(name, `${input.dataset.imageUrl}?v=${Date.now()}`);
-      setStatus(name, uploadedMessage);
-      return;
-    }
-    if (result.status === unauthorizedStatus) {
-      window.location.assign(loginPath);
-      return;
-    }
-    setStatus(name, result.message);
+    recropButton.hidden = document.querySelector(`[data-${name}-frame] img`) === null;
+  });
+  recropButton.addEventListener("click", async () => {
+    setBusy(recropButton, true);
+    await recropImage(name, uploadUrl, imageUrl, cropper);
+    setBusy(recropButton, false);
   });
 }
 
-async function uploadImage(path: string, name: ImageName, image: Blob): Promise<UploadResult> {
-  const body = new FormData();
-  body.append(name, image, name);
-  try {
-    const response = await fetch(`${apiBaseUrl}${path}`, {
-      method: "PUT",
-      credentials: "include",
-      body,
-    });
-    if (response.ok) {
-      return { ok: true };
-    }
-    const data: unknown = await response.json().catch(() => undefined);
-    return { ok: false, status: response.status, message: isErrorBody(data) ? data.error : fallbackErrorMessage };
-  } catch {
-    return { ok: false, status: 0, message: networkErrorMessage };
+async function uploadImage(file: File, name: ImageName, uploadUrl: string, imageUrl: string, cropper: ImageCropper): Promise<void> {
+  const localUrl = URL.createObjectURL(file);
+  const crop = await chooseCrop(cropper, name, localUrl, centeredCrop);
+  URL.revokeObjectURL(localUrl);
+  if (!crop) {
+    return;
   }
+  const body = new FormData();
+  body.append(name, await reduceImage(file), name);
+  const query = new URLSearchParams(Object.entries(crop).map(([key, value]) => [key, String(value)]));
+  showResult(await callApi(`${uploadUrl}?${query}`, "PUT", body), name, imageUrl);
+}
+
+async function recropImage(name: ImageName, uploadUrl: string, imageUrl: string, cropper: ImageCropper): Promise<void> {
+  const current = await callApi<Crop>(`${uploadUrl}/crop`, "GET");
+  if (!current.ok) {
+    setStatus(name, current.message);
+    return;
+  }
+  const crop = await chooseCrop(cropper, name, `${apiBaseUrl}${uploadUrl}/original`, current.data);
+  if (crop) {
+    showResult(await callApi(uploadUrl, "PATCH", crop), name, imageUrl);
+  }
+}
+
+async function chooseCrop(cropper: ImageCropper, name: ImageName, url: string, crop: Crop): Promise<Crop | null> {
+  setStatus(name, undefined);
+  try {
+    return await cropper.choose(url, name, crop);
+  } catch {
+    setStatus(name, unreadableImageMessage);
+    return null;
+  }
+}
+
+async function reduceImage(file: File): Promise<Blob> {
+  if (file.size <= uploadMaxBytes) {
+    return file;
+  }
+  const image = await createImageBitmap(file);
+  const scale = Math.min(1, reducedMaxSide / Math.max(image.width, image.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(image.width * scale);
+  canvas.height = Math.round(image.height * scale);
+  canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
+  image.close();
+  return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob ?? file), reducedType, reducedQuality));
+}
+
+function showResult(result: ApiResult, name: ImageName, imageUrl: string): void {
+  if (result.ok) {
+    showImage(name, `${imageUrl}?v=${Date.now()}`);
+  }
+  setStatus(name, result.ok ? uploadedMessage : result.message);
 }
 
 function showImage(name: ImageName, url: string): void {

@@ -120,6 +120,43 @@
         scrollbar-width: thin;
     }
 
+    .filter-option {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-height: 2.75rem;
+        margin-inline: -0.5rem;
+        padding-inline: 0.5rem;
+        border-radius: var(--radius-md);
+    }
+
+    .filter-option:hover {
+        background-color: var(--secondary);
+    }
+
+    .filter-option::before {
+        width: 1.25rem;
+        height: 1.25rem;
+        flex-shrink: 0;
+        border: 2px solid var(--primary);
+        border-radius: 9999px;
+        content: "";
+    }
+
+    .filter-option[aria-current] {
+        font-weight: 700;
+    }
+
+    .filter-option[aria-current]::before {
+        border-width: 6px;
+    }
+
+    .filter-count {
+        color: var(--muted-foreground);
+        font-size: 0.875rem;
+        font-variant-numeric: tabular-nums;
+    }
+
     .choices-slide .choice {
         flex-shrink: 0;
         white-space: nowrap;

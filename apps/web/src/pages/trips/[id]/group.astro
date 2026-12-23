@@ -38,13 +38,13 @@ const canManage = (member: Member) => member.userId !== user.id && member.role !
 ---
 
 <TripLayout trip={trip} section="group" heading="Groupe">
-  <div class:list={[editable && "split"]}>
+  <div class:list={[editable && "split split-end"]}>
     <section class="pane" aria-labelledby="members-title">
       <h2 id="members-title" class="panel-title">{formatCount(members.length, "membre")}</h2>
-      <ul>
+      <ul class="item-grid">
         {
           members.map((member) => (
-            <li class="panel-row">
+            <li class="item-card items-center">
               <a href={`/profile/${member.userId}`} class="group flex min-w-0 flex-1 items-center gap-4">
                 <PersonPhoto name={member.displayName} photoPath={member.hasAvatar ? `/profile/${member.userId}/avatar` : null} class="size-14 text-2xl" />
                 <span class="min-w-0 font-semibold break-words">

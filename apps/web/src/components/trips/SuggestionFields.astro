@@ -1,6 +1,7 @@
 ---
 import type { Stop, Suggestion } from "../../lib/trips";
 import Field from "./Field.astro";
+import GroupObjectField from "./GroupObjectField.astro";
 
 interface Props {
   prefix: string;
@@ -12,7 +13,8 @@ const { prefix, stops, suggestion } = Astro.props;
 ---
 
 <Field id={`${prefix}-name`} name="name" label="Objet" required maxlength="150" pattern=".*\S.*" value={suggestion?.name} wide />
-<Field id={`${prefix}-price`} name="pricePerPersonEur" label="Prix par personne" unit="€" type="number" inputmode="decimal" min="0" step="0.01" data-type="number" value={suggestion?.pricePerPersonEur ?? ""} />
+<GroupObjectField isForGroup={suggestion?.isForGroup} hint={suggestion && "Changer ce réglage remet les choix de chacun à zéro."} />
+<Field id={`${prefix}-price`} name="priceEur" label="Prix de l’objet" unit="€" type="number" inputmode="decimal" min="0" step="0.01" data-type="number" value={suggestion?.priceEur ?? ""} />
 <Field id={`${prefix}-location`} name="location" label="Où l’acheter ou le louer" maxlength="150" data-type="nullable" value={suggestion?.location} />
 <Field id={`${prefix}-solution`} name="recommendedSolution" label="Solution conseillée" maxlength="2000" data-type="nullable" value={suggestion?.recommendedSolution} wide />
 <Field id={`${prefix}-description`} name="description" label="Précisions" multiline maxlength="2000" data-type="nullable" value={suggestion?.description ?? ""} wide />

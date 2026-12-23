@@ -34,7 +34,7 @@ const pageTitle = profile ? `${profile.user.displayName} · Etavia` : "Profil in
   <main class="flex flex-col gap-12 pb-16">
     {
       profile === null ? (
-        <section class="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 py-12 md:px-8">
+        <section class="page flex flex-col gap-4 py-12">
           <h1 class="font-heading text-4xl leading-none font-black uppercase">Profil introuvable</h1>
           <p class="text-muted-foreground">Ce profil n’existe pas ou n’est plus disponible.</p>
           <a href="/" class="link-underline w-fit font-semibold text-foreground">Retour à l’accueil</a>
@@ -52,7 +52,7 @@ const pageTitle = profile ? `${profile.user.displayName} · Etavia` : "Profil in
             preferenceCount={options.length}
             editHref={isOwnProfile ? "/profile/edit" : null}
           />
-          <section class="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 md:px-8">
+          <section class="page flex flex-col gap-6">
             <h2 class="font-heading text-2xl font-black uppercase">Préférences de voyage</h2>
             {
               options.length === 0 ? (

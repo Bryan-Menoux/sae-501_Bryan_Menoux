@@ -1,5 +1,8 @@
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import bedIcon from "../assets/svg/bed.svg?raw";
+import ticketIcon from "../assets/svg/ticket.svg?raw";
+import type { MapPoint } from "../lib/trips";
 
 const searchUrl = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=fr&q=";
 const suggestUrl = "https://photon.komoot.io/api/?limit=12&lang=fr&q=";
@@ -7,6 +10,9 @@ const reverseUrl = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&zo
 const tileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const attribution = "© OpenStreetMap";
 const defaultCenter: L.LatLngTuple = [46.6, 2.4];
+const nearbyZoom = 13;
+const badgeSize = 28;
+const badgeIcons = { activity: ticketIcon, accommodation: bedIcon };
 const coordinateDigits = 6;
 const typingDelay = 300;
 const minimumQueryLength = 3;
@@ -60,8 +66,16 @@ async function searchPlaces(text: string, signal: AbortSignal): Promise<Place[]>
 
 export function createMap(element: HTMLElement): L.Map {
   const map = L.map(element).setView(defaultCenter, 5);
-  L.tileLayer(tileUrl, { attribution, maxZoom: 19 }).addTo(map);
+  L.tileLayer(tileUrl, { attribution, maxZoom: 19, updateWhenZooming: false }).addTo(map);
   return map;
+}
+
+export function createPlacePin(position: L.LatLngTuple, kind: MapPoint["kind"], title = ""): L.Marker | L.CircleMarker {
+  if (kind === "stop") {
+    return L.circleMarker(position, { radius: 10, className: "map-pin" });
+  }
+  const html = `<span class="map-badge" data-kind="${kind}">${badgeIcons[kind]}</span>`;
+  return L.marker(position, { title, icon: L.divIcon({ className: "", html, iconSize: [badgeSize, badgeSize] }) });
 }
 
 export function initPlacePickers(pageMap?: L.Map): void {
@@ -70,7 +84,7 @@ export function initPlacePickers(pageMap?: L.Map): void {
 
 class PlacePicker {
   private map: L.Map | undefined;
-  private marker: L.CircleMarker | undefined;
+  private marker: L.Marker | L.CircleMarker | undefined;
   private places: Place[] = [];
   private activeIndex = -1;
   private timer: number | undefined;
@@ -106,6 +120,11 @@ class PlacePicker {
       throw new Error(`Élément manquant : ${selector}`);
     }
     return element;
+  }
+
+  private get kind(): MapPoint["kind"] {
+    const { kind } = this.field.dataset;
+    return kind === "activity" || kind === "accommodation" ? kind : "stop";
   }
 
   private get query(): HTMLInputElement {
@@ -238,7 +257,7 @@ class PlacePicker {
       return;
     }
     this.marker?.remove();
-    this.marker = L.circleMarker(position, { radius: 10, className: "map-pin" }).addTo(this.map);
+    this.marker = createPlacePin(position, this.kind).addTo(this.map);
     this.map.setView(position, Math.max(this.map.getZoom(), 12));
   }
 
@@ -274,10 +293,16 @@ class PlacePicker {
     if (container.hidden || this.map) {
       return;
     }
-    this.useMap(createMap(container));
+    const map = createMap(container);
+    this.useMap(map);
     const latitude = this.find<HTMLInputElement>('input[name="latitude"]').value;
     if (latitude !== "") {
       this.showMarker([Number(latitude), Number(this.find<HTMLInputElement>('input[name="longitude"]').value)]);
+      return;
+    }
+    const { nearLatitude, nearLongitude } = this.field.dataset;
+    if (nearLatitude !== undefined && nearLongitude !== undefined) {
+      map.setView([Number(nearLatitude), Number(nearLongitude)], nearbyZoom);
     }
   }
 

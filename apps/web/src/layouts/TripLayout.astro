@@ -12,9 +12,10 @@ interface Props {
   heading?: string;
   back?: { href: string; label: string };
   fullScreenOnMobile?: boolean;
+  isEdgeToEdge?: boolean;
 }
 
-const { trip, section, heading, back, fullScreenOnMobile = false } = Astro.props;
+const { trip, section, heading, back, fullScreenOnMobile = false, isEdgeToEdge = false } = Astro.props;
 const tripUrl = `/trips/${trip.id}`;
 const Title = heading ? "p" : "h1";
 const mobileChrome = fullScreenOnMobile ? "max-lg:hidden" : undefined;
@@ -28,8 +29,8 @@ const sections = [
 ---
 
 <Layout title={heading ? `${heading} · ${trip.title} · Etavia` : `${trip.title} · Etavia`} headerClass={mobileChrome}>
-  <main class="flex flex-col gap-6 pb-28 lg:gap-8 lg:pb-16">
-    <header data-trip-url={tripUrl} class:list={["relative mx-4 mt-2 pt-44 md:mx-8 md:pt-64", mobileChrome]}>
+  <main class:list={["flex flex-col gap-6 pb-28", isEdgeToEdge ? "lg:pb-0" : "lg:pb-16"]}>
+    <header data-trip-url={tripUrl} class:list={["relative mx-(--page-gutter) mt-2 pt-44 md:pt-64", mobileChrome]}>
       <div data-banner-frame class="absolute inset-0 overflow-hidden rounded-(--frame-radius) bg-accent">
         {trip.bannerPath && <img src={`${apiBaseUrl}${trip.bannerPath}`} alt="" decoding="sync" class="size-full object-cover" />}
       </div>
@@ -94,7 +95,12 @@ const sections = [
       {back && (
         <a href={back.href} class="link-underline inline-flex w-fit items-center gap-1 font-semibold"><Icon name="chevron-left" />{back.label}</a>
       )}
-      {heading && <h1 class:list={["text-[length:var(--text-h2-size)] leading-(--text-h2-leading) break-words uppercase", mobileChrome]}>{heading}</h1>}
+      {heading && (
+        <div class:list={["flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between", mobileChrome]}>
+          <h1 class="min-w-0 text-[length:var(--text-h2-size)] leading-(--text-h2-leading) break-words uppercase">{heading}</h1>
+          <slot name="aside" />
+        </div>
+      )}
       <slot />
     </div>
   </main>

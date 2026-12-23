@@ -33,3 +33,9 @@ export function sumCosts(costs: Cost[]) {
 export function sumAmounts(amounts: number[]): number {
   return amounts.reduce((total, amount) => total + Math.round(amount * 100), 0) / 100;
 }
+
+export function splitAmount(total: number, count: number): number[] {
+  const cents = Math.round(total * 100);
+  const base = Math.floor(cents / count);
+  return Array.from({ length: count }, (_, index) => (base + (index < cents % count ? 1 : 0)) / 100);
+}

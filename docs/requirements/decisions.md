@@ -18,7 +18,7 @@ Choix arrêtés lors de la préparation du modèle de données (14 décembre 202
 - Un voyage créé en solo peut accueillir des membres plus tard.
 - Il a sa propre date de départ.
 - Il peut avoir une photo et une bannière, modifiables par le propriétaire et les administrateurs.
-- Les photos et les bannières, du profil comme des voyages, se recadrent avant l’envoi : on déplace et on zoome l’image dans le cadre. Seule la partie choisie est envoyée et conservée.
+- Les photos et les bannières, du profil comme des voyages, se recadrent avant l’envoi : on déplace et on zoome l’image dans le cadre. L’image d’origine est conservée, réduite à 3000 pixels au plus, avec le cadrage choisi : le bouton « Recadrer » permet de la replacer sans la renvoyer. Seules les personnes qui peuvent modifier l’image accèdent à l’originale.
 
 | Rôle | Droits |
 |---|---|
@@ -68,6 +68,10 @@ Choix arrêtés lors de la préparation du modèle de données (14 décembre 202
 - Une étape peut être un simple passage, sans séjour. Un même lieu peut revenir plusieurs fois, sous forme d'étapes distinctes.
 - Les étapes peuvent être réordonnées en les faisant glisser, avec des flèches ou en tapant leur nouveau numéro.
 - La liste des étapes est paginée par 5. La carte affiche toujours toutes les étapes.
+- Chaque étape montre ses activités et ses hébergements avec leurs détails (date, lieu, réservation, notes) : les 3 premiers de chaque, puis un lien vers la page de l'étape, qui les montre tous. La carte affiche toujours toutes les activités et tous les hébergements.
+- Sur l'itinéraire, cliquer sur une activité ou un hébergement, dans la liste ou sur la carte, ouvre la page de son étape sur cet élément, encadré dans la liste et montré sur la carte.
+- Cliquer sur une étape de l'itinéraire, ou sur un élément de la page d'une étape, déplace la carte dessus ; le survol ne fait rien. Sur mobile, la page remonte à la carte. « Tout voir », ou un second clic sur le même élément, revient à la vue d'ensemble.
+- Le bouton « Ouvrir » d'une étape mène à sa page.
 - La suppression d'une étape demande une confirmation, puis supprime aussi ses activités et hébergements.
 - Les dates peuvent être ajoutées plus tard. Les informations manquantes sont signalées pendant la préparation, plus fortement à l'approche du départ, sans rien bloquer.
 - Deux étapes qui se suivent sont reliées par un trajet, avec un ou plusieurs moyens de transport : avion, bus, train, ferry, taxi, véhicule ou marche.
@@ -75,6 +79,7 @@ Choix arrêtés lors de la préparation du modèle de données (14 décembre 202
 - Changer le lieu d'une étape conserve ses activités et hébergements, avec un avertissement.
 - Une étape a zéro, une ou plusieurs activités, chacune avec sa date et son lieu.
 - Une étape a zéro, un ou plusieurs hébergements.
+- Pour une activité ou un hébergement, la carte s'ouvre sur l'étape concernée.
 - Les coordonnées sont obligatoires pour les étapes, les activités et les hébergements.
 - Tracé sur la carte : automatique en voiture et à pied, ligne indicative pour les autres transports. openrouteservice est la piste évoquée.
 
@@ -88,10 +93,13 @@ Choix arrêtés lors de la préparation du modèle de données (14 décembre 202
 - Une discussion à deux est effacée quand les deux comptes sont supprimés.
 - Les messages non lus sont comptés par discussion et dans la navigation du voyage. Un message est lu quand il s'affiche à l'écran.
 - Les nouveaux messages arrivent en direct. Si la connexion directe est impossible, ils sont relus toutes les 10 secondes environ.
-- Une tâche partagée peut être créée, modifiée et cochée par tous les membres. Elle est assignée à personne, à une ou à plusieurs personnes, avec une seule case à cocher.
-- Terminer une tâche attribuée uniquement à d'autres personnes demande une confirmation qui les nomme.
+- Une tâche se fait de l'une de ces trois façons, choisie à sa création :
+  - « Une fois pour le groupe » : une seule coche vaut pour tous. Elle est attribuée à une ou plusieurs personnes, ou à personne ; dans ce cas, un membre peut la prendre avec « Je m'en occupe ».
+  - « Chacun de son côté » : chaque personne concernée coche pour elle, et la tâche est finie quand toutes ont coché. Sans personne choisie, tout le groupe est concerné, arrivées et départs compris. Tout le monde voit qui a terminé.
+  - « Moi seul » : la tâche n'est visible et modifiable que par son auteur.
+- Une tâche partagée peut être créée et modifiée par tous les membres.
+- Terminer une tâche du groupe attribuée uniquement à d'autres personnes demande une confirmation qui les nomme.
 - Les tâches se filtrent par personne (groupe ou les siennes) et par état (toutes, à faire, faites).
-- Une tâche personnelle n'est visible et modifiable que par son auteur.
 - Une tâche concerne tout le voyage ou une étape.
 
 ## Budget personnel
@@ -136,9 +144,17 @@ Choix arrêtés lors de la préparation du modèle de données (14 décembre 202
 ## Équipements
 
 - L'équipement et les locations se trouvent dans l'onglet Organisation, à côté des tâches.
-- Les tâches, l'équipement et les locations s'affichent par pages de 10, ce qui reste à faire en premier, avec une recherche dès que la liste dépasse 10 éléments.
+- Les tâches, l'équipement et les locations s'affichent par pages de 12, avec une recherche dès que la liste dépasse 10 éléments.
+- Cocher un élément ne change pas sa place dans la liste. Avec un filtre d'état, il quitte la liste s'il ne correspond plus au filtre.
+- Les locations se filtrent par état : en attente, acceptées ou refusées.
+- Ces listes se trient par date d'ajout (la plus récente d'abord, par défaut, ou la plus ancienne), par dernière modification, par nom, par étape, ou avec ce qui reste à faire en premier.
+- La date de modification change quand le contenu est modifié (nom, personnes, étape, prix, notes). Cocher, choisir une solution ou accepter une location ne la change pas.
 - Les organisateurs proposent des suggestions pour tout le voyage, une étape ou plusieurs étapes, en précisant quoi et où acheter ou louer.
 - Chaque objet demandé apparaît automatiquement dans la liste et le budget personnels de chaque membre concerné.
+- Un objet demandé est soit « un par personne », soit « un seul pour le groupe », comme une voiture.
+  - Un par personne : chaque membre choisit et coche pour lui, sans effet sur les autres.
+  - Un seul pour le groupe : dès qu'une personne le coche, c'est valable pour tous, avec son nom affiché. N'importe quel membre peut changer ce choix. Le prix, prévu ou payé, est partagé à parts égales entre les membres.
+  - Passer de l'un à l'autre remet les choix à zéro, pour ne pas montrer au groupe un choix privé.
 - Chaque membre choisit une solution par objet : je l'ai déjà, je l'achète ou je le loue. Il peut aussi ajouter ses propres objets à sa liste privée.
 - Un choix s'annule : décocher un objet possédé le remet à choisir, décocher un achat ou une location le remet à acheter ou à louer et efface le prix payé après confirmation.
 - La liste « Tous » réunit les objets demandés au groupe et ceux ajoutés par la personne ; deux autres listes les séparent. Un filtre montre tout, ce qui reste à préparer ou ce que l'on a déjà.

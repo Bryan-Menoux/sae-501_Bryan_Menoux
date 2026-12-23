@@ -82,13 +82,14 @@ export const equipmentRoutes: FastifyPluginAsyncTypebox<EquipmentRoutesOptions> 
         if ((await requireOrganizer(database, request, reply)) === undefined) {
           return reply;
         }
-        if ((await findSuggestion(database, tripId, suggestionId)) === null) {
+        const suggestion = await findSuggestion(database, tripId, suggestionId);
+        if (suggestion === null) {
           return reply.code(404).send({ error: suggestionNotFoundMessage });
         }
         if ((await countTripStops(database, tripId, request.body.stopIds)) !== request.body.stopIds.length) {
           return reply.code(400).send({ error: unknownStopMessage });
         }
-        return reply.send({ suggestion: await updateSuggestion(database, suggestionId, request.body) });
+        return reply.send({ suggestion: await updateSuggestion(database, suggestion, request.body) });
       } catch (error) {
         return reply.code(500).send(serverErrorBody(request.log, error));
       }
@@ -124,7 +125,7 @@ export const equipmentRoutes: FastifyPluginAsyncTypebox<EquipmentRoutesOptions> 
         if (suggestion === null || budgetId === null) {
           return reply.code(404).send({ error: suggestion === null ? suggestionNotFoundMessage : budgetNotFoundMessage });
         }
-        await saveChoice(database, budgetId, suggestion, request.body);
+        await saveChoice(database, tripId, budgetId, suggestion, request.body);
         return reply.code(204).send(null);
       } catch (error) {
         return reply.code(500).send(serverErrorBody(request.log, error));
@@ -138,7 +139,11 @@ export const equipmentRoutes: FastifyPluginAsyncTypebox<EquipmentRoutesOptions> 
       if (access === undefined) {
         return reply;
       }
-      await deleteChoice(database, request.params.tripId, access.userId, request.params.suggestionId);
+      const suggestion = await findSuggestion(database, request.params.tripId, request.params.suggestionId);
+      if (suggestion === null) {
+        return reply.code(404).send({ error: suggestionNotFoundMessage });
+      }
+      await deleteChoice(database, request.params.tripId, access.userId, suggestion);
       return reply.code(204).send(null);
     } catch (error) {
       return reply.code(500).send(serverErrorBody(request.log, error));

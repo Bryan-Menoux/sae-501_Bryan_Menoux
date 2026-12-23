@@ -26,7 +26,7 @@ type PlanningRoutesOptions = {
 const stopNotFoundMessage = 'Étape introuvable.';
 const taskNotFoundMessage = 'Tâche introuvable.';
 const assigneesNotMembersMessage = 'Un assigné doit être membre du voyage.';
-const privateTaskAssigneesMessage = 'Une tâche privée ne peut pas être assignée à d’autres membres.';
+const notConcernedMessage = 'Seules les personnes concernées peuvent cocher cette tâche.';
 
 export const planningRoutes: FastifyPluginAsyncTypebox<PlanningRoutesOptions> = async (app, { database }) => {
   app.get(
@@ -50,19 +50,16 @@ export const planningRoutes: FastifyPluginAsyncTypebox<PlanningRoutesOptions> = 
     { schema: { params: tripIdParamsSchema, body: taskCreateBodySchema, response: { 201: taskResponseSchema, ...tripCommonResponses } } },
     async (request, reply) => {
       const { tripId } = request.params;
-      const body = { ...request.body, assigneeIds: request.body.assigneeIds ?? [] };
+      const body = request.body;
       try {
         const access = await requireTripAccess(database, request, reply);
         if (access === undefined) {
           return reply;
         }
-        if (body.isPrivate === true && body.assigneeIds.length > 0) {
-          return reply.code(400).send({ error: privateTaskAssigneesMessage });
-        }
         if (body.stopId && (await countTripStops(database, tripId, [body.stopId])) !== 1) {
           return reply.code(404).send({ error: stopNotFoundMessage });
         }
-        if (!(await allAreActiveMembers(database, tripId, body.assigneeIds))) {
+        if (!(await allAreActiveMembers(database, tripId, body.assigneeIds ?? []))) {
           return reply.code(400).send({ error: assigneesNotMembersMessage });
         }
         const task = await createTask(database, tripId, access.userId, body);
@@ -79,26 +76,25 @@ export const planningRoutes: FastifyPluginAsyncTypebox<PlanningRoutesOptions> = 
     async (request, reply) => {
       const { tripId, taskId } = request.params;
       const body = request.body;
-      const assigneeIds = body.assigneeIds ?? [];
       try {
         const access = await requireTripAccess(database, request, reply);
         if (access === undefined) {
           return reply;
         }
-        const existing = await findVisibleTask(database, tripId, access.userId, taskId);
-        if (existing === null) {
+        const task = await findVisibleTask(database, tripId, access.userId, taskId);
+        if (task === null) {
           return reply.code(404).send({ error: taskNotFoundMessage });
         }
-        if (existing.isPrivate && assigneeIds.length > 0) {
-          return reply.code(400).send({ error: privateTaskAssigneesMessage });
+        if (body.isDone !== undefined && task.mode === 'EACH' && !task.concernedIds.includes(access.userId)) {
+          return reply.code(403).send({ error: notConcernedMessage });
         }
         if (body.stopId && (await countTripStops(database, tripId, [body.stopId])) !== 1) {
           return reply.code(404).send({ error: stopNotFoundMessage });
         }
-        if (!(await allAreActiveMembers(database, tripId, assigneeIds))) {
+        if (!(await allAreActiveMembers(database, tripId, body.assigneeIds ?? []))) {
           return reply.code(400).send({ error: assigneesNotMembersMessage });
         }
-        return reply.send({ task: await updateTask(database, tripId, taskId, body) });
+        return reply.send({ task: await updateTask(database, task, access.userId, body) });
       } catch (error) {
         return reply.code(500).send(serverErrorBody(request.log, error));
       }

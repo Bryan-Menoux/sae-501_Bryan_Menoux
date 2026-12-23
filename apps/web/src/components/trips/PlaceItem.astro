@@ -1,0 +1,21 @@
+---
+import type { StopPlace } from "../../lib/stop-places";
+
+interface Props {
+  place: StopPlace;
+  href?: string;
+  class?: string;
+}
+
+const { place, href, class: className } = Astro.props;
+const Tag = href ? "a" : "button";
+const attributes = href ? { href } : { type: "button", "data-map-focus": place.id, "aria-pressed": "false" };
+---
+
+<Tag class:list={["map-target min-w-0 flex-1", className]} {...attributes}>
+  {!href && <span class="sr-only">Voir sur la carte : </span>}
+  <span class="block font-semibold break-words">{place.name}</span>
+  {place.date && <span class="block text-sm font-medium">{place.date}</span>}
+  {place.details && <span class="hint block break-words">{place.details}</span>}
+  {place.notes && <span class="hint line-clamp-3 break-words whitespace-pre-line">{place.notes}</span>}
+</Tag>

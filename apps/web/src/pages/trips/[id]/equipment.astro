@@ -1,6 +1,7 @@
 ---
 import FormError from "../../../components/auth/FormError.astro";
 import Field from "../../../components/trips/Field.astro";
+import GroupObjectField from "../../../components/trips/GroupObjectField.astro";
 import OrganizationSwitch from "../../../components/trips/OrganizationSwitch.astro";
 import SuggestionFields from "../../../components/trips/SuggestionFields.astro";
 import ActiveFilters from "../../../components/ui/ActiveFilters.astro";
@@ -8,11 +9,12 @@ import FilterLinks from "../../../components/ui/FilterLinks.astro";
 import FormDialog from "../../../components/ui/FormDialog.astro";
 import Icon from "../../../components/ui/Icon.astro";
 import Pagination from "../../../components/ui/Pagination.astro";
+import SortMenu from "../../../components/ui/SortMenu.astro";
 import SearchForm from "../../../components/ui/SearchForm.astro";
 import TripLayout from "../../../layouts/TripLayout.astro";
 import { getCurrentUser } from "../../../lib/current-user";
-import { formatEuros, proposalLabels, statusLabels } from "../../../lib/format";
-import { matchesSearch, paginate, readPage, readSearch, toListAnchor } from "../../../lib/lists";
+import { formatCount, formatEuros, proposalLabels, statusLabels } from "../../../lib/format";
+import { findStopRank, matchesSearch, paginate, readPage, readSearch, readSort, sortItems, toListAnchor } from "../../../lib/lists";
 import { canOrganize, findTrip, requireFromApi, type EquipmentStatus, type Itinerary, type PersonalEquipment, type RentalProposal } from "../../../lib/trips";
 
 const trip = await findTrip(Astro.request, Astro.params.id ?? "");
@@ -36,33 +38,40 @@ const toPageUrl = (number: number) => toListAnchor(Astro.url, { page: String(num
 const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({ value, label }));
 const stopOptions = stops.map((stop) => ({ value: stop.id, label: stop.name }));
 const stopName = (id: string) => stops.find((stop) => stop.id === id)?.name ?? "";
-const solutions: { status: EquipmentStatus; label: string; settled?: { status: EquipmentStatus; action: string } }[] = [
-  { status: "ALREADY_OWNED", label: "Je l’ai" },
-  { status: "TO_BUY", label: "J’achète", settled: { status: "BOUGHT", action: "C’est acheté" } },
-  { status: "TO_RENT", label: "Je loue", settled: { status: "RENTED", action: "C’est loué" } },
+const solutions: { status: EquipmentStatus; label: string; groupLabel: string; settled?: { status: EquipmentStatus; action: string } }[] = [
+  { status: "ALREADY_OWNED", label: "Je l’ai", groupLabel: "On l’a" },
+  { status: "TO_BUY", label: "J’achète", groupLabel: "On achète", settled: { status: "BOUGHT", action: "C’est acheté" } },
+  { status: "TO_RENT", label: "Je loue", groupLabel: "On loue", settled: { status: "RENTED", action: "C’est loué" } },
 ];
 type Solution = (typeof solutions)[number];
 const solutionOf = (status: EquipmentStatus | null) => solutions.find((solution) => status !== null && (solution.status === status || solution.settled?.status === status));
 const readinessStates = ["tout", "a-preparer", "pret"] as const;
 const doneStatuses = new Set<EquipmentStatus>(["READY", "BOUGHT", "RENTED", "ALREADY_OWNED"]);
 const isReady = (item: { status: EquipmentStatus | null }) => item.status !== null && doneStatuses.has(item.status);
-const byReadiness = (first: { status: EquipmentStatus | null }, second: { status: EquipmentStatus | null }) => Number(isReady(first)) - Number(isReady(second));
 
 type SuggestedItem = PersonalEquipment["suggested"][number];
 const describePrice = (item: SuggestedItem) => {
   if (item.actualEur !== null && isReady(item)) {
-    return `payé ${formatEuros(item.actualEur)}`;
+    return `Payé ${formatEuros(item.actualEur)}`;
   }
-  return item.pricePerPersonEur === null ? null : `environ ${formatEuros(item.pricePerPersonEur)}`;
+  return item.priceEur === null ? null : `Environ ${formatEuros(item.priceEur)}`;
 };
 const describeSuggested = (item: SuggestedItem) => {
-  const text = [item.status === "BOUGHT" || item.status === "RENTED" ? statusLabels[item.status].toLowerCase() : null, describePrice(item), item.stopIds.map(stopName).join(", "), item.recommendedSolution, item.location, "demandé au groupe"].filter(Boolean).join(", ");
+  const text = [item.status === "BOUGHT" || item.status === "RENTED" ? statusLabels[item.status].toLowerCase() : null, item.isForGroup ? "un seul pour le groupe" : "un par personne", item.recommendedSolution, item.location, item.stopIds.length > 2 && item.stopIds.map(stopName).join(", ")].filter(Boolean).join(", ");
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
+const describeHolder = (item: SuggestedItem) => (item.holderId === user.id ? "Vous vous en occupez" : `${item.holderName} s’en occupe`);
+const toUncheckWarning = (item: SuggestedItem) => {
+  const warnings = [
+    item.isForGroup && item.holderId !== user.id && `${describeHolder(item)}.`,
+    item.actualEur !== null && `Le prix payé de ${formatEuros(item.actualEur)} sera effacé.`,
+  ].filter(Boolean);
+  return warnings.length === 0 ? undefined : `Annuler ? ${warnings.join(" ")}`;
+};
 const toCheckAction = (item: SuggestedItem, chosen: Solution | undefined, choiceUrl: string) => {
   if (item.status === "ALREADY_OWNED") {
-    return { "data-action": choiceUrl, "data-method": "DELETE" };
+    return { "data-action": choiceUrl, "data-method": "DELETE", "data-confirm": toUncheckWarning(item) };
   }
   if (!chosen?.settled) {
     return { "data-action": choiceUrl, "data-method": "PUT", "data-body": JSON.stringify({ status: "ALREADY_OWNED" }) };
@@ -74,7 +83,7 @@ const toCheckAction = (item: SuggestedItem, chosen: Solution | undefined, choice
     "data-action": choiceUrl,
     "data-method": "PUT",
     "data-body": JSON.stringify({ status: chosen.status }),
-    "data-confirm": item.actualEur === null ? undefined : `Annuler ? Le prix payé de ${formatEuros(item.actualEur)} sera effacé.`,
+    "data-confirm": toUncheckWarning(item),
   };
 };
 
@@ -88,24 +97,43 @@ const listed = list?.entries ?? [];
 const readyCount = listed.filter(isReady).length;
 const state = readinessStates.find((value) => value === Astro.url.searchParams.get("etat")) ?? "tout";
 const isSuggested = (entry: (typeof listed)[number]): entry is SuggestedItem => "stopIds" in entry;
-const foundEntries = listed
+const matchingEntries = listed
   .filter((entry) => state === "tout" || isReady(entry) === (state === "pret"))
-  .filter((entry) => matchesSearch(search, [entry.name, ...(isSuggested(entry) ? [entry.location, ...entry.stopIds.map(stopName)] : [])]))
-  .sort(byReadiness);
+  .filter((entry) => matchesSearch(search, [entry.name, ...(isSuggested(entry) ? [entry.location, ...entry.stopIds.map(stopName)] : [])]));
+const foundEntries = sortItems(matchingEntries, readSort(Astro.url), (entry) => ({
+  name: entry.name,
+  createdAt: entry.createdAt,
+  updatedAt: entry.updatedAt,
+  stopRank: findStopRank(stops, isSuggested(entry) ? entry.stopIds : []),
+  isSettled: isReady(entry),
+}));
 const entryPage = paginate(foundEntries, requestedPage);
 const shownSuggested = entryPage.shown.filter(isSuggested);
 const shownItems = entryPage.shown.filter((entry) => !isSuggested(entry));
 
-const foundProposals = proposals
-  .filter((proposal) => matchesSearch(search, [proposal.title, proposal.location, proposal.authorName, stopName(proposal.stopId)]))
-  .sort((first, second) => Number(second.status === "PROPOSED") - Number(first.status === "PROPOSED"));
+const allProposals = { value: "toutes", label: "Toutes", entries: proposals };
+const decisions = [
+  allProposals,
+  { value: "en-attente", label: "En attente", entries: proposals.filter((proposal) => proposal.status === "PROPOSED") },
+  { value: "acceptees", label: "Acceptées", entries: proposals.filter((proposal) => proposal.status === "VALIDATED") },
+  { value: "refusees", label: "Refusées", entries: proposals.filter((proposal) => proposal.status === "REJECTED") },
+];
+const decision = decisions.find(({ value }) => value === Astro.url.searchParams.get("etat")) ?? allProposals;
+const matchingProposals = decision.entries.filter((proposal) => matchesSearch(search, [proposal.title, proposal.location, proposal.authorName, stopName(proposal.stopId)]));
+const foundProposals = sortItems(matchingProposals, readSort(Astro.url), (proposal) => ({
+  name: proposal.title,
+  createdAt: proposal.createdAt,
+  updatedAt: proposal.updatedAt,
+  stopRank: findStopRank(stops, [proposal.stopId]),
+  isSettled: proposal.status !== "PROPOSED",
+}));
 const proposalPage = paginate(foundProposals, requestedPage);
 const describeProposal = (proposal: RentalProposal) =>
-  [stopName(proposal.stopId), proposal.location, `proposé par ${proposal.authorId === user.id ? "vous" : (proposal.authorName ?? "un compte supprimé")}`].filter(Boolean).join(", ");
+  [proposal.location, `proposé par ${proposal.authorId === user.id ? "vous" : (proposal.authorName ?? "un compte supprimé")}`].filter(Boolean).join(", ");
 ---
 
 <TripLayout trip={trip} section="planning" heading="Organisation">
-  <OrganizationSwitch tripUrl={tripUrl} current={isRentals ? "rentals" : "equipment"} />
+  <OrganizationSwitch slot="aside" tripUrl={tripUrl} current={isRentals ? "rentals" : "equipment"} />
 
   {
     !isRentals && (
@@ -117,103 +145,124 @@ const describeProposal = (proposal: RentalProposal) =>
             <button type="button" class="btn-primary btn-small" data-open-dialog="new-item"><Icon name="plus" />Objet</button>
           </div>
         </header>
-        {(suggested.length + items.length > searchFrom || search !== "") && <SearchForm label="Rechercher un objet" placeholder="Un objet, une étape" />}
-        <div class="filter-bar">
-          <FilterLinks
-            isMenuOnMobile
-            label="Pour qui ?"
-            name="liste"
-            current={list?.value ?? "tous"}
-            options={lists.map(({ value, label, entries }) => ({ value, label, count: entries.length }))}
-          />
-          {listed.length > 0 && (
-            <FilterLinks
-              isMenuOnMobile
-              label="État"
-              name="etat"
-              current={state}
-              options={[{ value: "tout", label: "Tous" }, { value: "a-preparer", label: "À préparer", count: listed.length - readyCount }, { value: "pret", label: "Je l’ai", count: readyCount }]}
-            />
-          )}
-        </div>
-
-        <ActiveFilters count={foundEntries.length} noun="objet" filters={["liste", "etat"]} />
         {suggested.length + items.length === 0 && <p class="text-muted-foreground">Rien à préparer pour l’instant. Ajoutez ici ce que vous voulez emporter : vous seul voyez vos objets.</p>}
-
-        <ul>
-          {entryPage.shown.map((item) => {
-            if (!isSuggested(item)) {
-              return (
-                <li class="panel-row">
-                  <button
-                    type="button"
-                    class="check-button"
-                    aria-pressed={isReady(item)}
-                    aria-label={`${isReady(item) ? "À préparer" : "Prêt"} : ${item.name}`}
-                    disabled={item.removed}
-                    data-action={`${tripUrl}/equipment/personal/${item.id}`}
-                    data-method="PUT"
-                    data-body={JSON.stringify({ name: item.name, notes: item.notes, status: isReady(item) ? "TO_PREPARE" : "READY" })}
-                  >
-                    <Icon name="check" class="size-3.5" />
-                  </button>
-                  <div class="min-w-0 flex-1">
-                    <p class="font-semibold break-words">{item.name}</p>
-                    <p class="hint">{item.removed ? "Demande retirée par les organisateurs" : `${statusLabels[item.status]}, ajouté par vous`}</p>
-                  </div>
-                  {!item.removed && (
-                    <button type="button" class="btn-ghost btn-icon" data-open-dialog={`item-${item.id}`} aria-label={`Modifier ${item.name}`}><Icon name="pencil" /></button>
-                  )}
-                </li>
-              );
-            }
-            const choiceUrl = `${tripUrl}/equipment/suggestions/${item.id}/choice`;
-            const chosen = solutionOf(item.status);
-            return (
-              <li class="panel-row">
-                <button
-                  type="button"
-                  class="check-button mt-0.5 self-start"
-                  aria-pressed={isReady(item)}
-                  aria-label={`${chosen?.settled?.action ?? "Je l’ai"} : ${item.name}`}
-                  {...toCheckAction(item, chosen, choiceUrl)}
-                >
-                  <Icon name="check" class="size-3.5" />
-                </button>
-                <div class="flex min-w-0 flex-1 flex-col gap-2 md:flex-row md:items-center md:gap-4">
-                  <div class="min-w-0 flex-1">
-                    <p class="font-semibold break-words">{item.name}</p>
-                    <p class="hint break-words empty:hidden">{describeSuggested(item)}</p>
-                    {item.actualEur !== null && isReady(item) && (
-                      <button type="button" class="link-underline w-fit text-sm font-semibold" data-open-dialog={`price-${item.id}`}>Modifier le prix payé</button>
-                    )}
-                    {item.description && <p class="hint break-words whitespace-pre-line">{item.description}</p>}
-                  </div>
-                  <form class="w-40 shrink-0" data-api={choiceUrl} data-method="PUT" data-auto-submit>
-                    <div class="relative">
-                      <select name="status" data-delete-when-empty class="field h-11 bg-card font-semibold" aria-label={`Votre solution pour ${item.name}`}>
-                        <option value="" selected={chosen === undefined}>À choisir</option>
-                        {solutions.map((solution) => <option value={solution.status} selected={solution === chosen}>{solution.label}</option>)}
-                      </select>
-                      <span class="field-unit"><Icon name="chevron-right" class="size-5 rotate-90" /></span>
+        <div class="browse">
+          {suggested.length + items.length > 0 && (
+            <aside class="filter-panel" aria-label="Filtres">
+              {(suggested.length + items.length > searchFrom || search !== "") && <SearchForm isCompact label="Rechercher un objet" placeholder="Rechercher" />}
+              <div class="filter-groups">
+                <FilterLinks
+                  display="panel"
+                  label="Pour qui ?"
+                  name="liste"
+                  current={list?.value ?? "tous"}
+                  options={lists.map(({ value, label, entries }) => ({ value, label, count: entries.length }))}
+                />
+                {listed.length > 0 && (
+                  <FilterLinks
+                    display="panel"
+                    label="État"
+                    name="etat"
+                    current={state}
+                    options={[{ value: "tout", label: "Tous", count: listed.length }, { value: "a-preparer", label: "À préparer", count: listed.length - readyCount }, { value: "pret", label: "Je l’ai", count: readyCount }]}
+                  />
+                )}
+              </div>
+            </aside>
+          )}
+          <div class="pane">
+            <div class="item-list-bar">
+              <ActiveFilters count={foundEntries.length} noun="objet" filters={["liste", "etat"]} isCountKept={listed.length > 1} />
+              {listed.length > 1 && <SortMenu pendingLabel="À préparer d’abord" />}
+            </div>
+            <ul class="item-list">
+              {entryPage.shown.map((item) => {
+                if (!isSuggested(item)) {
+                  return (
+                    <li class:list={["item-card", isReady(item) && "item-card-done"]}>
+                      <button
+                        type="button"
+                        class="check-button"
+                        aria-pressed={isReady(item)}
+                        aria-label={`${isReady(item) ? "À préparer" : "Prêt"} : ${item.name}`}
+                        disabled={item.removed}
+                        data-action={`${tripUrl}/equipment/personal/${item.id}`}
+                        data-method="PUT"
+                        data-body={JSON.stringify({ name: item.name, notes: item.notes, status: isReady(item) ? "TO_PREPARE" : "READY" })}
+                      >
+                        <Icon name="check" class="size-3.5" />
+                      </button>
+                      <div class="min-w-0 flex-1">
+                        <p class="item-title"><span class="min-w-0 break-words">{item.name}</span></p>
+                        <p class="hint">{item.removed ? "Demande retirée par les organisateurs" : `${statusLabels[item.status]}, ajouté par vous`}</p>
+                      </div>
+                      {!item.removed && (
+                        <button type="button" class="btn-ghost btn-icon" data-open-dialog={`item-${item.id}`} aria-label={`Modifier ${item.name}`}><Icon name="pencil" /></button>
+                      )}
+                    </li>
+                  );
+                }
+                const choiceUrl = `${tripUrl}/equipment/suggestions/${item.id}/choice`;
+                const chosen = solutionOf(item.status);
+                return (
+                  <li class:list={["item-card", isReady(item) && "item-card-done"]}>
+                    <button
+                      type="button"
+                      class="check-button"
+                      aria-pressed={isReady(item)}
+                      aria-label={`${chosen?.settled?.action ?? (item.isForGroup ? "On l’a" : "Je l’ai")} : ${item.name}`}
+                      {...toCheckAction(item, chosen, choiceUrl)}
+                    >
+                      <Icon name="check" class="size-3.5" />
+                    </button>
+                    <div class="item-row">
+                      <div>
+                        <p class="item-title">
+                          <span class="min-w-0 break-words">{item.name}</span>
+                          {(item.stopIds.length > 2 ? [formatCount(item.stopIds.length, "étape")] : item.stopIds.map(stopName)).map((label) => <span class="chip">{label}</span>)}
+                        </p>
+                        <p class="hint break-words">{describeSuggested(item)}</p>
+                        {item.holderId !== null && <p class="text-sm font-semibold break-words">{describeHolder(item)}</p>}
+                        {item.description && <p class="hint break-words whitespace-pre-line">{item.description}</p>}
+                      </div>
+                      <div class="item-side">
+                        {describePrice(item) && (
+                          <p class="font-semibold lg:text-right">
+                            {describePrice(item)}
+                            {item.actualEur !== null && isReady(item) && (
+                              <button type="button" class="link-underline block text-sm font-semibold lg:ml-auto" data-open-dialog={`price-${item.id}`}>Modifier le prix payé</button>
+                            )}
+                          </p>
+                        )}
+                        <form class="min-w-32 flex-1 lg:w-44 lg:flex-none" data-api={choiceUrl} data-method="PUT" data-auto-submit>
+                          <div class="relative">
+                            <select name="status" data-delete-when-empty class="field h-11 bg-card font-semibold" aria-label={`${item.isForGroup ? "La solution du groupe" : "Votre solution"} pour ${item.name}`}>
+                              <option value="" selected={chosen === undefined}>À choisir</option>
+                              {solutions.map((solution) => <option value={solution.status} selected={solution === chosen}>{item.isForGroup ? solution.groupLabel : solution.label}</option>)}
+                            </select>
+                            <span class="field-unit"><Icon name="chevron-right" class="size-5 rotate-90" /></span>
+                          </div>
+                          <FormError />
+                        </form>
+                      </div>
                     </div>
-                    <FormError />
-                  </form>
-                </div>
-                {editable && (
-                  <button type="button" class="btn-ghost btn-icon" data-open-dialog={`suggestion-${item.id}`} aria-label={`Modifier ${item.name}`}><Icon name="pencil" /></button>
-                )}
-                {chosen?.settled && (
-                  <FormDialog id={`price-${item.id}`} title={item.name} api={choiceUrl} method="PUT" submit={chosen.settled.action}>
-                    <input type="hidden" name="status" value={chosen.settled.status} />
-                    <Field id={`paid-${item.id}`} name="actualEur" label="Prix payé" unit="€" type="number" inputmode="decimal" min="0" step="0.01" data-type="number" value={item.actualEur ?? ""} wide />
-                  </FormDialog>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-        <Pagination page={entryPage.page} pageCount={entryPage.pageCount} toUrl={toPageUrl} label="Pages de l’équipement" />
+                    {editable && (
+                      <button type="button" class="btn-ghost btn-icon" data-open-dialog={`suggestion-${item.id}`} aria-label={`Modifier ${item.name}`}><Icon name="pencil" /></button>
+                    )}
+                    {chosen?.settled && (
+                      <FormDialog id={`price-${item.id}`} title={item.name} api={choiceUrl} method="PUT" submit={chosen.settled.action}>
+                        <input type="hidden" name="status" value={chosen.settled.status} />
+                        <Field id={`paid-${item.id}`} name="actualEur" label="Prix payé" unit="€" type="number" inputmode="decimal" min="0" step="0.01" data-type="number" value={item.actualEur ?? ""} wide />
+                        {item.isForGroup && <p class="hint form-wide">Ce prix est partagé à parts égales entre les membres.</p>}
+                      </FormDialog>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <Pagination page={entryPage.page} pageCount={entryPage.pageCount} toUrl={toPageUrl} label="Pages de l’équipement" />
+          </div>
+        </div>
       </section>
     )
   }
@@ -228,39 +277,57 @@ const describeProposal = (proposal: RentalProposal) =>
         {proposals.length === 0 && (
           <p class="text-muted-foreground">{stops.length === 0 ? "Une location se rattache à une étape : l’itinéraire est encore vide." : "Vélos, skis, voiture : proposez une location, un organisateur la valide."}</p>
         )}
-        {(proposals.length > searchFrom || search !== "") && <SearchForm label="Rechercher une location" placeholder="Une location, une étape, une personne" />}
-        <ActiveFilters count={foundProposals.length} noun="location" />
-        <ul>
-          {proposalPage.shown.map((proposal) => (
-            <li class="panel-row flex-wrap">
-              <div class="min-w-0 flex-1 basis-60">
-                <p class="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold">
-                  <span class="min-w-0 break-words">{proposal.title}</span>
-                  <span class:list={["chip shrink-0", proposal.status === "VALIDATED" && "chip-accent"]}>{proposalLabels[proposal.status]}</span>
-                </p>
-                <p class="hint break-words">{describeProposal(proposal)}</p>
-                {proposal.description && <p class="hint break-words whitespace-pre-line">{proposal.description}</p>}
+        <div class="browse">
+          {proposals.length > 0 && (
+            <aside class="filter-panel" aria-label="Filtres">
+              {(proposals.length > searchFrom || search !== "") && <SearchForm isCompact label="Rechercher une location" placeholder="Rechercher" />}
+              <div class="filter-groups">
+                <FilterLinks display="panel" label="État" name="etat" current={decision.value} options={decisions.map(({ value, label, entries }) => ({ value, label, count: entries.length }))} />
               </div>
-              <div class="flex flex-wrap gap-2 empty:hidden max-md:w-full">
-                {proposal.status === "PROPOSED" && editable && (
-                  <>
-                    <button type="button" class="btn-primary btn-small" data-open-dialog={`accept-${proposal.id}`}>Accepter</button>
-                    <button type="button" class="btn-destructive btn-small" data-action={`${tripUrl}/rental-proposals/${proposal.id}/decision`} data-method="PATCH" data-body={JSON.stringify({ status: "REJECTED" })}>Refuser</button>
-                    <FormDialog id={`accept-${proposal.id}`} title={proposal.title} api={`${tripUrl}/rental-proposals/${proposal.id}/decision`} method="PATCH" submit="Accepter la location">
-                      <input type="hidden" name="status" value="VALIDATED" />
-                      <Field id={`accept-price-${proposal.id}`} name="pricePerPersonEur" label="Prix par personne" unit="€" type="number" inputmode="decimal" min="0" step="0.01" required data-type="number" wide />
-                      <p class="hint form-wide">Elle rejoindra la liste d’équipement de chacun.</p>
-                    </FormDialog>
-                  </>
-                )}
-                {(editable || (proposal.authorId === user.id && proposal.status === "PROPOSED")) && (
-                  <button type="button" class="btn-remove btn-small max-md:first:-ml-4" data-action={`${tripUrl}/rental-proposals/${proposal.id}`} data-method="DELETE" data-confirm="Supprimer cette proposition ?">Supprimer</button>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
-        <Pagination page={proposalPage.page} pageCount={proposalPage.pageCount} toUrl={toPageUrl} label="Pages des locations" />
+            </aside>
+          )}
+          <div class="pane">
+            <div class="item-list-bar">
+              <ActiveFilters count={foundProposals.length} noun="location" filters={["etat"]} isCountKept={proposals.length > 1} />
+              {proposals.length > 1 && <SortMenu pendingLabel="En attente d’abord" />}
+            </div>
+            <ul class="item-list">
+              {proposalPage.shown.map((proposal) => (
+                <li class="item-card">
+                  <div class="item-row">
+                    <div>
+                      <p class="item-title">
+                        <span class="min-w-0 break-words">{proposal.title}</span>
+                        <span class="chip">{stopName(proposal.stopId)}</span>
+                        <span class:list={["chip", proposal.status === "VALIDATED" && "chip-accent"]}>{proposalLabels[proposal.status]}</span>
+                      </p>
+                      <p class="hint break-words first-letter:uppercase">{describeProposal(proposal)}</p>
+                      {proposal.description && <p class="hint break-words whitespace-pre-line">{proposal.description}</p>}
+                    </div>
+                    <div class="item-side gap-2">
+                      {proposal.status === "PROPOSED" && editable && (
+                        <>
+                          <button type="button" class="btn-primary btn-small" data-open-dialog={`accept-${proposal.id}`}>Accepter</button>
+                          <button type="button" class="btn-destructive btn-small" data-action={`${tripUrl}/rental-proposals/${proposal.id}/decision`} data-method="PATCH" data-body={JSON.stringify({ status: "REJECTED" })}>Refuser</button>
+                          <FormDialog id={`accept-${proposal.id}`} title={proposal.title} api={`${tripUrl}/rental-proposals/${proposal.id}/decision`} method="PATCH" submit="Accepter la location">
+                            <input type="hidden" name="status" value="VALIDATED" />
+                            <GroupObjectField />
+                            <Field id={`accept-price-${proposal.id}`} name="priceEur" label="Prix de l’objet" unit="€" type="number" inputmode="decimal" min="0" step="0.01" required data-type="number" wide />
+                            <p class="hint form-wide">Elle rejoindra la liste d’équipement de chacun.</p>
+                          </FormDialog>
+                        </>
+                      )}
+                      {(editable || (proposal.authorId === user.id && proposal.status === "PROPOSED")) && (
+                        <button type="button" class="btn-remove btn-small first:-ml-4" data-action={`${tripUrl}/rental-proposals/${proposal.id}`} data-method="DELETE" data-confirm="Supprimer cette proposition ?">Supprimer</button>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <Pagination page={proposalPage.page} pageCount={proposalPage.pageCount} toUrl={toPageUrl} label="Pages des locations" />
+          </div>
+        </div>
       </section>
     )
   }

@@ -12,13 +12,14 @@ const proposalSelect = {
   validatedSuggestionId: true,
   authorId: true,
   createdAt: true,
+  updatedAt: true,
   author: { select: { displayName: true } },
 } as const;
 
 type ProposalRow = Prisma.RentalProposalGetPayload<{ select: typeof proposalSelect }>;
 
-function toProposalView({ author, createdAt, ...proposal }: ProposalRow) {
-  return { ...proposal, authorName: author?.displayName ?? null, createdAt: createdAt.toISOString() };
+function toProposalView({ author, createdAt, updatedAt, ...proposal }: ProposalRow) {
+  return { ...proposal, authorName: author?.displayName ?? null, createdAt: createdAt.toISOString(), updatedAt: updatedAt.toISOString() };
 }
 
 function toProposalData(body: RentalProposalBody) {
@@ -54,7 +55,7 @@ export async function createRentalProposal(database: Database, tripId: string, a
 export async function updateRentalProposal(database: Database, proposalId: string, body: RentalProposalBody) {
   const proposal = await database.rentalProposal.update({
     where: { id: proposalId },
-    data: toProposalData(body),
+    data: { ...toProposalData(body), updatedAt: new Date() },
     select: proposalSelect,
   });
   return toProposalView(proposal);
@@ -78,7 +79,8 @@ export async function decideRentalProposal(database: Database, tripId: string, p
         name: proposal.title,
         description: proposal.description,
         location: proposal.location,
-        pricePerPersonEur: decision.pricePerPersonEur ?? null,
+        priceEur: decision.priceEur ?? null,
+        isForGroup: decision.isForGroup ?? false,
         stops: { create: { stopId: proposal.stopId } },
       },
       select: { id: true },

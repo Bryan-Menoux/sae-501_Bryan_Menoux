@@ -7,33 +7,32 @@ interface Props {
   name: string;
   current: string;
   options: { value: string; label: string; count?: number }[];
-  isMenuOnMobile?: boolean;
+  display?: "pills" | "panel" | "menu";
 }
 
-const { label, name, current, options, isMenuOnMobile = false } = Astro.props;
+const { label, name, current, options, display = "pills" } = Astro.props;
 const links = options.map((option, index) => ({
   label: option.label,
   count: option.count,
   href: toListAnchor(Astro.url, { [name]: index === 0 ? "" : option.value }),
   isCurrent: option.value === current,
 }));
+const isMenu = display === "menu";
 ---
 
-<div class="flex min-w-0 flex-col gap-2">
-  {isMenuOnMobile && <p class="text-sm font-semibold" aria-hidden="true">{label}</p>}
-  <nav class:list={["choices choices-slide", isMenuOnMobile && "max-md:hidden"]} aria-label={label}>
-    {
-      links.map((link) => (
+{
+  display === "pills" ? (
+    <nav class="choices choices-slide" aria-label={label}>
+      {links.map((link) => (
         <a href={link.href} class="choice" aria-current={link.isCurrent ? "page" : undefined}>
           {link.label}
-          {link.count !== undefined && ` (${link.count})`}
         </a>
-      ))
-    }
-  </nav>
-  {
-    isMenuOnMobile && (
-      <div class="relative min-w-0 md:hidden">
+      ))}
+    </nav>
+  ) : (
+    <div class:list={["flex min-w-0 gap-2", isMenu ? "items-center" : "flex-col"]}>
+      <p class="shrink-0 text-sm font-semibold" aria-hidden="true">{label}</p>
+      <div class:list={["relative min-w-0", isMenu ? "flex-1" : "lg:hidden"]}>
         <select class="field bg-card pr-8 pl-3 font-semibold" aria-label={label} autocomplete="off" data-filter-menu>
           {links.map((link) => (
             <option value={link.href} selected={link.isCurrent}>
@@ -45,9 +44,19 @@ const links = options.map((option, index) => ({
           <Icon name="chevron-right" class="size-4 rotate-90" />
         </span>
       </div>
-    )
-  }
-</div>
+      {!isMenu && (
+        <nav class="max-lg:hidden" aria-label={label}>
+          {links.map((link) => (
+            <a href={link.href} class="filter-option" aria-current={link.isCurrent ? "page" : undefined}>
+              <span class="min-w-0 flex-1">{link.label}</span>
+              {link.count !== undefined && <span class="filter-count">{link.count}</span>}
+            </a>
+          ))}
+        </nav>
+      )}
+    </div>
+  )
+}
 
 <script>
   document.querySelectorAll<HTMLSelectElement>("[data-filter-menu]").forEach((menu) => {

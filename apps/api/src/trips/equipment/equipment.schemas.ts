@@ -30,8 +30,11 @@ const suggestionFields = {
   description: nullableStringSchema,
   recommendedSolution: nullableStringSchema,
   location: nullableStringSchema,
-  pricePerPersonEur: nullableAmountSchema,
+  priceEur: nullableAmountSchema,
+  isForGroup: Type.Boolean(),
   stopIds: Type.Array(Type.String()),
+  createdAt: Type.String(),
+  updatedAt: Type.String(),
 };
 
 const personalItemFields = {
@@ -40,6 +43,8 @@ const personalItemFields = {
   status: equipmentStatusSchema,
   notes: nullableStringSchema,
   removed: Type.Boolean(),
+  createdAt: Type.String(),
+  updatedAt: Type.String(),
 };
 
 const rentalProposalFields = {
@@ -53,6 +58,7 @@ const rentalProposalFields = {
   authorId: nullableStringSchema,
   authorName: nullableStringSchema,
   createdAt: Type.String(),
+  updatedAt: Type.String(),
 };
 
 export const suggestionSchema = Type.Object(suggestionFields);
@@ -66,6 +72,8 @@ export const personalEquipmentListSchema = Type.Object({
       status: Type.Union([equipmentStatusSchema, Type.Null()]),
       notes: nullableStringSchema,
       actualEur: nullableAmountSchema,
+      holderId: nullableStringSchema,
+      holderName: nullableStringSchema,
     }),
   ),
   items: Type.Array(Type.Object(personalItemFields)),
@@ -81,7 +89,8 @@ export const suggestionBodySchema = Type.Object({
   description: Type.Optional(nullableTextSchema(textMaxLength)),
   recommendedSolution: Type.Optional(nullableTextSchema(textMaxLength)),
   location: Type.Optional(nullableTextSchema(nameMaxLength)),
-  pricePerPersonEur: Type.Optional(nullableAmountSchema),
+  priceEur: Type.Optional(nullableAmountSchema),
+  isForGroup: Type.Optional(Type.Boolean()),
   stopIds: Type.Array(uuidSchema, { maxItems: maxStopCount, uniqueItems: true }),
 });
 
@@ -106,7 +115,8 @@ export const rentalProposalBodySchema = Type.Object({
 
 export const rentalDecisionBodySchema = Type.Object({
   status: Type.Union([Type.Literal('VALIDATED'), Type.Literal('REJECTED')]),
-  pricePerPersonEur: Type.Optional(amountSchema),
+  priceEur: Type.Optional(amountSchema),
+  isForGroup: Type.Optional(Type.Boolean()),
 });
 
 export const suggestionParamsSchema = Type.Object({ tripId: uuidSchema, suggestionId: uuidSchema });

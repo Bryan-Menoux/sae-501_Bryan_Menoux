@@ -1,0 +1,17 @@
+---
+interface Props {
+  isForGroup?: boolean | undefined;
+  hint?: string | undefined;
+}
+
+const { isForGroup, hint } = Astro.props;
+---
+
+<label class="form-wide flex items-start gap-3">
+  <input type="checkbox" name="isForGroup" data-type="boolean" class="mt-0.5 size-5 shrink-0 accent-primary" checked={isForGroup} />
+  <span>
+    Un seul objet pour tout le groupe
+    <span class="hint block">Une voiture, une trousse de secours : dès qu’une personne le coche, c’est bon pour tous et son prix est partagé. Sinon, chacun a le sien et le coche pour lui.</span>
+    {hint && <span class="hint block">{hint}</span>}
+  </span>
+</label>
