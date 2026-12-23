@@ -1,6 +1,7 @@
 ---
 import type { Trip } from "../../lib/trips";
 import { apiBaseUrl } from "../../scripts/api-client";
+import ImageCropDialog from "../ui/ImageCropDialog.astro";
 
 interface Props {
   trip: Trip | null;
@@ -9,8 +10,8 @@ interface Props {
 const { trip } = Astro.props;
 const tripUrl = `/trips/${trip?.id}`;
 const images = [
-  { name: "banner", label: trip?.bannerPath ? "Changer la bannière" : "Choisir la bannière", hint: "Paysage, 5 Mo maximum." },
-  { name: "avatar", label: trip?.avatarPath ? "Changer la photo" : "Choisir la photo", hint: "Carrée de préférence, 2 Mo maximum." },
+  { name: "banner", label: trip?.bannerPath ? "Changer la bannière" : "Choisir la bannière", hint: "En paysage de préférence." },
+  { name: "avatar", label: trip?.avatarPath ? "Changer la photo" : "Choisir la photo", hint: "Affichée dans un rond." },
 ];
 ---
 
@@ -38,6 +39,7 @@ const images = [
     ))
   }
 </div>
+<ImageCropDialog />
 
 <script>
   import { initImageUploads } from "../../scripts/image-uploads";
