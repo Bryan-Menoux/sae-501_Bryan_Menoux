@@ -1,0 +1,80 @@
+---
+import FormError from "../../../components/auth/FormError.astro";
+import SubmitButton from "../../../components/auth/SubmitButton.astro";
+import Field from "../../../components/trips/Field.astro";
+import TripImageInputs from "../../../components/trips/TripImageInputs.astro";
+import TripPhoto from "../../../components/trips/TripPhoto.astro";
+import TripLayout from "../../../layouts/TripLayout.astro";
+import { getCurrentUser } from "../../../lib/current-user";
+import { canOrganize, findTrip, requireFromApi, type Member } from "../../../lib/trips";
+import { apiBaseUrl } from "../../../scripts/api-client";
+
+const trip = await findTrip(Astro.request, Astro.params.id ?? "");
+const user = await getCurrentUser(Astro.request);
+if (trip === null || user === null) {
+  return Astro.redirect("/trips");
+}
+const tripUrl = `/trips/${trip.id}`;
+const isOwner = trip.role === "OWNER";
+const { members } = await requireFromApi<{ members: Member[] }>(Astro.request, `${tripUrl}/members`);
+const successors = members.filter((member) => member.userId !== user.id).map((member) => ({ value: member.userId, label: member.displayName }));
+---
+
+<TripLayout trip={trip} section="settings" heading="Réglages">
+  <div class:list={[isOwner && "split"]}>
+    {
+      isOwner && (
+        <section class="panel" aria-labelledby="trip-title">
+          <h2 id="trip-title" class="panel-title">Le voyage</h2>
+          <form class="flex flex-col gap-5" data-api={tripUrl} data-method="PUT">
+            <Field id="edit-title" name="title" label="Nom du voyage" required maxlength="150" pattern=".*\S.*" value={trip.title} />
+            <Field id="edit-departure" name="departureAt" label="Date de départ" type="datetime-local" data-type="datetime" data-datetime={trip.departureAt} />
+            <Field id="edit-description" name="description" label="Description" multiline maxlength="2000" data-type="nullable" value={trip.description ?? ""} />
+            <FormError />
+            <SubmitButton>Enregistrer</SubmitButton>
+          </form>
+        </section>
+      )
+    }
+
+    <div class="flex flex-col gap-6">
+      {
+        canOrganize(trip) && (
+          <section class="panel" aria-labelledby="images-title">
+            <h2 id="images-title" class="panel-title">Les images</h2>
+            <div>
+              <div data-banner-frame class="h-32 overflow-hidden rounded-lg bg-accent md:h-40">
+                {trip.bannerPath && <img src={`${apiBaseUrl}${trip.bannerPath}`} alt="" class="size-full object-cover" />}
+              </div>
+              <TripPhoto trip={trip} class="relative -mt-10 ml-4 size-20 border-4 border-card text-4xl" />
+            </div>
+            <TripImageInputs trip={trip} />
+          </section>
+        )
+      }
+
+      {
+        isOwner ? (
+          <section class="panel" aria-labelledby="owner-title">
+            <h2 id="owner-title" class="panel-title">Propriété</h2>
+            {successors.length > 0 && (
+              <form class="flex flex-col gap-4 border-b border-border pb-6" data-api={`${tripUrl}/owner`} data-method="PUT" data-confirm="Transférer la propriété du voyage ?">
+                <Field id="successor" name="userId" label="Transférer le voyage à" options={successors} />
+                <p class="hint">Vous resterez administrateur et pourrez ensuite quitter le voyage.</p>
+                <FormError />
+                <button type="submit" class="btn-outline">Transférer</button>
+              </form>
+            )}
+            <button type="button" class="btn-destructive" data-action={tripUrl} data-method="DELETE" data-redirect="/trips" data-confirm="Supprimer définitivement ce voyage et toutes ses données ?">Supprimer le voyage</button>
+          </section>
+        ) : (
+          <section class="panel" aria-labelledby="leave-title">
+            <h2 id="leave-title" class="panel-title">Quitter</h2>
+            <p>Vous perdrez l’accès au voyage. Si vous revenez avec un lien, vous retrouverez vos données.</p>
+            <button type="button" class="btn-destructive" data-action={`${tripUrl}/membership`} data-method="DELETE" data-redirect="/trips" data-confirm="Quitter ce voyage ?">Quitter le voyage</button>
+          </section>
+        )
+      }
+    </div>
+  </div>
+</TripLayout>

@@ -1,0 +1,168 @@
+---
+import FormError from "../../../components/auth/FormError.astro";
+import InvitationLink from "../../../components/trips/InvitationLink.astro";
+import PersonPhoto from "../../../components/trips/PersonPhoto.astro";
+import Dialog from "../../../components/ui/Dialog.astro";
+import Icon from "../../../components/ui/Icon.astro";
+import TripLayout from "../../../layouts/TripLayout.astro";
+import { getCurrentUser } from "../../../lib/current-user";
+import { formatCount, formatDay, isCustomColor, memberColorNames, roleLabels, toMemberColorStyle } from "../../../lib/format";
+import { canOrganize, findTrip, requireFromApi, type Member } from "../../../lib/trips";
+
+const defaultCustomColor = "#7d4f30";
+
+type Invitation = { id: string; expiresAt: string; createdAt: string };
+type ExcludedUser = { userId: string; displayName: string };
+
+const trip = await findTrip(Astro.request, Astro.params.id ?? "");
+const user = await getCurrentUser(Astro.request);
+if (trip === null || user === null) {
+  return Astro.redirect("/trips");
+}
+const tripUrl = `/trips/${trip.id}`;
+const editable = canOrganize(trip);
+const isOwner = trip.role === "OWNER";
+const [{ members }, { invitations }, { users: excluded }] = await Promise.all([
+  requireFromApi<{ members: Member[] }>(Astro.request, `${tripUrl}/members`),
+  editable ? requireFromApi<{ invitations: Invitation[] }>(Astro.request, `${tripUrl}/invitations`) : { invitations: [] },
+  editable ? requireFromApi<{ users: ExcludedUser[] }>(Astro.request, `${tripUrl}/exclusions`) : { users: [] },
+]);
+const colorOwners = new Map(members.filter((member) => member.userId !== user.id).map((member) => [member.color, member.displayName]));
+const ownColor = members.find((member) => member.userId === user.id)?.color ?? "";
+const colorChoices = memberColorNames.map((name, index) => {
+  const color = String(index + 1);
+  return { name, color, isOwn: color === ownColor, takenBy: colorOwners.get(color) };
+});
+const hasCustomColor = isCustomColor(ownColor);
+const canManage = (member: Member) => member.userId !== user.id && member.role !== "OWNER" && (isOwner || (editable && member.role === "MEMBER"));
+---
+
+<TripLayout trip={trip} section="group" heading="Groupe">
+  <div class:list={[editable && "split"]}>
+    <section class="pane" aria-labelledby="members-title">
+      <h2 id="members-title" class="panel-title">{formatCount(members.length, "membre")}</h2>
+      <ul>
+        {
+          members.map((member) => (
+            <li class="panel-row">
+              <a href={`/profile/${member.userId}`} class="group flex min-w-0 flex-1 items-center gap-4">
+                <PersonPhoto name={member.displayName} photoPath={member.hasAvatar ? `/profile/${member.userId}/avatar` : null} class="size-14 text-2xl" />
+                <span class="min-w-0 font-semibold break-words">
+                  <span class="link-reveal">{member.displayName}</span>
+                  {member.userId === user.id && " (vous)"}
+                  <span class="hint flex items-center gap-2 font-normal">
+                    <span class="member-dot" style={toMemberColorStyle(member.color)} role="img" aria-label={`Couleur : ${memberColorNames[Number(member.color) - 1] ?? "personnalisée"}`} />
+                    {roleLabels[member.role]}
+                  </span>
+                </span>
+              </a>
+              {member.userId === user.id && (
+                <button type="button" class="btn-outline btn-small" data-open-dialog="own-color">Ma couleur</button>
+              )}
+              {canManage(member) && (
+                <button type="button" class="btn-ghost btn-icon" data-open-dialog={`member-${member.userId}`} aria-label={`Gérer ${member.displayName}`}>
+                  <Icon name="settings" />
+                </button>
+              )}
+              {canManage(member) && (
+                <Dialog id={`member-${member.userId}`} title={member.displayName}>
+                  {isOwner && (
+                    <div class="flex flex-col gap-2">
+                      <button type="button" class="btn-outline" data-action={`${tripUrl}/members/${member.userId}`} data-method="PATCH" data-body={JSON.stringify({ role: member.role === "ADMIN" ? "MEMBER" : "ADMIN" })}>
+                        {member.role === "ADMIN" ? "Repasser simple membre" : "Nommer administrateur"}
+                      </button>
+                      <p class="hint">Un administrateur modifie l’itinéraire, le budget commun et invite des personnes.</p>
+                    </div>
+                  )}
+                  <div class="flex flex-col gap-2">
+                    <button type="button" class="btn-destructive" data-action={`${tripUrl}/members/${member.userId}`} data-method="DELETE" data-confirm={`Retirer ${member.displayName} du voyage ?`}>Retirer du voyage</button>
+                    <p class="hint">Cette personne ne pourra pas revenir avec un lien, sauf si vous l’y autorisez.</p>
+                  </div>
+                </Dialog>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+      {
+        excluded.length > 0 && (
+          <div>
+            <h3 class="pb-2 font-sans text-base! font-bold">Personnes retirées</h3>
+            <ul>
+              {excluded.map((person) => (
+                <li class="panel-row">
+                  <span class="min-w-0 flex-1 break-words">{person.displayName}</span>
+                  <button type="button" class="link-underline font-semibold" data-action={`${tripUrl}/exclusions/${person.userId}`} data-method="DELETE">Autoriser à revenir</button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </section>
+
+    {
+      editable && (
+        <section class="flex flex-col gap-5 rounded-(--frame-radius) bg-accent p-6 text-accent-foreground md:p-8" aria-labelledby="invite-title">
+          <h2 id="invite-title" class="uppercase">Qui part avec vous ?</h2>
+          <p>Créez un lien et envoyez-le où vous voulez. Il reste valable 7 jours et n’est affiché qu’une fois.</p>
+          <InvitationLink tripUrl={tripUrl} />
+          {invitations.length > 0 && (
+            <ul>
+              {invitations.map((invitation) => (
+                <li class="panel-row border-primary!">
+                  <span class="flex-1">Lien actif jusqu’au {formatDay(invitation.expiresAt)}</span>
+                  <button type="button" class="font-bold underline underline-offset-4" data-action={`${tripUrl}/invitations/${invitation.id}`} data-method="DELETE" data-confirm="Désactiver ce lien ?">Désactiver</button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )
+    }
+  </div>
+
+  <Dialog id="own-color" title="Ma couleur">
+    <p>Elle montre au groupe ce que vous avez payé dans le budget commun.</p>
+    <form class="flex flex-col gap-4" data-api={`${tripUrl}/membership/color`} data-method="PUT" data-auto-submit>
+      <ul class="grid grid-cols-2 gap-2">
+        {
+          colorChoices.map((choice) => (
+            <li>
+              <button
+                type="button"
+                class="group flex h-full min-h-14 w-full items-center gap-3 rounded-lg border border-border px-3 text-left hover:bg-secondary disabled:pointer-events-none disabled:border-dashed disabled:text-muted-foreground aria-pressed:border-primary aria-pressed:bg-muted"
+                aria-pressed={choice.isOwn}
+                disabled={choice.takenBy !== undefined}
+                data-action={`${tripUrl}/membership/color`}
+                data-method="PUT"
+                data-body={JSON.stringify({ color: choice.color })}
+              >
+                <span class="member-dot size-6 group-disabled:opacity-40" style={toMemberColorStyle(choice.color)} />
+                <span class="min-w-0 flex-1 font-semibold break-words">
+                  {choice.name}
+                  {choice.takenBy && <span class="hint block font-normal">Prise par {choice.takenBy}</span>}
+                </span>
+                {choice.isOwn && <Icon name="check" />}
+              </button>
+            </li>
+          ))
+        }
+        <li>
+          <label
+            class:list={[
+              "relative flex h-full min-h-14 items-center gap-3 rounded-lg border px-3 font-semibold hover:bg-secondary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
+              hasCustomColor ? "border-primary bg-muted" : "border-border",
+            ]}
+          >
+            {hasCustomColor ? <span class="member-dot size-6" style={toMemberColorStyle(ownColor)} /> : <Icon name="plus" class="size-6" />}
+            <span class="flex-1">Au choix</span>
+            {hasCustomColor && <Icon name="check" />}
+            <input type="color" name="color" value={hasCustomColor ? ownColor : defaultCustomColor} class="absolute inset-0 size-full cursor-pointer opacity-0" />
+          </label>
+        </li>
+      </ul>
+      <FormError />
+    </form>
+  </Dialog>
+</TripLayout>

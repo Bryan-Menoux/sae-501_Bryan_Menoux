@@ -1,0 +1,94 @@
+---
+import Layout from "./Layout.astro";
+import TripPhoto from "../components/trips/TripPhoto.astro";
+import Icon from "../components/ui/Icon.astro";
+import { formatDay } from "../lib/format";
+import type { Trip } from "../lib/trips";
+import { apiBaseUrl } from "../scripts/api-client";
+
+interface Props {
+  trip: Trip;
+  section: "group" | "settings";
+  heading?: string;
+}
+
+const { trip, section, heading } = Astro.props;
+const tripUrl = `/trips/${trip.id}`;
+const Title = heading ? "p" : "h1";
+const sections = [
+  { path: "group", label: "Groupe", icon: "users" },
+];
+---
+
+<Layout title={heading ? `${heading} · ${trip.title} · Etavia` : `${trip.title} · Etavia`}>
+  <main class="flex flex-col gap-6 pb-28 lg:gap-8 lg:pb-16">
+    <header data-trip-url={tripUrl} class="relative mx-4 mt-2 pt-44 md:mx-8 md:pt-64">
+      <div data-banner-frame class="absolute inset-0 overflow-hidden rounded-(--frame-radius) bg-accent">
+        {trip.bannerPath && <img src={`${apiBaseUrl}${trip.bannerPath}`} alt="" decoding="sync" class="size-full object-cover" />}
+      </div>
+      <script is:inline>
+        {
+          const header = document.currentScript.parentElement;
+          const image = header.querySelector("img");
+          const [navigation] = performance.getEntriesByType("navigation");
+          const isInsideTrip = document.referrer !== "" && new URL(document.referrer).pathname.startsWith(header.dataset.tripUrl);
+          const isAfterSaving = sessionStorage.getItem("reloadedAfterSaving") !== null;
+          sessionStorage.removeItem("reloadedAfterSaving");
+          if (navigation?.type === "reload" ? !isAfterSaving : navigation?.type === "navigate" && !isInsideTrip) {
+            const painted = new Promise((resolve) => new PerformanceObserver(resolve).observe({ type: "paint", buffered: true }));
+            const loaded = image?.complete === false && new Promise((resolve) => (image.onload = image.onerror = resolve));
+            const timeout = new Promise((resolve) => setTimeout(resolve, 1000));
+            header.dataset.entrance = "waiting";
+            Promise.race([Promise.all([painted, loaded]), timeout]).then(() => (header.dataset.entrance = ""));
+          }
+        }
+      </script>
+      <p class="notch notch-short notch-top-end frame-label absolute top-0 right-0 pb-3 pl-4 text-xl md:pb-4 md:pl-6 md:text-3xl">
+        <span class="notch-text block">{trip.departureAt ? formatDay(trip.departureAt) : "Date à préciser"}</span>
+      </p>
+      <a
+        href={`${tripUrl}/settings`}
+        class:list={["btn-cancel btn-icon absolute top-4 left-4", section === "settings" && (trip.bannerPath ? "bg-accent!" : "bg-primary! text-primary-foreground!")]}
+        aria-current={section === "settings" ? "page" : undefined}
+        aria-label="Réglages du voyage"
+      >
+        <Icon name="settings" />
+      </a>
+      <div class="notch notch-bottom-start notch-around-photo relative flex w-fit max-w-[92%] items-center gap-3 pt-4 pr-5 md:gap-5 md:pt-6 md:pr-8">
+        <TripPhoto trip={trip} class="size-14 text-3xl md:size-24 md:text-5xl" />
+        <Title
+          class="notch-text min-w-0 font-heading text-[length:var(--text-h2-size)] leading-(--text-h2-leading) font-black break-words uppercase md:text-[length:var(--text-h1-size)] md:leading-(--text-h1-leading)"
+        >
+          {trip.title}
+        </Title>
+      </div>
+    </header>
+    <div class="page max-lg:contents">
+      <nav class="trip-nav" aria-label="Sections du voyage">
+        {
+          sections.map((item) => (
+            <a href={`${tripUrl}/${item.path}`} aria-current={item.path === section ? "page" : undefined}>
+              <span class="trip-nav-icon">
+                <Icon name={item.icon} />
+              </span>
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+    <div class="page flex flex-col gap-6">
+      {heading && <h1 class="text-[length:var(--text-h2-size)] leading-(--text-h2-leading) break-words uppercase">{heading}</h1>}
+      <slot />
+    </div>
+  </main>
+</Layout>
+
+<script>
+  import { fillLocalDates, initApiForms } from "../scripts/api-forms";
+  import { initDialogs } from "../scripts/dialogs";
+
+  initDialogs();
+  initApiForms();
+  fillLocalDates();
+</script>
