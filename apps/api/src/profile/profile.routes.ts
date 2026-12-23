@@ -4,15 +4,15 @@ import { errorSchema } from '../auth/auth.schemas.js';
 import type { Database } from '../db.js';
 import multipart from '@fastify/multipart';
 import {
-  avatarImageSchema,
-  avatarUploadedSchema,
+  imageSchema,
+  imageUploadedSchema,
   profileSchema,
   publicProfileSchema,
   updateProfileBodySchema,
   userIdParamsSchema,
 } from './profile.schemas.js';
 import { countKnownPreferences, findProfile, findPublicProfile, saveProfile } from './profile-data.js';
-import { UnsupportedImageError, avatarMaxBytes, findAvatar, optimizeAvatar, saveAvatar } from './profile-avatar.js';
+import { UnsupportedImageError, profileImageKinds, storeImage } from './profile-images.js';
 
 type ProfileRoutesOptions = {
   database: Database;
@@ -25,86 +25,87 @@ const unknownPreferenceMessage = 'Une préférence sélectionnée est inconnue.'
 const loadErrorMessage = 'Impossible de charger le profil.';
 const userNotFoundMessage = 'Utilisateur introuvable.';
 const saveErrorMessage = 'Impossible d’enregistrer le profil.';
-const avatarFormMessage = 'Envoyez l’image en multipart/form-data.';
-const missingAvatarMessage = 'Aucune image envoyée.';
+const imageFormMessage = 'Envoyez l’image en multipart/form-data.';
+const missingImageMessage = 'Aucune image envoyée.';
 const unsupportedImageMessage = 'Format non pris en charge. Utilisez JPEG, PNG ou WebP.';
-const avatarTooLargeMessage = 'L’image dépasse 2 Mo.';
-const saveAvatarErrorMessage = 'Impossible d’enregistrer l’image.';
-const avatarNotFoundMessage = 'Aucun avatar pour ce profil.';
+const imageTooLargeMessage = (maxBytes: number) => `L’image dépasse ${maxBytes / (1024 * 1024)} Mo.`;
+const saveImageErrorMessage = 'Impossible d’enregistrer l’image.';
+const imageNotFoundMessage = 'Aucune image pour ce profil.';
 
 export const profileRoutes: FastifyPluginAsyncTypebox<ProfileRoutesOptions> = async (app, { database }) => {
-  await app.register(multipart, { limits: { fileSize: avatarMaxBytes, files: 1 } });
+  await app.register(multipart, { limits: { files: 1 } });
 
-  app.put(
-    '/avatar',
-    {
-      schema: {
-        response: {
-          200: avatarUploadedSchema,
-          400: errorSchema,
-          401: errorSchema,
-          413: errorSchema,
-          500: errorSchema,
+  for (const kind of profileImageKinds) {
+    app.put(
+      `/${kind.name}`,
+      {
+        schema: {
+          response: {
+            200: imageUploadedSchema,
+            400: errorSchema,
+            401: errorSchema,
+            413: errorSchema,
+            500: errorSchema,
+          },
         },
       },
-    },
-    async (request, reply) => {
-      const userId = request.session.userId;
-      if (userId === undefined) {
-        return reply.code(401).send({ error: notLoggedInMessage });
-      }
-      if (!request.isMultipart()) {
-        return reply.code(400).send({ error: avatarFormMessage });
-      }
-      try {
-        const file = await request.file();
-        if (file === undefined) {
-          return reply.code(400).send({ error: missingAvatarMessage });
+      async (request, reply) => {
+        const userId = request.session.userId;
+        if (userId === undefined) {
+          return reply.code(401).send({ error: notLoggedInMessage });
         }
-        const content = await optimizeAvatar(await file.toBuffer());
-        await saveAvatar(database, userId, content);
-        return reply.send({ hasAvatar: true });
-      } catch (error) {
-        if (error instanceof UnsupportedImageError) {
-          return reply.code(400).send({ error: unsupportedImageMessage });
+        if (!request.isMultipart()) {
+          return reply.code(400).send({ error: imageFormMessage });
         }
-        if (isFileTooLargeError(error)) {
-          return reply.code(413).send({ error: avatarTooLargeMessage });
+        try {
+          const file = await request.file({ limits: { fileSize: kind.maxBytes } });
+          if (file === undefined) {
+            return reply.code(400).send({ error: missingImageMessage });
+          }
+          await storeImage(database, userId, kind, await file.toBuffer());
+          return reply.send({ uploaded: true });
+        } catch (error) {
+          if (error instanceof UnsupportedImageError) {
+            return reply.code(400).send({ error: unsupportedImageMessage });
+          }
+          if (isFileTooLargeError(error)) {
+            return reply.code(413).send({ error: imageTooLargeMessage(kind.maxBytes) });
+          }
+          return reply.code(500).send(serverErrorBody(request.log, saveImageErrorMessage, error));
         }
-        return reply.code(500).send(serverErrorBody(request.log, saveAvatarErrorMessage, error));
-      }
-    },
-  );
+      },
+    );
 
-  app.get(
-    '/:id/avatar',
-    {
-      schema: {
-        params: userIdParamsSchema,
-        response: {
-          200: avatarImageSchema,
-          401: errorSchema,
-          404: errorSchema,
-          500: errorSchema,
+    app.get(
+      `/:id/${kind.name}`,
+      {
+        schema: {
+          params: userIdParamsSchema,
+          response: {
+            200: imageSchema,
+            401: errorSchema,
+            404: errorSchema,
+            500: errorSchema,
+          },
         },
       },
-    },
-    async (request, reply) => {
-      if (request.session.userId === undefined) {
-        return reply.code(401).send({ error: notLoggedInMessage });
-      }
-      try {
-        const avatar = await findAvatar(database, request.params.id);
-        if (avatar === null) {
-          return reply.code(404).send({ error: avatarNotFoundMessage });
+      async (request, reply) => {
+        if (request.session.userId === undefined) {
+          return reply.code(401).send({ error: notLoggedInMessage });
         }
-        reply.header('Content-Type', avatar.mimeType).header('Cache-Control', 'private, no-cache');
-        return reply.send(Buffer.from(avatar.content));
-      } catch (error) {
-        return reply.code(500).send(serverErrorBody(request.log, loadErrorMessage, error));
-      }
-    },
-  );
+        try {
+          const image = await kind.find(database, request.params.id);
+          if (image === null) {
+            return reply.code(404).send({ error: imageNotFoundMessage });
+          }
+          reply.header('Content-Type', image.mimeType).header('Cache-Control', 'private, no-cache');
+          return reply.send(Buffer.from(image.content));
+        } catch (error) {
+          return reply.code(500).send(serverErrorBody(request.log, loadErrorMessage, error));
+        }
+      },
+    );
+  }
 
   app.get(
     '/',
