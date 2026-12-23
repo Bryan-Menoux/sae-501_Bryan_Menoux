@@ -18,7 +18,7 @@ type SessionRequest = {
   session: { userId?: string | undefined };
 };
 
-type TripRequest = SessionRequest & {
+export type TripRequest = SessionRequest & {
   params: { tripId: string };
 };
 

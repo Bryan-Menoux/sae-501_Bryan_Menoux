@@ -3,30 +3,33 @@ import Layout from "./Layout.astro";
 import TripPhoto from "../components/trips/TripPhoto.astro";
 import Icon from "../components/ui/Icon.astro";
 import { formatDay } from "../lib/format";
-import type { Trip } from "../lib/trips";
+import type { TripDetail } from "../lib/trips";
 import { apiBaseUrl } from "../scripts/api-client";
 
 interface Props {
-  trip: Trip;
-  section: "" | "planning" | "budget" | "group" | "settings";
+  trip: TripDetail;
+  section: "" | "planning" | "messages" | "budget" | "group" | "settings";
   heading?: string;
   back?: { href: string; label: string };
+  fullScreenOnMobile?: boolean;
 }
 
-const { trip, section, heading, back } = Astro.props;
+const { trip, section, heading, back, fullScreenOnMobile = false } = Astro.props;
 const tripUrl = `/trips/${trip.id}`;
 const Title = heading ? "p" : "h1";
+const mobileChrome = fullScreenOnMobile ? "max-lg:hidden" : undefined;
 const sections = [
   { path: "", label: "Itinéraire", icon: "route" },
   { path: "planning", label: "Organisation", icon: "list-checks" },
+  { path: "messages", label: "Messages", icon: "message-circle" },
   { path: "budget", label: "Budget", icon: "wallet" },
   { path: "group", label: "Groupe", icon: "users" },
 ];
 ---
 
-<Layout title={heading ? `${heading} · ${trip.title} · Etavia` : `${trip.title} · Etavia`}>
+<Layout title={heading ? `${heading} · ${trip.title} · Etavia` : `${trip.title} · Etavia`} headerClass={mobileChrome}>
   <main class="flex flex-col gap-6 pb-28 lg:gap-8 lg:pb-16">
-    <header data-trip-url={tripUrl} class="relative mx-4 mt-2 pt-44 md:mx-8 md:pt-64">
+    <header data-trip-url={tripUrl} class:list={["relative mx-4 mt-2 pt-44 md:mx-8 md:pt-64", mobileChrome]}>
       <div data-banner-frame class="absolute inset-0 overflow-hidden rounded-(--frame-radius) bg-accent">
         {trip.bannerPath && <img src={`${apiBaseUrl}${trip.bannerPath}`} alt="" decoding="sync" class="size-full object-cover" />}
       </div>
@@ -67,7 +70,7 @@ const sections = [
         </Title>
       </div>
     </header>
-    <div class="page max-lg:contents">
+    <div class:list={["page", mobileChrome ?? "max-lg:contents"]}>
       <nav class="trip-nav" aria-label="Sections du voyage">
         {
           sections.map((item) => (
@@ -76,6 +79,12 @@ const sections = [
                 <Icon name={item.icon} />
               </span>
               {item.label}
+              {item.path === "messages" && (
+                <span class="count-badge" data-unread-messages hidden={trip.unreadMessageCount === 0}>
+                  <span class="sr-only">Non lus : </span>
+                  <span data-count>{trip.unreadMessageCount}</span>
+                </span>
+              )}
             </a>
           ))
         }
@@ -85,7 +94,7 @@ const sections = [
       {back && (
         <a href={back.href} class="link-underline inline-flex w-fit items-center gap-1 font-semibold"><Icon name="chevron-left" />{back.label}</a>
       )}
-      {heading && <h1 class="text-[length:var(--text-h2-size)] leading-(--text-h2-leading) break-words uppercase">{heading}</h1>}
+      {heading && <h1 class:list={["text-[length:var(--text-h2-size)] leading-(--text-h2-leading) break-words uppercase", mobileChrome]}>{heading}</h1>}
       <slot />
     </div>
   </main>

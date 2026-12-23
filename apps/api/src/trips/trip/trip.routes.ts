@@ -1,5 +1,6 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import type { Database } from '../../db.js';
+import { countUnreadMessages } from '../messages/messages-data.js';
 import { requireOwner, requireTripAccess, requireUserId, serverErrorBody, tripNotFoundMessage } from '../shared/trip-access.js';
 import {
   createTrip,
@@ -10,7 +11,7 @@ import {
   updateTripRecord,
 } from './trip-data.js';
 import { tripCommonResponses, tripIdParamsSchema } from '../shared/trip-schemas.js';
-import { tripBodySchema, tripListQuerySchema, tripListSchema, tripResponseSchema } from './trip.schemas.js';
+import { tripBodySchema, tripDetailResponseSchema, tripListQuerySchema, tripListSchema, tripResponseSchema } from './trip.schemas.js';
 
 type TripRoutesOptions = {
   database: Database;
@@ -50,18 +51,22 @@ export const tripRoutes: FastifyPluginAsyncTypebox<TripRoutesOptions> = async (a
 
   app.get(
     '/:tripId',
-    { schema: { params: tripIdParamsSchema, response: { 200: tripResponseSchema, ...tripCommonResponses } } },
+    { schema: { params: tripIdParamsSchema, response: { 200: tripDetailResponseSchema, ...tripCommonResponses } } },
     async (request, reply) => {
+      const { tripId } = request.params;
       try {
         const access = await requireTripAccess(database, request, reply);
         if (access === undefined) {
           return reply;
         }
-        const trip = await findTripRecord(database, request.params.tripId);
+        const [trip, unreadMessageCount] = await Promise.all([
+          findTripRecord(database, tripId),
+          countUnreadMessages(database, tripId, access.userId),
+        ]);
         if (trip === null) {
           return reply.code(404).send({ error: tripNotFoundMessage });
         }
-        return reply.send({ trip: toTripSummary(trip, access.role) });
+        return reply.send({ trip: toTripSummary(trip, access.role), unreadMessageCount });
       } catch (error) {
         return reply.code(500).send(serverErrorBody(request.log, error));
       }

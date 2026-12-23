@@ -1,0 +1,210 @@
+@layer components {
+    .conversation {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding-block: 0.75rem;
+        border-radius: var(--radius-lg);
+    }
+
+    .conversation:hover .conversation-name {
+        text-decoration: underline;
+        text-underline-offset: 0.25rem;
+    }
+
+    .conversation-name {
+        overflow: hidden;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .conversation-detail {
+        font-size: 0.875rem;
+        color: var(--muted-foreground);
+    }
+
+    .conversation-unread .conversation-name {
+        font-weight: 900;
+    }
+
+    .conversation-unread .conversation-detail {
+        font-weight: 700;
+        color: var(--foreground);
+    }
+
+    @media (min-width: 64rem) {
+        .conversation {
+            padding-inline: 0.75rem;
+        }
+
+        .conversation:hover {
+            background-color: var(--muted);
+        }
+
+        .conversation:hover .conversation-name {
+            text-decoration: none;
+        }
+
+        .conversation-open,
+        .conversation-open:hover {
+            background-color: var(--accent);
+            color: var(--accent-foreground);
+        }
+
+        .conversation-open .conversation-detail {
+            color: var(--accent-foreground);
+        }
+    }
+
+    .message {
+        --bubble-radius: calc(var(--radius) * 2.2);
+        --bubble-joint: calc(var(--radius) * 0.6);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding-top: 0.1875rem;
+    }
+
+    .message-group-start {
+        padding-top: 0.875rem;
+    }
+
+    .message-mine {
+        align-items: flex-end;
+    }
+
+    .message-day {
+        display: none;
+        align-self: center;
+        padding-block: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--muted-foreground);
+    }
+
+    .message-day-start .message-day {
+        display: block;
+    }
+
+    .message-author {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .messages-group .message-group-start:not(.message-mine) .message-author {
+        position: static;
+        width: auto;
+        height: auto;
+        padding: 0 0 0.125rem 3.375rem;
+        clip-path: none;
+        font-size: 0.875rem;
+        font-weight: 700;
+    }
+
+    .message-line {
+        display: flex;
+        max-width: min(88%, 36rem);
+        align-items: flex-end;
+        gap: 0.5rem;
+    }
+
+    .message-mine .message-line {
+        flex-direction: row-reverse;
+        gap: 0.375rem;
+    }
+
+    .message:not(.message-group-end) .message-photo {
+        visibility: hidden;
+    }
+
+    .message-action {
+        position: relative;
+        width: 1.75rem;
+        height: 1.75rem;
+        margin-block: 0.5rem;
+        color: var(--muted-foreground);
+    }
+
+    .message-action::after {
+        position: absolute;
+        inset: -0.5rem;
+        content: "";
+    }
+
+    .message:not(.message-mine) .message-action {
+        display: none;
+    }
+
+    .message-bubble {
+        min-width: 0;
+        padding: 0.625rem 0.875rem;
+        border-radius: var(--bubble-radius);
+        background-color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.5rem;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    .message-mine .message-bubble {
+        background-color: var(--primary);
+        color: var(--primary-foreground);
+    }
+
+    .message:not(.message-mine, .message-group-start) .message-bubble {
+        border-start-start-radius: var(--bubble-joint);
+    }
+
+    .message:not(.message-mine, .message-group-end) .message-bubble {
+        border-end-start-radius: var(--bubble-joint);
+    }
+
+    .message-mine:not(.message-group-start) .message-bubble {
+        border-start-end-radius: var(--bubble-joint);
+    }
+
+    .message-mine:not(.message-group-end) .message-bubble {
+        border-end-end-radius: var(--bubble-joint);
+    }
+
+    .message-details {
+        display: none;
+        gap: 0.375rem;
+        padding: 0.125rem 0.875rem 0 3.375rem;
+        font-size: 0.8125rem;
+        line-height: 1.25rem;
+        color: var(--muted-foreground);
+    }
+
+    .message-mine .message-details {
+        padding-left: 0.875rem;
+    }
+
+    .message-group-end .message-details,
+    .message-edited .message-details {
+        display: flex;
+    }
+
+    .message:not(.message-group-end) time,
+    .message:not(.message-edited) .message-edited-label {
+        display: none;
+    }
+
+    .message-pending {
+        opacity: 0.6;
+    }
+
+    .message-pending .message-action {
+        visibility: hidden;
+    }
+
+    @media (hover: hover) {
+        .message:not(:hover) .message-action:not(:focus-visible) {
+            opacity: 0;
+        }
+    }
+}

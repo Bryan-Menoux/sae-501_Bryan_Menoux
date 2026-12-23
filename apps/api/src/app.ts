@@ -2,6 +2,7 @@ import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
 import session from '@fastify/session';
+import websocket from '@fastify/websocket';
 import Fastify from 'fastify';
 import {
   TypeBoxValidatorCompiler,
@@ -18,11 +19,14 @@ import type { Database } from './db.js';
 import { profileRoutes } from './profile/profile.routes.js';
 import { tripsRoutes } from './trips/trips.routes.js';
 
+const maxSocketPayloadBytes = 1024;
+
 export async function buildApp(config: AppConfig, database: Database) {
   registerAjvFormats();
   const app = Fastify({ logger: true, trustProxy: config.isProduction }).withTypeProvider<TypeBoxTypeProvider>();
   app.setValidatorCompiler(TypeBoxValidatorCompiler);
 
+  await app.register(websocket, { options: { maxPayload: maxSocketPayloadBytes } });
   await app.register(cors, {
     origin: config.webOrigin,
     credentials: true,

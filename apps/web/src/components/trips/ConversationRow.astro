@@ -1,0 +1,38 @@
+---
+import PersonPhoto from "./PersonPhoto.astro";
+import TripPhoto from "./TripPhoto.astro";
+import { formatShortMoment } from "../../lib/format";
+import { deletedAccountName, describeLastMessage, groupKey, type Conversation } from "../../lib/messages";
+import type { Trip } from "../../lib/trips";
+
+interface Props {
+  trip: Trip;
+  userId: string;
+  conversation?: Conversation;
+  isOpen?: boolean;
+  isCurrentPage?: boolean;
+}
+
+const { trip, userId, conversation, isOpen, isCurrentPage } = Astro.props;
+const { key, name, photoPath, lastMessage, unreadCount = 0 } = conversation ?? {};
+---
+
+<li data-conversation={key}>
+  <a
+    href={`/trips/${trip.id}/messages/${key}#discussion`}
+    class:list={["conversation", { "conversation-open": isOpen, "conversation-unread": unreadCount > 0 }]}
+    aria-current={isCurrentPage ? "page" : undefined}
+  >
+    {key === groupKey ? <TripPhoto trip={trip} class="size-13 text-2xl" /> : <PersonPhoto name={name} photoPath={photoPath} class="size-13 text-2xl" />}
+    <span class="min-w-0 flex-1">
+      <span class="flex items-baseline justify-between gap-3">
+        <span class="conversation-name" data-name>{name ?? deletedAccountName}</span>
+        <time class="conversation-detail shrink-0" data-time datetime={lastMessage?.createdAt}>{lastMessage && formatShortMoment(lastMessage.createdAt)}</time>
+      </span>
+      <span class="flex items-center justify-between gap-3">
+        <span class="conversation-detail truncate" data-last-message>{conversation && describeLastMessage(conversation, userId)}</span>
+        <span class="count-badge" data-unread hidden={unreadCount === 0}><span class="sr-only">Non lus : </span><span data-count>{unreadCount}</span></span>
+      </span>
+    </span>
+  </a>
+</li>
