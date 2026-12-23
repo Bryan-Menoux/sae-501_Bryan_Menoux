@@ -1,0 +1,40 @@
+---
+import type { Member, Stop, Task } from "../../lib/trips";
+import Field from "./Field.astro";
+
+interface Props {
+  prefix: string;
+  members: Member[];
+  stops: Stop[];
+  task?: Task;
+}
+
+const { prefix, members, stops, task } = Astro.props;
+const stopOptions = [{ value: "", label: "Tout le voyage" }, ...stops.map((stop) => ({ value: stop.id, label: stop.name }))];
+---
+
+<Field id={`${prefix}-title`} name="title" label="Tâche" required maxlength="200" pattern=".*\S.*" value={task?.title} wide />
+{stops.length > 0 && <Field id={`${prefix}-stop`} name="stopId" label="Étape concernée" data-type="nullable" options={stopOptions} value={task?.stopId ?? ""} wide />}
+{
+  !task?.isPrivate && members.length > 1 && (
+    <fieldset class="form-wide">
+      <legend class="field-label mb-3">Qui s’en occupe ?</legend>
+      <div class="choices choices-slide">
+        {members.map((member) => (
+          <label class="choice">
+            <input type="checkbox" name="assigneeIds" value={member.userId} data-type="array" checked={task?.assigneeIds.includes(member.userId)} />
+            {member.displayName}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+{
+  !task && (
+    <label class="form-wide flex min-h-11 items-center gap-3">
+      <input type="checkbox" name="isPrivate" data-type="boolean" class="size-5 accent-primary" />
+      Visible par moi seul
+    </label>
+  )
+}

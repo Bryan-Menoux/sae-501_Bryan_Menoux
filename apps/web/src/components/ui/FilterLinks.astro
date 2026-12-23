@@ -1,0 +1,56 @@
+---
+import { toListAnchor } from "../../lib/lists";
+import Icon from "./Icon.astro";
+
+interface Props {
+  label: string;
+  name: string;
+  current: string;
+  options: { value: string; label: string; count?: number }[];
+  isMenuOnMobile?: boolean;
+}
+
+const { label, name, current, options, isMenuOnMobile = false } = Astro.props;
+const links = options.map((option, index) => ({
+  label: option.label,
+  count: option.count,
+  href: toListAnchor(Astro.url, { [name]: index === 0 ? "" : option.value }),
+  isCurrent: option.value === current,
+}));
+---
+
+<div class="flex min-w-0 flex-col gap-2">
+  {isMenuOnMobile && <p class="text-sm font-semibold" aria-hidden="true">{label}</p>}
+  <nav class:list={["choices choices-slide", isMenuOnMobile && "max-md:hidden"]} aria-label={label}>
+    {
+      links.map((link) => (
+        <a href={link.href} class="choice" aria-current={link.isCurrent ? "page" : undefined}>
+          {link.label}
+          {link.count !== undefined && ` (${link.count})`}
+        </a>
+      ))
+    }
+  </nav>
+  {
+    isMenuOnMobile && (
+      <div class="relative min-w-0 md:hidden">
+        <select class="field bg-card pr-8 pl-3 font-semibold" aria-label={label} autocomplete="off" data-filter-menu>
+          {links.map((link) => (
+            <option value={link.href} selected={link.isCurrent}>
+              {link.label}
+            </option>
+          ))}
+        </select>
+        <span class="field-unit right-3">
+          <Icon name="chevron-right" class="size-4 rotate-90" />
+        </span>
+      </div>
+    )
+  }
+</div>
+
+<script>
+  document.querySelectorAll<HTMLSelectElement>("[data-filter-menu]").forEach((menu) => {
+    menu.addEventListener("change", () => window.location.assign(menu.value));
+  });
+</script>

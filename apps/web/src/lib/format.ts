@@ -1,6 +1,7 @@
 const timeZone = "Europe/Paris";
 const dayFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone });
 const momentFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone });
+const euroFormat = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
 
 export function formatDay(value: string): string {
   return dayFormat.format(new Date(value));
@@ -30,6 +31,10 @@ export function formatRoute(stopNames: string[]): string | null {
   return first === undefined || stopNames.length === 1 ? (first ?? null) : `${first} – ${last}`;
 }
 
+export function formatEuros(amount: number): string {
+  return euroFormat.format(amount);
+}
+
 export const memberColorNames = ["Bleu", "Orange", "Vert", "Prune", "Rose", "Turquoise", "Violet", "Olive", "Indigo"];
 
 export function isCustomColor(color: string): boolean {
@@ -50,4 +55,16 @@ export const transportLabels = {
   WALK: "À pied",
 } as const;
 
+export const statusLabels = {
+  TO_BUY: "À acheter",
+  BOUGHT: "Acheté",
+  ALREADY_OWNED: "Je l’ai déjà",
+  TO_RENT: "À louer",
+  RENTED: "Loué",
+  TO_PREPARE: "À préparer",
+  READY: "Prêt",
+} as const;
+
 export const roleLabels = { OWNER: "Propriétaire", ADMIN: "Administrateur", MEMBER: "Membre" } as const;
+
+export const proposalLabels = { PROPOSED: "En attente", VALIDATED: "Acceptée", REJECTED: "Refusée" } as const;

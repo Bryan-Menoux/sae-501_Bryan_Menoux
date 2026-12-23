@@ -1,0 +1,20 @@
+---
+interface Props {
+  label: string;
+  panes: { id: string; label: string; href: string }[];
+  current: string;
+  class?: string;
+}
+
+const { label, panes, current, class: className } = Astro.props;
+---
+
+<nav class:list={["segmented", className]} aria-label={label}>
+  {
+    panes.map((pane) => (
+      <a href={pane.href} aria-current={pane.id === current ? "page" : undefined}>
+        {pane.label}
+      </a>
+    ))
+  }
+</nav>

@@ -1,10 +1,11 @@
-import type { roleLabels, transportLabels } from "./format";
+import type { proposalLabels, roleLabels, statusLabels, transportLabels } from "./format";
 import { serverApiBaseUrl } from "../scripts/api-client";
 import { readSessionCookie } from "./current-user";
 import { paginate } from "./lists";
 
 export type TripRole = keyof typeof roleLabels;
 export type TransportMode = keyof typeof transportLabels;
+export type EquipmentStatus = keyof typeof statusLabels;
 
 export type Trip = {
   id: string;
@@ -64,6 +65,41 @@ export type Transport = {
 
 export type Segment = { id: string; fromStopId: string; toStopId: string; transports: Transport[] };
 export type Itinerary = { stops: Stop[]; segments: Segment[] };
+
+export type Task = {
+  id: string;
+  title: string;
+  isDone: boolean;
+  stopId: string | null;
+  isPrivate: boolean;
+  assigneeIds: string[];
+};
+
+export type Suggestion = {
+  id: string;
+  name: string;
+  description: string | null;
+  recommendedSolution: string | null;
+  location: string | null;
+  pricePerPersonEur: number | null;
+  stopIds: string[];
+};
+
+export type PersonalEquipment = {
+  suggested: (Suggestion & { status: EquipmentStatus | null; notes: string | null; actualEur: number | null })[];
+  items: { id: string; name: string; status: EquipmentStatus; notes: string | null; removed: boolean }[];
+};
+
+export type RentalProposal = {
+  id: string;
+  stopId: string;
+  title: string;
+  location: string | null;
+  description: string | null;
+  status: keyof typeof proposalLabels;
+  authorId: string | null;
+  authorName: string | null;
+};
 
 const unavailableMessage = "Impossible de charger le voyage.";
 const absentStatuses = new Set([400, 401, 404]);
