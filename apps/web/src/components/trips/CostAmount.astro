@@ -1,0 +1,19 @@
+---
+import { formatEuros } from "../../lib/format";
+
+interface Props {
+  planned: number;
+  paid: number | null;
+  localCurrency?: string | null;
+}
+
+const { planned, paid, localCurrency } = Astro.props;
+const cost = paid ?? planned;
+---
+
+<p class="shrink-0 text-right">
+  {formatEuros(cost)}
+  {localCurrency && <span class="hint block" data-eur={cost} data-currency={localCurrency} />}
+  {paid !== null ? <span class="hint block">Payé</span> : planned > 0 && <span class="hint block">À payer</span>}
+  {cost !== planned && <span class="hint block">Prévu : {formatEuros(planned)}</span>}
+</p>

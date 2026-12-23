@@ -1,0 +1,51 @@
+---
+import { formatEuros, toMemberColorStyle } from "../../lib/format";
+import type { SharedBudget } from "../../lib/trips";
+import Icon from "../ui/Icon.astro";
+
+interface Props {
+  shares: SharedBudget["items"][number]["shares"];
+}
+
+const { shares } = Astro.props;
+const smallestPart = 0.01;
+const parts = shares
+  .map((share) => ({ ...share, status: share.isPaid ? "A payé" : "N’a pas indiqué avoir payé" }))
+  .sort((first, second) => Number(second.isPaid) - Number(first.isPaid));
+---
+
+<details class="group/shares">
+  <summary class="flex cursor-pointer list-none flex-col gap-2 pt-1 [&::-webkit-details-marker]:hidden">
+    <span class="share-bar" aria-hidden="true">
+      {
+        parts.map((part, index) => (
+          <span class="share-part" style={[`flex-grow: ${Math.max(part.amountEur, smallestPart)}`, part.isPaid && toMemberColorStyle(part.color)].filter(Boolean).join("; ")}>
+            <span class:list={["share-tip", index < parts.length / 2 ? "left-0" : "right-0"]}>
+              <strong class="block">{part.displayName}</strong>
+              {part.status}, {formatEuros(part.amountEur)}
+            </span>
+          </span>
+        ))
+      }
+    </span>
+    <span class="hint flex min-h-8 items-center gap-2">
+      <slot />
+      <span class="sr-only">Voir qui a payé</span>
+      <Icon name="chevron-right" class="size-4 rotate-90 transition-transform group-open/shares:-rotate-90 motion-reduce:transition-none" />
+    </span>
+  </summary>
+  <ul class="flex flex-col gap-3 pt-2 pb-1">
+    {
+      parts.map((part) => (
+        <li class="flex items-start gap-3">
+          <span class="member-dot mt-1.5" style={toMemberColorStyle(part.color)} />
+          <span class="min-w-0 flex-1 break-words">
+            {part.displayName}
+            <span class="hint block">{part.status}</span>
+          </span>
+          <span class:list={["shrink-0", part.isPaid ? "font-semibold" : "text-muted-foreground"]}>{formatEuros(part.amountEur)}</span>
+        </li>
+      ))
+    }
+  </ul>
+</details>

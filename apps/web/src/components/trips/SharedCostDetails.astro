@@ -1,0 +1,51 @@
+---
+import { formatEuros } from "../../lib/format";
+import type { SharedBudget } from "../../lib/trips";
+import PaymentBreakdown from "./PaymentBreakdown.astro";
+
+interface Props {
+  title: string;
+  people?: string | undefined;
+  total: number;
+  perPerson: number | null;
+  paid: number;
+  remaining: number;
+  notes?: string | null;
+  shares?: SharedBudget["items"][number]["shares"];
+}
+
+const { title, people, total, perPerson, paid, remaining, notes, shares } = Astro.props;
+const isSettled = remaining === 0;
+const status = isSettled ? "Tout est payé" : paid === 0 ? "Pas encore payé" : `Reste ${formatEuros(remaining)} à payer`;
+const perPersonLabel = perPerson !== null ? `${formatEuros(perPerson)} par personne` : null;
+---
+
+<div class="flex min-w-0 flex-1 flex-col gap-2">
+  <p class="flex items-baseline justify-between gap-4 font-semibold">
+    <span class="min-w-0 break-words">{title}</span>
+    <span class="shrink-0">{formatEuros(total)}</span>
+  </p>
+  {
+    shares ? (
+      <PaymentBreakdown shares={shares}>
+        <span class:list={["flex-1", isSettled && "font-semibold text-foreground"]}>{status}</span>
+        {perPersonLabel && <span>{perPersonLabel}</span>}
+      </PaymentBreakdown>
+    ) : (
+      <Fragment>
+        <progress
+          class="h-1.5 w-full appearance-none overflow-hidden rounded-full bg-border [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-primary"
+          value={paid}
+          max={Math.max(total, 1)}
+          aria-hidden="true"
+        />
+        <p class="hint flex items-baseline justify-between gap-4">
+          <span class:list={[isSettled && "font-semibold text-foreground"]}>{status}</span>
+          {perPersonLabel && <span class="shrink-0">{perPersonLabel}</span>}
+        </p>
+      </Fragment>
+    )
+  }
+  {people && <p class="hint break-words">{people}</p>}
+  {notes && <p class="hint break-words">{notes}</p>}
+</div>
