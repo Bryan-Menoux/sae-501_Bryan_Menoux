@@ -18,6 +18,7 @@ export const taskSchema = Type.Object({
   concernedIds: Type.Array(Type.String()),
   doneIds: Type.Array(Type.String()),
   createdAt: Type.String(),
+  updatedAt: Type.String(),
 });
 
 export const taskListSchema = Type.Object({ tasks: Type.Array(taskSchema) });

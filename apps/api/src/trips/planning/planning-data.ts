@@ -11,6 +11,7 @@ const taskSelect = {
   creatorId: true,
   privateOwnerId: true,
   createdAt: true,
+  updatedAt: true,
   assignees: { select: { userId: true } },
   completions: { select: { userId: true } },
   trip: { select: { memberships: { where: { leftAt: null }, select: { userId: true } } } },
@@ -37,6 +38,7 @@ function toTaskView(task: TaskRow) {
     concernedIds,
     doneIds,
     createdAt: task.createdAt.toISOString(),
+    updatedAt: task.updatedAt.toISOString(),
   };
 }
 
@@ -101,10 +103,15 @@ export async function createTask(database: Database, tripId: string, userId: str
   return toTaskView(task);
 }
 
+function changesContent({ title, stopId, mode, assigneeIds }: TaskUpdateBody): boolean {
+  return [title, stopId, mode, assigneeIds].some((value) => value !== undefined);
+}
+
 export async function updateTask(database: Database, task: TaskView, userId: string, body: TaskUpdateBody) {
   const updated = await database.task.update({
     where: { id: task.id },
     data: {
+      ...(changesContent(body) ? { updatedAt: new Date() } : {}),
       ...(body.title === undefined ? {} : { title: body.title.trim() }),
       ...(body.stopId === undefined ? {} : { stopId: body.stopId }),
       ...(body.isDone === undefined ? {} : toCompletionData(task, userId, body.isDone)),

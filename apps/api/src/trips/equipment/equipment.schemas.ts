@@ -33,6 +33,8 @@ const suggestionFields = {
   priceEur: nullableAmountSchema,
   isForGroup: Type.Boolean(),
   stopIds: Type.Array(Type.String()),
+  createdAt: Type.String(),
+  updatedAt: Type.String(),
 };
 
 const personalItemFields = {
@@ -41,6 +43,8 @@ const personalItemFields = {
   status: equipmentStatusSchema,
   notes: nullableStringSchema,
   removed: Type.Boolean(),
+  createdAt: Type.String(),
+  updatedAt: Type.String(),
 };
 
 const rentalProposalFields = {
@@ -54,6 +58,7 @@ const rentalProposalFields = {
   authorId: nullableStringSchema,
   authorName: nullableStringSchema,
   createdAt: Type.String(),
+  updatedAt: Type.String(),
 };
 
 export const suggestionSchema = Type.Object(suggestionFields);

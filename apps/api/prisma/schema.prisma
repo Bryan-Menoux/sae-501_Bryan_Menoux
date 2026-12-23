@@ -241,6 +241,7 @@ model Task {
   isDone         Boolean          @default(false) @map("is_done")
   isPerPerson    Boolean          @default(false) @map("is_per_person")
   createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt      DateTime         @default(now()) @map("updated_at") @db.Timestamptz()
   assignees      TaskAssignee[]
   completions    TaskCompletion[]
 
@@ -446,6 +447,8 @@ model EquipmentSuggestion {
   location            String?
   priceEur            Decimal?                  @map("price_per_person_eur") @db.Decimal(12, 2)
   isForGroup          Boolean                   @default(false) @map("is_for_group")
+  createdAt           DateTime                  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt           DateTime                  @default(now()) @map("updated_at") @db.Timestamptz()
   stops               EquipmentSuggestionStop[]
   personalItems       PersonalEquipmentItem[]
   validatedRentals    RentalProposal[]          @relation("ValidatedSuggestion")
@@ -473,6 +476,8 @@ model PersonalEquipmentItem {
   actualEur         Decimal?             @map("actual_eur") @db.Decimal(12, 2)
   suggestionRemoved Boolean              @default(false) @map("suggestion_removed")
   keptPriceEur      Decimal?             @map("kept_price_eur") @db.Decimal(12, 2)
+  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt         DateTime             @default(now()) @map("updated_at") @db.Timestamptz()
   budgetItems       PersonalBudgetItem[]
 
   @@unique([budgetId, suggestionId])
@@ -493,6 +498,7 @@ model RentalProposal {
   validatedSuggestionId String?              @map("validated_suggestion_id")
   validatedSuggestion   EquipmentSuggestion? @relation("ValidatedSuggestion", fields: [validatedSuggestionId], references: [id], onDelete: SetNull)
   createdAt             DateTime             @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt             DateTime             @default(now()) @map("updated_at") @db.Timestamptz()
 
   @@index([tripId])
 }

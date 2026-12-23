@@ -12,6 +12,8 @@ const suggestionSelect = {
   priceEur: true,
   isForGroup: true,
   stops: { select: { stopId: true } },
+  createdAt: true,
+  updatedAt: true,
 } as const;
 
 const itemSelect = {
@@ -23,6 +25,8 @@ const itemSelect = {
   suggestionId: true,
   suggestionRemoved: true,
   keptPriceEur: true,
+  createdAt: true,
+  updatedAt: true,
 } as const;
 
 type SuggestionRow = Prisma.EquipmentSuggestionGetPayload<{ select: typeof suggestionSelect }>;
@@ -49,11 +53,16 @@ function toSuggestionView(suggestion: SuggestionRow) {
     priceEur: nullableDecimalToNumber(suggestion.priceEur),
     isForGroup: suggestion.isForGroup,
     stopIds: suggestion.stops.map((link) => link.stopId),
+    ...toDates(suggestion),
   };
 }
 
 function toItemView(item: ItemRow) {
-  return { id: item.id, name: item.name, status: item.status, notes: item.notes, removed: item.suggestionRemoved };
+  return { id: item.id, name: item.name, status: item.status, notes: item.notes, removed: item.suggestionRemoved, ...toDates(item) };
+}
+
+function toDates({ createdAt, updatedAt }: { createdAt: Date; updatedAt: Date }) {
+  return { createdAt: createdAt.toISOString(), updatedAt: updatedAt.toISOString() };
 }
 
 function toSuggestionData(body: SuggestionBody) {
@@ -97,6 +106,7 @@ export async function updateSuggestion(database: Database, current: SuggestionKe
     where: { id: current.id },
     data: {
       ...data,
+      updatedAt: new Date(),
       stops: { deleteMany: {}, create: body.stopIds.map((stopId) => ({ stopId })) },
       personalItems:
         data.isForGroup === current.isForGroup ? { updateMany: { where: {}, data: { name: data.name } } } : { deleteMany: {} },
@@ -298,10 +308,13 @@ export async function updatePersonalEquipment(
   body: PersonalEquipmentBody,
 ) {
   const where = { id: equipmentId, suggestionId: null, budget: { tripId, userId } };
-  const { count } = await database.personalEquipmentItem.updateMany({ where, data: toItemData(body) });
-  if (count === 0) {
+  const data = toItemData(body);
+  const current = await database.personalEquipmentItem.findFirst({ where, select: { name: true, notes: true } });
+  if (current === null) {
     return null;
   }
+  const isRewritten = current.name !== data.name || current.notes !== data.notes;
+  await database.personalEquipmentItem.updateMany({ where, data: { ...data, ...(isRewritten && { updatedAt: new Date() }) } });
   const item = await database.personalEquipmentItem.findFirst({ where, select: itemSelect });
   return item === null ? null : toItemView(item);
 }

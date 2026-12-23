@@ -124,7 +124,7 @@ export async function findItinerary(database: Database, tripId: string) {
       select: {
         ...stopSelect,
         activities: { select: activitySelect, orderBy: { startsAt: 'asc' } },
-        accommodations: { select: accommodationSelect },
+        accommodations: { select: accommodationSelect, orderBy: { checkInAt: 'asc' } },
       },
       orderBy: { position: 'asc' },
     }),
