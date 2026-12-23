@@ -1,4 +1,5 @@
 import { callApi, finish, setBusy, showError } from "./api-forms";
+import { askConfirmation } from "./dialogs";
 
 const conflictStatus = 409;
 const scrollZone = 48;
@@ -169,7 +170,7 @@ class StopOrder {
     showError(this.form, undefined);
     let result = await callApi(url, "PUT", { stopIds });
     if (!result.ok && result.status === conflictStatus) {
-      if (!window.confirm(result.message)) {
+      if (!(await askConfirmation({ title: "Changer l’ordre ?", detail: result.message, action: "Changer l’ordre" }))) {
         setBusy(button, false);
         return;
       }

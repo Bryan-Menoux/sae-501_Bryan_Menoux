@@ -10,6 +10,7 @@ interface Props {
   submit: string;
   method?: "POST" | "PUT" | "PATCH";
   removeConfirm?: string | undefined;
+  removeDetail?: string;
   removeRedirect?: string;
   cancel?: string;
   "data-redirect"?: string | undefined;
@@ -17,7 +18,7 @@ interface Props {
   "data-parent-body"?: string;
 }
 
-const { id, title, api, submit, method = "POST", removeConfirm, removeRedirect, cancel, ...rest } = Astro.props;
+const { id, title, api, submit, method = "POST", removeConfirm, removeDetail, removeRedirect, cancel, ...rest } = Astro.props;
 ---
 
 <Dialog id={id} title={title}>
@@ -29,7 +30,7 @@ const { id, title, api, submit, method = "POST", removeConfirm, removeRedirect, 
       {cancel && <button type="button" class="btn-outline" data-close-dialog>{cancel}</button>}
       {
         removeConfirm && (
-          <button type="button" class="btn-destructive" data-action={api} data-method="DELETE" data-confirm={removeConfirm} data-redirect={removeRedirect}>
+          <button type="button" class="btn-destructive" data-action={api} data-method="DELETE" data-confirm={removeConfirm} data-confirm-detail={removeDetail} data-redirect={removeRedirect}>
             Supprimer
           </button>
         )

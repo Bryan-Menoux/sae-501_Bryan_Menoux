@@ -1,4 +1,5 @@
 import { apiBaseUrl, isErrorBody } from "./api-client";
+import { askConfirmation, showFailure } from "./dialogs";
 
 const loginPath = "/login";
 const networkErrorMessage = "Impossible de joindre le serveur. Réessayez.";
@@ -6,7 +7,6 @@ const fallbackErrorMessage = "Une erreur est survenue. Réessayez.";
 const invalidFieldsMessage = "Vérifiez les champs saisis.";
 const missingPlaceMessage = "Choisissez un lieu dans la liste ou sur la carte.";
 const unauthorizedStatus = 401;
-const conflictStatus = 409;
 const idPlaceholder = ":id";
 
 export type ApiResult<T = unknown> = { ok: true; data: T } | { ok: false; status: number; message: string };
@@ -73,10 +73,10 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
     form.querySelector<HTMLInputElement>("[data-place-query]")?.focus();
     return;
   }
-  if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) {
+  const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+  if (!(await isConfirmed(form, button))) {
     return;
   }
-  const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
   setBusy(button, true);
   showError(form, undefined);
   const parent = await createParent(form);
@@ -87,6 +87,14 @@ async function submitForm(form: HTMLFormElement): Promise<void> {
   }
   setBusy(button, false);
   showError(form, result.message);
+}
+
+async function isConfirmed(source: HTMLElement, button: HTMLElement | null): Promise<boolean> {
+  const { confirm: title, confirmDetail: detail, confirmAction, method } = source.dataset;
+  if (title === undefined) {
+    return true;
+  }
+  return askConfirmation({ title, detail, action: confirmAction ?? button?.textContent?.trim() ?? "Confirmer", isDestructive: method === "DELETE" });
 }
 
 function sendForm(form: HTMLFormElement): Promise<ApiResult> {
@@ -114,21 +122,18 @@ function readCreatedId(data: unknown): string {
 }
 
 async function runAction(button: HTMLButtonElement): Promise<void> {
-  const { action = "", method = "POST", body, confirm, redirect, conflictBody } = button.dataset;
-  if (confirm && !window.confirm(confirm)) {
+  const { action = "", method = "POST", body, redirect } = button.dataset;
+  if (!(await isConfirmed(button, button))) {
     return;
   }
   setBusy(button, true);
-  let result = await callApi(action, method, body === undefined ? undefined : JSON.parse(body));
-  if (!result.ok && result.status === conflictStatus && conflictBody && window.confirm(result.message)) {
-    result = await callApi(action, method, JSON.parse(conflictBody));
-  }
+  const result = await callApi(action, method, body === undefined ? undefined : JSON.parse(body));
   if (result.ok) {
     finish(redirect);
     return;
   }
   setBusy(button, false);
-  window.alert(result.message);
+  showFailure(result.message);
 }
 
 export function finish(redirect?: string): void {

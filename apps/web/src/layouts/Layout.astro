@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import Header from "../components/layout/Header.astro";
+import Dialog from "../components/ui/Dialog.astro";
 
 const { title = "Etavia", showHeader = true, headerClass } = Astro.props;
 ---
@@ -20,6 +21,15 @@ const { title = "Etavia", showHeader = true, headerClass } = Astro.props;
   <body>
     {showHeader && <Header class={headerClass} />}
     <slot />
+    <Dialog id="question" title="Confirmer">
+      <form method="dialog" class="flex flex-col gap-6">
+        <p class="text-lg break-words" data-question-detail></p>
+        <div class="flex flex-col gap-3 md:flex-row-reverse">
+          <button type="submit" value="accepted" class="grow" data-question-accept></button>
+          <button type="submit" value="" class="btn-outline grow" data-question-refuse>Annuler</button>
+        </div>
+      </form>
+    </Dialog>
   </body>
 </html>
 
