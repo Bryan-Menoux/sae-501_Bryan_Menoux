@@ -1,5 +1,7 @@
 # Design system « Etavia »
 
+Style, composition et règles anti « IA slop » : [direction artistique](direction-artistique.md), à lire avant tout écran.
+
 Décisions visuelles validées. Les valeurs réelles (couleurs, polices, échelle de texte) sont définies une seule fois dans `apps/web/src/styles/design-system/` ; ce document n'en recopie pas les valeurs.
 
 ## Sources
@@ -26,6 +28,24 @@ Décisions visuelles validées. Les valeurs réelles (couleurs, polices, échell
 - **Corps et interface** : Nunito. Arrondie et fluide.
 - **Forme** : une seule unité de rayon, dans `tokens.css` (`--radius`). Tous les rayons sont dérivés de cette valeur dans `global.css`. Les boutons, champs et alertes utilisent `rounded-lg`, les cartes et panneaux `rounded-xl`, les pastilles `rounded-full` et les photos découpées `--frame-radius`.
 - **Destructif** : fond Vermillon, traits et icônes Vermillon. Le texte d'erreur reste en Nuit alpine, pour garder le contraste AAA.
+
+## Rôles des couleurs
+
+Ce site a une couleur qui attire l'œil et une couleur qui structure.
+
+| Couleur | Token | Rôle | Emplois |
+|---|---|---|---|
+| Lichen (vert vif) | `accent` | **Couleur principale de la marque**, la plus utilisée des couleurs vives. Elle vivifie et guide le regard. | Cadre des découpes, mot surligné, survol des boutons, repère actif, bouton sur fond bleu |
+| Nuit alpine (bleu) | `primary` | Couleur de structure, au sens technique « primary » de shadcn. | Texte, boutons principaux, fonds de texte (`bg-primary text-primary-foreground`) |
+| Brume | `secondary` | Soutien discret. | Pastilles, fonds secondaires |
+| Vermillon | `destructive` | Destructif et erreurs uniquement. | Suppression, alerte |
+
+- « Couleur principale » désigne ici le Lichen. Le token `primary` reste la Nuit alpine : ne pas échanger les deux tokens.
+- **Une seule couleur de bouton** : l'action principale est `btn-primary` (Nuit alpine) partout. La hiérarchie vient du style (plein, contour, discret), pas d'une seconde couleur. Une seule action pleine par vue.
+- **`btn-accent` uniquement sur fond Nuit alpine**, ou quand le bleu domine autour du bouton au point qu'un bouton bleu s'y perdrait. Jamais à côté d'un `btn-primary` comme second choix.
+- `btn-destructive` reste réservé aux suppressions : c'est un rôle, pas une variante décorative.
+- **Fonds de texte** : un bloc Nuit alpine porte du texte Neige (13,42:1) ; un mot peut y être mis en Lichen (10,91:1). Le surlignage d'un titre sur fond clair reste Lichen.
+- Le Lichen s'emploie en aplat avec un texte Nuit alpine. Jamais comme texte sur fond clair.
 
 ## Fonds et blancs
 
@@ -103,7 +123,7 @@ Lichen sur carte blanche ne fait que 1,4:1. Il ne doit donc jamais servir de tra
   - **Exception validée : le passage connexion ↔ inscription.** Sur ordinateur, les encoches se referment, le cadre s'étend sur tout l'écran, puis se rétracte du côté opposé. Sur mobile et tablette, seule l'encoche se referme puis se rouvre, le visuel reste en bas et la marque immobile. C'est la seule animation marquée hors landing page. Le formulaire est recouvert puis découvert par le cadre sur ordinateur, et arrive en fondu sur mobile et tablette. Avec `prefers-reduced-motion`, le changement est instantané. Implémentation : `apps/web/src/scripts/auth-transition.ts`.
 - **Boutons** : aucun déplacement. Au survol, la couleur change et l'ombre passe au niveau relevé. La classe `btn-primary` porte ce comportement et le style du bouton plein principal, dans `interactions.css`. Les autres variantes de bouton auront leur propre classe.
   - Règle de couleur : au survol, tout bouton plein ou contour passe sur Accent (Lichen) avec texte Nuit alpine. Ce contraste est de 10,9:1.
-  - Exception 1 : le bouton Accent passe sur Nuit alpine, puisqu'il ne peut pas changer vers sa propre couleur.
+  - Exception 1 : le bouton Accent, posé sur fond Nuit alpine, passe sur Neige avec texte Nuit alpine (13,42:1). Il ne peut ni changer vers sa propre couleur, ni passer au bleu où il disparaîtrait.
   - Exception 2 : le bouton destructif ne change pas de couleur de rôle : Vermillon s'assombrit vers Nuit alpine (`--destructive-hover`, texte Fond 5,9:1). Jamais de soulignement sur un bouton.
   - Exception 3 : le bouton d'annulation (`Annuler`, formulaire) passe en gris foncé (`--neutral-hover`, Nuit alpine éclaircie vers Neige) avec texte Fond. Il n'a aucune ombre, ni au repos ni au survol (`shadow-none`).
 - Dans le markup, utiliser les rôles sémantiques (`bg-primary`, `text-foreground`, etc.) et jamais une couleur brute.
