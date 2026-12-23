@@ -184,8 +184,12 @@
         content: "";
     }
 
-    .check-button:hover {
+    .check-button:not(:disabled):hover {
         background-color: var(--accent);
+    }
+
+    .check-button:disabled {
+        border-color: var(--border);
     }
 
     .check-button[aria-pressed="true"] {

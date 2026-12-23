@@ -6,10 +6,12 @@ import FilterLinks from "../../../components/ui/FilterLinks.astro";
 import FormDialog from "../../../components/ui/FormDialog.astro";
 import Icon from "../../../components/ui/Icon.astro";
 import Pagination from "../../../components/ui/Pagination.astro";
+import SortMenu from "../../../components/ui/SortMenu.astro";
 import SearchForm from "../../../components/ui/SearchForm.astro";
 import TripLayout from "../../../layouts/TripLayout.astro";
 import { getCurrentUser } from "../../../lib/current-user";
-import { matchesSearch, paginate, readPage, readSearch, toListAnchor } from "../../../lib/lists";
+import { toMemberColorStyle } from "../../../lib/format";
+import { findStopRank, matchesSearch, paginate, readPage, readSearch, readSort, sortItems, toListAnchor } from "../../../lib/lists";
 import { findTrip, requireFromApi, type Itinerary, type Member, type Task } from "../../../lib/trips";
 
 const trip = await findTrip(Astro.request, Astro.params.id ?? "");
@@ -23,35 +25,59 @@ const [{ tasks }, { members }, { stops }] = await Promise.all([
   requireFromApi<{ members: Member[] }>(Astro.request, `${tripUrl}/members`),
   requireFromApi<Itinerary>(Astro.request, `${tripUrl}/itinerary`),
 ]);
-const memberNames = new Map(members.map((member) => [member.userId, member.displayName]));
-const namesOf = (task: Task) => task.assigneeIds.flatMap((id) => memberNames.get(id) ?? []);
 const nameList = new Intl.ListFormat("fr", { type: "conjunction" });
-const belongsToOthers = (task: Task) => !task.isDone && namesOf(task).length > 0 && !task.assigneeIds.includes(user.id);
-const toCheckAction = (task: Task) =>
-  belongsToOthers(task)
-    ? { "data-open-dialog": `complete-${task.id}` }
-    : { "data-action": `${tripUrl}/tasks/${task.id}`, "data-method": "PATCH", "data-body": JSON.stringify({ isDone: !task.isDone }) };
-const describe = (task: Task) => {
-  const assignees = namesOf(task).join(", ");
-  const stopName = stops.find((stop) => stop.id === task.stopId)?.name;
-  return [task.isPrivate ? "Visible par vous seul" : assignees, stopName].filter(Boolean).join(", ");
+const peopleOf = (task: Task) => members.filter((member) => task.concernedIds.includes(member.userId));
+const listOthers = (task: Task) => peopleOf(task).filter((member) => member.userId !== user.id).map((member) => member.displayName);
+const isOwn = (task: Task) => task.mode === "PRIVATE" || task.concernedIds.includes(user.id);
+const isChecked = (task: Task) => (task.mode === "EACH" && isOwn(task) ? task.doneIds.includes(user.id) : task.isDone);
+const isUnclaimed = (task: Task) => task.mode === "GROUP" && !task.isDone && task.concernedIds.length === 0 && members.length > 1;
+const belongsToOthers = (task: Task) => task.mode === "GROUP" && !task.isDone && !isOwn(task) && task.concernedIds.length > 0;
+const toUpdate = (task: Task, body: object) => ({ "data-action": `${tripUrl}/tasks/${task.id}`, "data-method": "PATCH", "data-body": JSON.stringify(body) });
+const toCheckAction = (task: Task) => {
+  if (belongsToOthers(task)) {
+    return { "data-open-dialog": `complete-${task.id}` };
+  }
+  return task.mode === "EACH" && !isOwn(task) ? { disabled: true } : toUpdate(task, { isDone: !isChecked(task) });
 };
+const describePeople = (task: Task) => {
+  const others = listOthers(task);
+  if (task.mode === "PRIVATE") {
+    return "Visible par vous seul";
+  }
+  if (task.mode === "EACH") {
+    return task.assigneeIds.length === 0 ? "Chacun de son côté, tout le groupe" : `Chacun de son côté : ${nameList.format(isOwn(task) ? ["vous", ...others] : others)}`;
+  }
+  if (isOwn(task)) {
+    return `${nameList.format(["Vous", ...others])} vous en occupez`;
+  }
+  if (others.length === 0) {
+    return members.length > 1 ? "Personne ne s’en occupe" : null;
+  }
+  return `${nameList.format(others)} ${others.length > 1 ? "s’en occupent" : "s’en occupe"}`;
+};
+const findStopName = (task: Task) => stops.find((stop) => stop.id === task.stopId)?.name;
 const searchFrom = 10;
 const search = readSearch(Astro.url);
 const owner = Astro.url.searchParams.get("qui") === "moi" ? "moi" : "tous";
-const ownTasks = tasks.filter((task) => task.isPrivate || task.assigneeIds.includes(user.id));
+const ownTasks = tasks.filter(isOwn);
 const listedTasks = owner === "moi" ? ownTasks : tasks;
-const doneCount = listedTasks.filter((task) => task.isDone).length;
+const doneCount = listedTasks.filter(isChecked).length;
 const state = ["a-faire", "faites"].find((value) => value === Astro.url.searchParams.get("etat")) ?? "toutes";
-const foundTasks = listedTasks
-  .filter((task) => state === "toutes" || task.isDone === (state === "faites"))
-  .filter((task) => matchesSearch(search, [task.title, describe(task)]))
-  .sort((first, second) => Number(first.isDone) - Number(second.isDone));
+const matchingTasks = listedTasks
+  .filter((task) => state === "toutes" || isChecked(task) === (state === "faites"))
+  .filter((task) => matchesSearch(search, [task.title, findStopName(task), ...listOthers(task)]));
+const foundTasks = sortItems(matchingTasks, readSort(Astro.url), (task) => ({
+  name: task.title,
+  createdAt: task.createdAt,
+  updatedAt: task.updatedAt,
+  stopRank: findStopRank(stops, task.stopId === null ? [] : [task.stopId]),
+  isSettled: isChecked(task),
+}));
 const { page, pageCount, shown } = paginate(foundTasks, readPage(Astro.url));
 ---
 
 <TripLayout trip={trip} section="planning" heading="Organisation">
-  <OrganizationSwitch tripUrl={tripUrl} current="tasks" />
+  <OrganizationSwitch slot="aside" tripUrl={tripUrl} current="tasks" />
 
   <section id="liste" class="pane scroll-mt-24" aria-labelledby="tasks-title">
     <header class="pane-header">
@@ -59,45 +85,81 @@ const { page, pageCount, shown } = paginate(foundTasks, readPage(Astro.url));
       <button type="button" class="btn-primary btn-small" data-open-dialog="new-task"><Icon name="plus" />Tâche</button>
     </header>
     {tasks.length === 0 && <p class="text-muted-foreground">Rien à faire pour l’instant. Notez ici les réservations, les papiers, les achats.</p>}
-    {(tasks.length > searchFrom || search !== "") && <SearchForm label="Rechercher une tâche" placeholder="Une tâche, une étape, une personne" />}
-    {tasks.length > 0 && (
-      <div class="filter-bar">
-        {members.length > 1 && (
-          <FilterLinks isMenuOnMobile label="Pour qui ?" name="qui" current={owner} options={[{ value: "tous", label: "Tout le groupe", count: tasks.length }, { value: "moi", label: "Moi", count: ownTasks.length }]} />
-        )}
-        <FilterLinks
-          isMenuOnMobile
-          label="État"
-          name="etat"
-          current={state}
-          options={[{ value: "toutes", label: "Toutes" }, { value: "a-faire", label: "À faire", count: listedTasks.length - doneCount }, { value: "faites", label: "Faites", count: doneCount }]}
-        />
+    <div class="browse">
+      {tasks.length > 0 && (
+        <aside class="filter-panel" aria-label="Filtres">
+          {(tasks.length > searchFrom || search !== "") && <SearchForm isCompact label="Rechercher une tâche" placeholder="Rechercher" />}
+          <div class="filter-groups">
+            {members.length > 1 && (
+              <FilterLinks display="panel" label="Pour qui ?" name="qui" current={owner} options={[{ value: "tous", label: "Tout le groupe", count: tasks.length }, { value: "moi", label: "Moi", count: ownTasks.length }]} />
+            )}
+            <FilterLinks
+              display="panel"
+              label="État"
+              name="etat"
+              current={state}
+              options={[{ value: "toutes", label: "Toutes", count: listedTasks.length }, { value: "a-faire", label: "À faire", count: listedTasks.length - doneCount }, { value: "faites", label: "Faites", count: doneCount }]}
+            />
+          </div>
+        </aside>
+      )}
+      <div class="pane">
+        <div class="item-list-bar">
+          <ActiveFilters count={foundTasks.length} noun="tâche" filters={["qui", "etat"]} isCountKept={listedTasks.length > 1} />
+          {listedTasks.length > 1 && <SortMenu pendingLabel="À faire d’abord" />}
+        </div>
+        <ul class="item-list">
+          {
+            shown.map((task) => (
+              <li class:list={["item-card", isChecked(task) && "item-card-done"]}>
+                <button
+                  type="button"
+                  class="check-button"
+                  aria-pressed={isChecked(task)}
+                  aria-label={`${isChecked(task) ? "Rouvrir" : "Terminer"} : ${task.title}`}
+                  {...toCheckAction(task)}
+                >
+                  <Icon name="check" class="size-3.5" />
+                </button>
+                <div class="item-row">
+                  <div>
+                    <p class="item-title">
+                      <span class:list={["min-w-0 break-words", isChecked(task) && "text-muted-foreground line-through"]}>{task.title}</span>
+                      {findStopName(task) && <span class="chip">{findStopName(task)}</span>}
+                    </p>
+                    <p class="hint break-words empty:hidden">{describePeople(task)}</p>
+                    {task.mode === "EACH" && (
+                      <details class="group/people lg:max-w-md">
+                        <summary class="flex min-h-8 cursor-pointer list-none items-center gap-2 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+                          {task.doneIds.length} sur {task.concernedIds.length} {task.doneIds.length > 1 ? "ont terminé" : "a terminé"}
+                          <Icon name="chevron-right" class="size-4 rotate-90 transition-transform group-open/people:-rotate-90 motion-reduce:transition-none" />
+                        </summary>
+                        <ul class="flex flex-col gap-3 pt-2 pb-1">
+                          {peopleOf(task).map((member) => (
+                            <li class="flex items-center gap-3">
+                              <span class="member-dot" style={toMemberColorStyle(member.color)} />
+                              <span class="min-w-0 flex-1 break-words">{member.displayName}</span>
+                              <span class="hint shrink-0">{task.doneIds.includes(member.userId) ? "Terminé" : "À faire"}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
+                  </div>
+                  <div class="item-side">
+                    {isUnclaimed(task) && (
+                      <button type="button" class="btn-outline btn-small" {...toUpdate(task, { assigneeIds: [user.id] })}>Je m’en occupe</button>
+                    )}
+                  </div>
+                </div>
+                <button type="button" class="btn-ghost btn-icon" data-open-dialog={`task-${task.id}`} aria-label={`Modifier ${task.title}`}><Icon name="pencil" /></button>
+              </li>
+            ))
+          }
+        </ul>
+        <Pagination page={page} pageCount={pageCount} toUrl={(number) => toListAnchor(Astro.url, { page: String(number) })} label="Pages des tâches" />
       </div>
-    )}
-    <ActiveFilters count={foundTasks.length} noun="tâche" filters={["qui", "etat"]} />
-    <ul>
-      {
-        shown.map((task) => (
-          <li class="panel-row">
-            <button
-              type="button"
-              class="check-button"
-              aria-pressed={task.isDone}
-              aria-label={`${task.isDone ? "Rouvrir" : "Terminer"} : ${task.title}`}
-              {...toCheckAction(task)}
-            >
-              <Icon name="check" class="size-3.5" />
-            </button>
-            <div class="min-w-0 flex-1">
-              <p class:list={["font-semibold break-words", task.isDone && "text-muted-foreground line-through"]}>{task.title}</p>
-              <p class="hint empty:hidden">{describe(task)}</p>
-            </div>
-            <button type="button" class="btn-ghost btn-icon" data-open-dialog={`task-${task.id}`} aria-label={`Modifier ${task.title}`}><Icon name="pencil" /></button>
-          </li>
-        ))
-      }
-    </ul>
-    <Pagination page={page} pageCount={pageCount} toUrl={(number) => toListAnchor(Astro.url, { page: String(number) })} label="Pages des tâches" />
+    </div>
   </section>
 
   <FormDialog id="new-task" title="Nouvelle tâche" api={`${tripUrl}/tasks`} submit="Ajouter la tâche">
@@ -117,7 +179,7 @@ const { page, pageCount, shown } = paginate(foundTasks, readPage(Astro.url));
         <div class="form-wide flex flex-col gap-3">
           <p class="text-lg font-semibold break-words">{task.title}</p>
           <p>
-            Cette tâche est attribuée à <strong>{nameList.format(namesOf(task))}</strong>. Êtes-vous sûr de vouloir la marquer comme terminée ?
+            Cette tâche est attribuée à <strong>{nameList.format(listOthers(task))}</strong>. Êtes-vous sûr de vouloir la marquer comme terminée ?
           </p>
         </div>
       </FormDialog>

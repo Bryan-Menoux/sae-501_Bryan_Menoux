@@ -1,0 +1,22 @@
+---
+import { readSort, type Sort } from "../../lib/lists";
+import FilterLinks from "./FilterLinks.astro";
+
+interface Props {
+  pendingLabel: string;
+}
+
+const { pendingLabel } = Astro.props;
+const options: { value: Sort; label: string }[] = [
+  { value: "recentes", label: "Ajout, plus récent" },
+  { value: "anciennes", label: "Ajout, plus ancien" },
+  { value: "modifiees", label: "Dernière modification" },
+  { value: "nom", label: "Nom, de A à Z" },
+  { value: "etape", label: "Étape du voyage" },
+  { value: "attente", label: pendingLabel },
+];
+---
+
+<div class="w-full md:ml-auto md:w-80">
+  <FilterLinks display="menu" label="Trier par" name="tri" current={readSort(Astro.url)} options={options} />
+</div>

@@ -68,13 +68,19 @@ export type Transport = {
 export type Segment = { id: string; fromStopId: string; toStopId: string; transports: Transport[] };
 export type Itinerary = { stops: Stop[]; segments: Segment[] };
 
+export type TaskMode = "GROUP" | "EACH" | "PRIVATE";
+
 export type Task = {
   id: string;
   title: string;
+  mode: TaskMode;
   isDone: boolean;
   stopId: string | null;
-  isPrivate: boolean;
   assigneeIds: string[];
+  concernedIds: string[];
+  doneIds: string[];
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type Category = { id: string; name: string; parentId: string | null };
@@ -96,7 +102,7 @@ export type PersonalBudget = {
     accommodationId: string | null;
     personalEquipmentId: string | null;
   }[];
-  equipment: { suggestionId: string | null; name: string; status: EquipmentStatus | null; plannedEur: number; actualEur: number | null; removed: boolean }[];
+  equipment: { suggestionId: string | null; name: string; status: EquipmentStatus | null; plannedEur: number; actualEur: number | null; isForGroup: boolean; removed: boolean }[];
 };
 
 export type SharedBudget = {
@@ -118,7 +124,7 @@ export type SharedBudget = {
     notes: string | null;
     stopId: string | null;
   }[];
-  equipment: { suggestionId: string; name: string; pricePerPersonEur: number; neededCount: number; totalEur: number; paidEur: number; remainingEur: number; paidCount: number }[];
+  equipment: { suggestionId: string; name: string; priceEur: number; isForGroup: boolean; neededCount: number; totalEur: number; paidEur: number; remainingEur: number; paidCount: number }[];
 };
 
 export type Suggestion = {
@@ -127,13 +133,16 @@ export type Suggestion = {
   description: string | null;
   recommendedSolution: string | null;
   location: string | null;
-  pricePerPersonEur: number | null;
+  priceEur: number | null;
+  isForGroup: boolean;
   stopIds: string[];
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type PersonalEquipment = {
-  suggested: (Suggestion & { status: EquipmentStatus | null; notes: string | null; actualEur: number | null })[];
-  items: { id: string; name: string; status: EquipmentStatus; notes: string | null; removed: boolean }[];
+  suggested: (Suggestion & { status: EquipmentStatus | null; notes: string | null; actualEur: number | null; holderId: string | null; holderName: string | null })[];
+  items: { id: string; name: string; status: EquipmentStatus; notes: string | null; removed: boolean; createdAt: string; updatedAt: string }[];
 };
 
 export type RentalProposal = {
@@ -145,6 +154,8 @@ export type RentalProposal = {
   status: keyof typeof proposalLabels;
   authorId: string | null;
   authorName: string | null;
+  createdAt: string;
+  updatedAt: string;
 };
 
 const unavailableMessage = "Impossible de charger le voyage.";
