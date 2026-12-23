@@ -1,0 +1,40 @@
+---
+import { apiBaseUrl } from "../../scripts/api-client";
+
+interface Props {
+  uploadUrl: string;
+  imageUrl: string;
+  hasAvatar: boolean;
+  hasBanner: boolean;
+}
+
+const { uploadUrl, imageUrl, hasAvatar, hasBanner } = Astro.props;
+const images = [
+  { name: "banner", label: hasBanner ? "Changer la bannière" : "Choisir la bannière", recropLabel: "Recadrer la bannière", hasImage: hasBanner },
+  { name: "avatar", label: hasAvatar ? "Changer la photo" : "Choisir la photo", recropLabel: "Recadrer la photo", hasImage: hasAvatar },
+];
+---
+
+<div class="flex flex-col divide-y divide-border">
+  {
+    images.map((image) => (
+      <div class="flex flex-col gap-3 py-5 first:pt-0 last:pb-0">
+        <div class="relative grid auto-cols-fr grid-flow-col gap-2 md:gap-3">
+          <input
+            id={image.name}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            data-upload-url={`${uploadUrl}/${image.name}`}
+            data-image-url={`${apiBaseUrl}${imageUrl}/${image.name}`}
+            class="peer sr-only"
+          />
+          <label for={image.name} class="btn-primary cursor-pointer px-1 text-center text-sm leading-tight md:text-base peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+            {image.label}
+          </label>
+          <button type="button" class="btn-outline px-2 text-sm md:text-base" data-recrop={image.name} hidden={!image.hasImage} aria-label={image.recropLabel}>Recadrer</button>
+        </div>
+        <p {...{ [`data-${image.name}-status`]: "" }} role="status" hidden class="font-semibold" />
+      </div>
+    ))
+  }
+</div>

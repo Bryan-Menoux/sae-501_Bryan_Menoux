@@ -5,9 +5,10 @@ import Field from "../../components/trips/Field.astro";
 import InvitationLink from "../../components/trips/InvitationLink.astro";
 import Poster from "../../components/trips/Poster.astro";
 import StopFields from "../../components/trips/StopFields.astro";
-import TripImageInputs from "../../components/trips/TripImageInputs.astro";
 import TripPhoto from "../../components/trips/TripPhoto.astro";
 import Icon from "../../components/ui/Icon.astro";
+import ImageCropDialog from "../../components/ui/ImageCropDialog.astro";
+import ImageInputs from "../../components/ui/ImageInputs.astro";
 import Pagination from "../../components/ui/Pagination.astro";
 import PosterLayout from "../../layouts/PosterLayout.astro";
 import { getCurrentUser } from "../../lib/current-user";
@@ -86,7 +87,14 @@ const showsMap = step === 3;
     )
   }
 
-  {step === 2 && <TripImageInputs trip={trip} />}
+  {
+    step === 2 && (
+      <>
+        <ImageInputs uploadUrl={tripUrl} imageUrl={tripUrl} hasAvatar={Boolean(trip?.avatarPath)} hasBanner={Boolean(trip?.bannerPath)} />
+        <ImageCropDialog />
+      </>
+    )
+  }
 
   {
     step === 3 && (

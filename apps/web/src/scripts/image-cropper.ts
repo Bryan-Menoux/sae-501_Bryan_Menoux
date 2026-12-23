@@ -2,13 +2,9 @@ export type ImageName = "avatar" | "banner";
 
 type Point = { x: number; y: number };
 type Size = { width: number; height: number };
+export type Crop = { x: number; y: number; zoom: number };
 
-const outputSizes: Record<ImageName, Size> = {
-  avatar: { width: 512, height: 512 },
-  banner: { width: 1600, height: 600 },
-};
-const outputType = "image/webp";
-const outputQuality = 0.92;
+const ratios: Record<ImageName, number> = { avatar: 1, banner: 1600 / 600 };
 const savedValue = "save";
 const minZoom = 1;
 const maxZoom = 5;
@@ -23,7 +19,7 @@ const arrowMoves: Record<string, Point> = {
 
 export class ImageCropper {
   private readonly pointers = new Map<number, Point>();
-  private output = outputSizes.avatar;
+  private ratio = ratios.avatar;
   private center: Point = { x: 0, y: 0 };
   private zoom = minZoom;
 
@@ -47,35 +43,36 @@ export class ImageCropper {
     new ResizeObserver(() => this.render()).observe(stage);
   }
 
-  async crop(file: File, name: ImageName): Promise<Blob | null> {
-    const url = URL.createObjectURL(file);
+  async choose(url: string, name: ImageName, crop: Crop): Promise<Crop | null> {
     try {
       this.image.src = url;
       await this.image.decode();
-      this.open(name);
+      this.open(name, crop);
       await new Promise((resolve) => this.dialog.addEventListener("close", resolve, { once: true }));
-      return this.dialog.returnValue === savedValue ? await this.draw() : null;
+      return this.dialog.returnValue === savedValue ? this.currentCrop : null;
     } finally {
       this.image.removeAttribute("src");
-      URL.revokeObjectURL(url);
     }
   }
 
-  private open(name: ImageName): void {
-    this.output = outputSizes[name];
+  private get currentCrop(): Crop {
+    return { x: this.center.x / this.image.naturalWidth, y: this.center.y / this.image.naturalHeight, zoom: this.zoom };
+  }
+
+  private open(name: ImageName, crop: Crop): void {
+    this.ratio = ratios[name];
     this.frame.dataset.shape = name;
     this.bannerHint.hidden = name !== "banner";
     this.pointers.clear();
-    this.center = { x: this.image.naturalWidth / 2, y: this.image.naturalHeight / 2 };
+    this.center = { x: crop.x * this.image.naturalWidth, y: crop.y * this.image.naturalHeight };
     this.dialog.returnValue = "";
     this.dialog.showModal();
-    this.zoomTo(minZoom);
+    this.zoomTo(crop.zoom);
   }
 
   private get visibleSize(): Size {
-    const ratio = this.output.width / this.output.height;
-    const width = Math.min(this.image.naturalWidth, this.image.naturalHeight * ratio) / this.zoom;
-    return { width, height: width / ratio };
+    const width = Math.min(this.image.naturalWidth, this.image.naturalHeight * this.ratio) / this.zoom;
+    return { width, height: width / this.ratio };
   }
 
   private get scale(): number {
@@ -138,22 +135,6 @@ export class ImageCropper {
   private fromStageCenter({ clientX, clientY }: MouseEvent): Point {
     const { left, top, width, height } = this.stage.getBoundingClientRect();
     return { x: clientX - left - width / 2, y: clientY - top - height / 2 };
-  }
-
-  private draw(): Promise<Blob> {
-    const { width, height } = this.visibleSize;
-    const canvas = document.createElement("canvas");
-    canvas.width = this.output.width;
-    canvas.height = this.output.height;
-    const context = canvas.getContext("2d");
-    if (!context) {
-      return Promise.reject(new Error("Canvas indisponible"));
-    }
-    context.imageSmoothingQuality = "high";
-    context.drawImage(this.image, this.center.x - width / 2, this.center.y - height / 2, width, height, 0, 0, canvas.width, canvas.height);
-    return new Promise((resolve, reject) => {
-      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Image non créée"))), outputType, outputQuality);
-    });
   }
 }
 
