@@ -1,7 +1,10 @@
 const timeZone = "Europe/Paris";
 const dayFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone });
 const momentFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone });
+const timeFormat = new Intl.DateTimeFormat("fr-FR", { timeStyle: "short", timeZone });
+const shortDayFormat = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", timeZone });
 const euroFormat = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+const dayMs = 24 * 60 * 60 * 1000;
 
 export function formatDay(value: string): string {
   return dayFormat.format(new Date(value));
@@ -9,6 +12,28 @@ export function formatDay(value: string): string {
 
 export function formatMoment(value: string): string {
   return momentFormat.format(new Date(value));
+}
+
+export function formatTime(value: string): string {
+  return timeFormat.format(new Date(value));
+}
+
+export function formatDayName(value: string): string {
+  if (isDaysAgo(value, 0)) {
+    return "Aujourd’hui";
+  }
+  return isDaysAgo(value, 1) ? "Hier" : formatDay(value);
+}
+
+export function formatShortMoment(value: string): string {
+  if (isDaysAgo(value, 0)) {
+    return formatTime(value);
+  }
+  return isDaysAgo(value, 1) ? "Hier" : shortDayFormat.format(new Date(value));
+}
+
+function isDaysAgo(value: string, days: number): boolean {
+  return formatDay(value) === dayFormat.format(Date.now() - days * dayMs);
 }
 
 export function formatPeriod(start: string | null, end: string | null): string | null {

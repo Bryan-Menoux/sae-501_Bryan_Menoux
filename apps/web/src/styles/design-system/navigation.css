@@ -43,6 +43,12 @@
         border-radius: 9999px;
     }
 
+    .trip-nav .count-badge {
+        position: absolute;
+        top: -0.125rem;
+        left: calc(50% + 0.25rem);
+    }
+
     .trip-nav a:hover .trip-nav-icon {
         background-color: var(--secondary);
     }
@@ -72,6 +78,10 @@
 
         .trip-nav-icon {
             display: none;
+        }
+
+        .trip-nav .count-badge {
+            position: static;
         }
 
         .trip-nav a:hover {

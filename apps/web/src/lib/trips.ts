@@ -20,6 +20,8 @@ export type Trip = {
   memberCount: number;
 };
 
+export type TripDetail = Trip & { unreadMessageCount: number };
+
 export type TripPage = { trips: Trip[]; page: number; pageCount: number; total: number };
 
 export type Member = { userId: string; displayName: string; hasAvatar: boolean; role: TripRole; color: string; joinedAt: string };
@@ -168,9 +170,9 @@ export async function requireFromApi<T>(request: Request, path: string): Promise
   return body;
 }
 
-export async function findTrip(request: Request, tripId: string): Promise<Trip | null> {
-  const body = await fetchFromApi<{ trip: Trip }>(request, `/trips/${encodeURIComponent(tripId)}`);
-  return body && body.trip;
+export async function findTrip(request: Request, tripId: string): Promise<TripDetail | null> {
+  const body = await fetchFromApi<{ trip: Trip; unreadMessageCount: number }>(request, `/trips/${encodeURIComponent(tripId)}`);
+  return body && { ...body.trip, unreadMessageCount: body.unreadMessageCount };
 }
 
 const stopsPerPage = 5;
