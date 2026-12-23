@@ -9,7 +9,8 @@ import {
   registerBodySchema,
   userMessageSchema,
 } from './auth.schemas.js';
-import { EmailAlreadyUsedError, createAccount, findAccountByEmail, findAccountById } from './user-accounts.js';
+import { LoginAttempts, attemptWindowMs, tooManyAttemptsMessage } from './login-attempts.js';
+import { EmailAlreadyUsedError, createAccount, findAccountByEmail, findAccountById, normalizeEmail } from './user-accounts.js';
 import { hashPassword, isWithinBcryptByteLimit, verifyPassword } from './password.js';
 import { sessionCookieName } from './session.js';
 
@@ -21,19 +22,23 @@ const displayNameRequiredMessage = 'Le nom affiché est obligatoire.';
 const passwordTooLongMessage = 'Le mot de passe doit avoir au maximum 72 octets.';
 const invalidCredentialsMessage = 'Email ou mot de passe incorrect.';
 const notLoggedInMessage = 'Vous devez être connecté.';
-const authRateLimit = { max: 10, timeWindow: '15 minutes' };
+const loginRateLimit = { max: 100, timeWindow: attemptWindowMs };
+const registerRateLimit = { max: 30, timeWindow: attemptWindowMs };
 
 export const authRoutes: FastifyPluginAsyncTypebox<AuthRoutesOptions> = async (app, { database }) => {
+  const loginAttempts = new LoginAttempts();
+
   app.post(
     '/register',
     {
-      config: { rateLimit: authRateLimit },
+      config: { rateLimit: registerRateLimit },
       schema: {
         body: registerBodySchema,
         response: {
           201: userMessageSchema,
           400: errorSchema,
           409: errorSchema,
+          429: errorSchema,
           500: errorSchema,
         },
       },
@@ -69,12 +74,13 @@ export const authRoutes: FastifyPluginAsyncTypebox<AuthRoutesOptions> = async (a
   app.post(
     '/login',
     {
-      config: { rateLimit: authRateLimit },
+      config: { rateLimit: loginRateLimit },
       schema: {
         body: loginBodySchema,
         response: {
           200: userMessageSchema,
           401: errorSchema,
+          429: errorSchema,
           500: errorSchema,
         },
       },
@@ -84,11 +90,17 @@ export const authRoutes: FastifyPluginAsyncTypebox<AuthRoutesOptions> = async (a
       if (!isWithinBcryptByteLimit(password)) {
         return reply.code(401).send({ error: invalidCredentialsMessage });
       }
+      const attemptKey = `${request.ip} ${normalizeEmail(request.body.email)}`;
+      const remainingMs = loginAttempts.register(attemptKey);
+      if (remainingMs > 0) {
+        return reply.code(429).send({ error: tooManyAttemptsMessage(remainingMs) });
+      }
       try {
         const account = await findAccountByEmail(database, request.body.email);
         if (account === null || !(await verifyPassword(password, account.passwordHash))) {
           return reply.code(401).send({ error: invalidCredentialsMessage });
         }
+        loginAttempts.clear(attemptKey);
         await request.session.regenerate();
         request.session.userId = account.id;
         return reply.send({

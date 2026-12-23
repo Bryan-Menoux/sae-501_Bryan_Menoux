@@ -9,6 +9,7 @@ import {
   type TypeBoxTypeProvider,
 } from '@fastify/type-provider-typebox';
 import { authRoutes } from './auth/auth.routes.js';
+import { tooManyAttemptsMessage } from './auth/login-attempts.js';
 import { registerOriginGuard } from './auth/origin-guard.js';
 import { DatabaseSessionStore, registerSessionPurge } from './auth/session-store.js';
 import { sessionCookieName, sessionMaxAgeMs } from './auth/session.js';
@@ -29,7 +30,10 @@ export async function buildApp(config: AppConfig, database: Database) {
   const sessionStore = new DatabaseSessionStore(database);
   registerSessionPurge(app, sessionStore);
   await app.register(cookie);
-  await app.register(rateLimit, { global: false });
+  await app.register(rateLimit, {
+    global: false,
+    errorResponseBuilder: (_request, { statusCode, ttl }) => ({ statusCode, error: tooManyAttemptsMessage(ttl) }),
+  });
   await app.register(session, {
     secret: config.sessionSecret,
     cookieName: sessionCookieName,
