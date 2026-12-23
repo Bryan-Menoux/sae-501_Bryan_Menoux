@@ -1,0 +1,25 @@
+---
+interface Props {
+  tripUrl: string;
+}
+
+const { tripUrl } = Astro.props;
+---
+
+<div class="flex flex-col gap-4">
+  <button type="button" class="btn-primary w-full" data-create-invitation={`${tripUrl}/invitations`}>Créer un lien d’invitation</button>
+  <div class="flex flex-col gap-3" data-invitation hidden>
+    <input type="text" class="field" readonly aria-label="Lien d’invitation" />
+    <div class="flex flex-wrap gap-3">
+      <button type="button" class="btn-primary grow" data-copy>Copier le lien</button>
+      <button type="button" class="btn-outline grow" data-share hidden>Partager</button>
+    </div>
+  </div>
+  <p class="font-semibold" role="status" data-invitation-status hidden></p>
+</div>
+
+<script>
+  import { initInvitationLink } from "../../scripts/invitation-link";
+
+  initInvitationLink();
+</script>

@@ -1,0 +1,22 @@
+---
+import { listAnchor, readSearch } from "../../lib/lists";
+import Icon from "./Icon.astro";
+
+interface Props {
+  label: string;
+  placeholder: string;
+}
+
+const { label, placeholder } = Astro.props;
+const search = readSearch(Astro.url);
+const keptParams = [...Astro.url.searchParams].filter(([name]) => name !== "search" && name !== "page");
+---
+
+<form action={`#${listAnchor}`} role="search" class="flex gap-2">
+  {keptParams.map(([name, value]) => <input type="hidden" name={name} value={value} />)}
+  <input type="search" name="search" value={search} class="field min-w-0 bg-card" placeholder={placeholder} aria-label={label} maxlength="150" />
+  <button type="submit" class="btn-outline gap-2 px-4!">
+    <Icon name="search" />
+    <span class="max-md:sr-only">Rechercher</span>
+  </button>
+</form>

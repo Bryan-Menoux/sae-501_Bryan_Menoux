@@ -166,7 +166,7 @@
     }
 
     .link-underline::before {
-        background-color: var(--primary);
+        background-color: currentColor;
     }
 
     .link-underline::after {

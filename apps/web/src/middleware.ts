@@ -9,7 +9,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const user = await getCurrentUser(context.request);
   if (user !== null) {
-    return context.redirect("/");
+    return context.redirect("/trips");
   }
   return next();
 });

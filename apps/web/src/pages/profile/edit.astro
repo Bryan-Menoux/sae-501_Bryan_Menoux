@@ -78,7 +78,8 @@ const hintClass = "text-sm text-muted-foreground";
               type="file"
               accept="image/jpeg,image/png,image/webp"
               aria-describedby="images-hint"
-              data-user-id={profile.user.id}
+              data-upload-url="/profile/avatar"
+              data-image-url={`${apiBaseUrl}/profile/${profile.user.id}/avatar`}
               class="peer sr-only"
             />
             <label for="avatar" class={uploadClass}>Changer la photo</label>
@@ -89,7 +90,8 @@ const hintClass = "text-sm text-muted-foreground";
               type="file"
               accept="image/jpeg,image/png,image/webp"
               aria-describedby="images-hint"
-              data-user-id={profile.user.id}
+              data-upload-url="/profile/banner"
+              data-image-url={`${apiBaseUrl}/profile/${profile.user.id}/banner`}
               class="peer sr-only"
             />
             <label for="banner" class={uploadClass}>Changer la bannière</label>
@@ -164,13 +166,28 @@ const hintClass = "text-sm text-muted-foreground";
         </div>
       </div>
     </form>
+
+    <section class={cardClass} aria-labelledby="delete-title">
+      <h2 id="delete-title" class={titleClass}>Supprimer le compte</h2>
+      <p class={hintClass}>Définitif. Transférez ou supprimez d’abord les voyages dont vous êtes propriétaire.</p>
+      <details>
+        <summary class="btn-destructive w-full md:w-64">Supprimer mon compte</summary>
+        <form class="mt-4 flex flex-col gap-4 md:max-w-md" data-api="/profile" data-method="DELETE" data-redirect="/register" data-confirm="Supprimer définitivement votre compte ?">
+          <FormField id="password" label="Confirmez avec votre mot de passe" type="password" autocomplete="current-password" />
+          <FormError />
+          <SubmitButton>Confirmer la suppression</SubmitButton>
+        </form>
+      </details>
+    </section>
   </main>
 </Layout>
 
 <script>
-  import { initProfileImages } from "../../scripts/profile-images";
+  import { initApiForms } from "../../scripts/api-forms";
+  import { initImageUploads } from "../../scripts/image-uploads";
   import { initProfileForm } from "../../scripts/profile-form";
 
   initProfileForm();
-  initProfileImages();
+  initImageUploads();
+  initApiForms();
 </script>

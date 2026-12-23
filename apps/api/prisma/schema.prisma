@@ -8,18 +8,30 @@ datasource db {
 }
 
 model User {
-  id           String           @id @default(uuid())
-  displayName  String           @map("display_name")
-  email        String           @unique
-  passwordHash String           @map("password_hash")
-  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz()
-  updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz()
-  bio          String?          @db.Text
-  homeCountry  String?          @map("home_country") @db.Char(2)
-  sessions     Session[]
-  preferences  UserPreference[]
-  avatar       UserAvatar?
-  banner       UserBanner?
+  id                  String               @id @default(uuid())
+  displayName         String               @map("display_name")
+  email               String               @unique
+  passwordHash        String               @map("password_hash")
+  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt           DateTime             @updatedAt @map("updated_at") @db.Timestamptz()
+  bio                 String?              @db.Text
+  homeCountry         String?              @map("home_country") @db.Char(2)
+  sessions            Session[]
+  preferences         UserPreference[]
+  avatar              UserAvatar?
+  ownedTrips          Trip[]               @relation("TripOwner")
+  memberships         TripMembership[]
+  createdInvitations  Invitation[]         @relation("InvitationCreator")
+  messages            Message[]            @relation("MessageAuthor")
+  firstConversations  DirectConversation[] @relation("FirstConversationUser")
+  secondConversations DirectConversation[] @relation("SecondConversationUser")
+  createdTasks        Task[]               @relation("TaskCreator")
+  privateTasks        Task[]               @relation("PrivateTaskOwner")
+  taskAssignments     TaskAssignee[]
+  personalBudgets     PersonalBudget[]
+  sharedBudgetShares  SharedBudgetShare[]
+  rentalProposals     RentalProposal[]     @relation("RentalProposalAuthor")
+  banner              UserBanner?
 }
 
 model UserAvatar {
@@ -65,4 +77,392 @@ model Session {
   data      Json
   expiresAt DateTime @map("expires_at") @db.Timestamptz()
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+}
+
+enum TripRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+model Trip {
+  id                   String                @id @default(uuid())
+  title                String
+  description          String?               @db.Text
+  departureAt          DateTime?             @map("departure_at") @db.Timestamptz()
+  ownerUserId          String                @map("owner_user_id")
+  owner                User                  @relation("TripOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz()
+  memberships          TripMembership[]
+  invitations          Invitation[]
+  messages             Message[]
+  conversations        DirectConversation[]
+  tasks                Task[]
+  stops                TripStop[]
+  segments             TripSegment[]
+  personalBudgets      PersonalBudget[]
+  equipmentSuggestions EquipmentSuggestion[]
+  rentalProposals      RentalProposal[]
+  sharedBudget         SharedBudget?
+  avatar               TripAvatar?
+  banner               TripBanner?
+}
+
+model TripMembership {
+  id          String    @id @default(uuid())
+  tripId      String    @map("trip_id")
+  trip        Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  userId      String    @map("user_id")
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role        TripRole
+  joinedAt    DateTime  @default(now()) @map("joined_at") @db.Timestamptz()
+  leftAt      DateTime? @map("left_at") @db.Timestamptz()
+  excludedAt  DateTime? @map("excluded_at") @db.Timestamptz()
+  groupReadAt DateTime? @map("group_read_at") @db.Timestamptz()
+  color       Int       @default(1)
+  customColor String?   @map("custom_color")
+
+  @@unique([tripId, userId])
+}
+
+enum TransportMode {
+  PLANE
+  BUS
+  TRAIN
+  FERRY
+  TAXI
+  VEHICLE
+  WALK
+}
+
+enum EquipmentStatus {
+  TO_BUY
+  BOUGHT
+  ALREADY_OWNED
+  TO_RENT
+  RENTED
+  TO_PREPARE
+  READY
+}
+
+enum RentalProposalStatus {
+  PROPOSED
+  VALIDATED
+  REJECTED
+}
+
+model TripAvatar {
+  tripId    String   @id @map("trip_id")
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  content   Bytes    @db.ByteA
+  mimeType  String   @map("mime_type")
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+}
+
+model TripBanner {
+  tripId    String   @id @map("trip_id")
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  content   Bytes    @db.ByteA
+  mimeType  String   @map("mime_type")
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+}
+
+model Invitation {
+  id          String    @id @default(uuid())
+  tripId      String    @map("trip_id")
+  trip        Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  createdById String    @map("created_by_id")
+  createdBy   User      @relation("InvitationCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  tokenHash   String    @unique @map("token_hash")
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz()
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz()
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+}
+
+model DirectConversation {
+  id           String    @id @default(uuid())
+  tripId       String    @map("trip_id")
+  trip         Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  firstUserId  String?   @map("first_user_id")
+  firstUser    User?     @relation("FirstConversationUser", fields: [firstUserId], references: [id], onDelete: SetNull)
+  secondUserId String?   @map("second_user_id")
+  secondUser   User?     @relation("SecondConversationUser", fields: [secondUserId], references: [id], onDelete: SetNull)
+  firstReadAt  DateTime? @map("first_read_at") @db.Timestamptz()
+  secondReadAt DateTime? @map("second_read_at") @db.Timestamptz()
+  messages     Message[]
+
+  @@unique([tripId, firstUserId, secondUserId])
+}
+
+model Message {
+  id             String              @id @default(uuid())
+  tripId         String              @map("trip_id")
+  trip           Trip                @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  conversationId String?             @map("conversation_id")
+  conversation   DirectConversation? @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  authorId       String?             @map("author_id")
+  author         User?               @relation("MessageAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  content        String              @db.Text
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt      DateTime?           @map("updated_at") @db.Timestamptz()
+
+  @@index([tripId, createdAt])
+  @@index([conversationId, createdAt])
+}
+
+model Task {
+  id             String         @id @default(uuid())
+  tripId         String         @map("trip_id")
+  trip           Trip           @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  stopId         String?        @map("stop_id")
+  stop           TripStop?      @relation(fields: [stopId], references: [id], onDelete: SetNull)
+  creatorId      String?        @map("creator_id")
+  creator        User?          @relation("TaskCreator", fields: [creatorId], references: [id], onDelete: SetNull)
+  privateOwnerId String?        @map("private_owner_id")
+  privateOwner   User?          @relation("PrivateTaskOwner", fields: [privateOwnerId], references: [id], onDelete: Cascade)
+  title          String
+  isDone         Boolean        @default(false) @map("is_done")
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz()
+  assignees      TaskAssignee[]
+
+  @@index([tripId])
+}
+
+model TaskAssignee {
+  id     String @id @default(uuid())
+  taskId String @map("task_id")
+  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, userId])
+}
+
+model TripStop {
+  id                       String                    @id @default(uuid())
+  tripId                   String                    @map("trip_id")
+  trip                     Trip                      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  position                 Int
+  name                     String
+  arrivalAt                DateTime?                 @map("arrival_at") @db.Timestamptz()
+  departureAt              DateTime?                 @map("departure_at") @db.Timestamptz()
+  latitude                 Decimal                   @db.Decimal(9, 6)
+  longitude                Decimal                   @db.Decimal(9, 6)
+  outgoingSegments         TripSegment[]             @relation("SegmentFrom")
+  incomingSegments         TripSegment[]             @relation("SegmentTo")
+  activities               Activity[]
+  accommodations           Accommodation[]
+  tasks                    Task[]
+  equipmentSuggestionStops EquipmentSuggestionStop[]
+  rentalProposals          RentalProposal[]
+  personalBudgetItems      PersonalBudgetItem[]
+  sharedBudgetItems        SharedBudgetItem[]
+
+  @@index([tripId, position])
+}
+
+model TripSegment {
+  id            String               @id @default(uuid())
+  tripId        String               @map("trip_id")
+  trip          Trip                 @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  fromStopId    String               @map("from_stop_id")
+  fromStop      TripStop             @relation("SegmentFrom", fields: [fromStopId], references: [id], onDelete: Cascade)
+  toStopId      String               @map("to_stop_id")
+  toStop        TripStop             @relation("SegmentTo", fields: [toStopId], references: [id], onDelete: Cascade)
+  transports    TransportSegment[]
+  personalItems PersonalBudgetItem[]
+  sharedItems   SharedBudgetItem[]
+
+  @@unique([fromStopId, toStopId])
+}
+
+model TransportSegment {
+  id            String        @id @default(uuid())
+  legId         String        @map("leg_id")
+  leg           TripSegment   @relation(fields: [legId], references: [id], onDelete: Cascade)
+  position      Int
+  transportMode TransportMode @map("transport_mode")
+  departureAt   DateTime?     @map("departure_at") @db.Timestamptz()
+  arrivalAt     DateTime?     @map("arrival_at") @db.Timestamptz()
+  notes         String?       @db.Text
+
+  @@index([legId, position])
+}
+
+model Activity {
+  id               String               @id @default(uuid())
+  stopId           String               @map("stop_id")
+  stop             TripStop             @relation(fields: [stopId], references: [id], onDelete: Cascade)
+  title            String
+  location         String?
+  startsAt         DateTime?            @map("starts_at") @db.Timestamptz()
+  endsAt           DateTime?            @map("ends_at") @db.Timestamptz()
+  bookingReference String?              @map("booking_reference")
+  description      String?              @db.Text
+  latitude         Decimal              @db.Decimal(9, 6)
+  longitude        Decimal              @db.Decimal(9, 6)
+  personalItems    PersonalBudgetItem[]
+  sharedItems      SharedBudgetItem[]
+}
+
+model Accommodation {
+  id               String               @id @default(uuid())
+  stopId           String               @map("stop_id")
+  stop             TripStop             @relation(fields: [stopId], references: [id], onDelete: Cascade)
+  name             String
+  address          String?
+  checkInAt        DateTime?            @map("check_in_at") @db.Timestamptz()
+  checkOutAt       DateTime?            @map("check_out_at") @db.Timestamptz()
+  bookingReference String?              @map("booking_reference")
+  latitude         Decimal              @db.Decimal(9, 6)
+  longitude        Decimal              @db.Decimal(9, 6)
+  personalItems    PersonalBudgetItem[]
+  sharedItems      SharedBudgetItem[]
+}
+
+model BudgetCategory {
+  id            String               @id @default(uuid())
+  name          String
+  parentId      String?              @map("parent_id")
+  parent        BudgetCategory?      @relation("BudgetCategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children      BudgetCategory[]     @relation("BudgetCategoryTree")
+  personalItems PersonalBudgetItem[]
+  sharedItems   SharedBudgetItem[]
+}
+
+model PersonalBudget {
+  id                String                  @id @default(uuid())
+  tripId            String                  @map("trip_id")
+  trip              Trip                    @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  userId            String                  @map("user_id")
+  user              User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  showLocalCurrency Boolean                 @default(false) @map("show_local_currency")
+  items             PersonalBudgetItem[]
+  equipmentItems    PersonalEquipmentItem[]
+
+  @@unique([tripId, userId])
+}
+
+model PersonalBudgetItem {
+  id                  String                 @id @default(uuid())
+  budgetId            String                 @map("budget_id")
+  budget              PersonalBudget         @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  categoryId          String                 @map("category_id")
+  category            BudgetCategory         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  title               String
+  plannedEur          Decimal                @map("planned_eur") @db.Decimal(12, 2)
+  actualEur           Decimal?               @map("actual_eur") @db.Decimal(12, 2)
+  localCurrency       String?                @map("local_currency") @db.VarChar(3)
+  stopId              String?                @map("stop_id")
+  stop                TripStop?              @relation(fields: [stopId], references: [id], onDelete: SetNull)
+  activityId          String?                @map("activity_id")
+  activity            Activity?              @relation(fields: [activityId], references: [id], onDelete: SetNull)
+  legId               String?                @map("leg_id")
+  leg                 TripSegment?           @relation(fields: [legId], references: [id], onDelete: SetNull)
+  accommodationId     String?                @map("accommodation_id")
+  accommodation       Accommodation?         @relation(fields: [accommodationId], references: [id], onDelete: SetNull)
+  personalEquipmentId String?                @map("personal_equipment_id")
+  personalEquipment   PersonalEquipmentItem? @relation(fields: [personalEquipmentId], references: [id], onDelete: SetNull)
+
+  @@index([budgetId])
+}
+
+model SharedBudget {
+  id     String             @id @default(uuid())
+  tripId String             @unique @map("trip_id")
+  trip   Trip               @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  items  SharedBudgetItem[]
+}
+
+model SharedBudgetItem {
+  id              String              @id @default(uuid())
+  sharedBudgetId  String              @map("shared_budget_id")
+  sharedBudget    SharedBudget        @relation(fields: [sharedBudgetId], references: [id], onDelete: Cascade)
+  categoryId      String              @map("category_id")
+  category        BudgetCategory      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  title           String
+  estimatedEur    Decimal             @map("estimated_eur") @db.Decimal(12, 2)
+  isPerPerson     Boolean             @default(false) @map("is_per_person")
+  isForEveryone   Boolean             @default(true) @map("is_for_everyone")
+  shares          SharedBudgetShare[]
+  notes           String?             @db.Text
+  stopId          String?             @map("stop_id")
+  stop            TripStop?           @relation(fields: [stopId], references: [id], onDelete: SetNull)
+  activityId      String?             @map("activity_id")
+  activity        Activity?           @relation(fields: [activityId], references: [id], onDelete: SetNull)
+  legId           String?             @map("leg_id")
+  leg             TripSegment?        @relation(fields: [legId], references: [id], onDelete: SetNull)
+  accommodationId String?             @map("accommodation_id")
+  accommodation   Accommodation?      @relation(fields: [accommodationId], references: [id], onDelete: SetNull)
+}
+
+model SharedBudgetShare {
+  id      String           @id @default(uuid())
+  itemId  String           @map("item_id")
+  item    SharedBudgetItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  userId  String           @map("user_id")
+  user    User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paidEur Decimal?         @map("paid_eur") @db.Decimal(12, 2)
+
+  @@unique([itemId, userId])
+}
+
+model EquipmentSuggestion {
+  id                  String                    @id @default(uuid())
+  tripId              String                    @map("trip_id")
+  trip                Trip                      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  name                String
+  description         String?                   @db.Text
+  recommendedSolution String?                   @map("recommended_solution") @db.Text
+  location            String?
+  pricePerPersonEur   Decimal?                  @map("price_per_person_eur") @db.Decimal(12, 2)
+  stops               EquipmentSuggestionStop[]
+  personalItems       PersonalEquipmentItem[]
+  validatedRentals    RentalProposal[]          @relation("ValidatedSuggestion")
+}
+
+model EquipmentSuggestionStop {
+  id           String              @id @default(uuid())
+  suggestionId String              @map("suggestion_id")
+  suggestion   EquipmentSuggestion @relation(fields: [suggestionId], references: [id], onDelete: Cascade)
+  stopId       String              @map("stop_id")
+  stop         TripStop            @relation(fields: [stopId], references: [id], onDelete: Cascade)
+
+  @@unique([suggestionId, stopId])
+}
+
+model PersonalEquipmentItem {
+  id                String               @id @default(uuid())
+  budgetId          String               @map("budget_id")
+  budget            PersonalBudget       @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  suggestionId      String?              @map("suggestion_id")
+  suggestion        EquipmentSuggestion? @relation(fields: [suggestionId], references: [id], onDelete: SetNull)
+  name              String
+  status            EquipmentStatus
+  notes             String?              @db.Text
+  actualEur         Decimal?             @map("actual_eur") @db.Decimal(12, 2)
+  suggestionRemoved Boolean              @default(false) @map("suggestion_removed")
+  keptPriceEur      Decimal?             @map("kept_price_eur") @db.Decimal(12, 2)
+  budgetItems       PersonalBudgetItem[]
+
+  @@unique([budgetId, suggestionId])
+}
+
+model RentalProposal {
+  id                    String               @id @default(uuid())
+  tripId                String               @map("trip_id")
+  trip                  Trip                 @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  stopId                String               @map("stop_id")
+  stop                  TripStop             @relation(fields: [stopId], references: [id], onDelete: Cascade)
+  authorId              String?              @map("author_id")
+  author                User?                @relation("RentalProposalAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  title                 String
+  location              String?
+  description           String?              @db.Text
+  status                RentalProposalStatus
+  validatedSuggestionId String?              @map("validated_suggestion_id")
+  validatedSuggestion   EquipmentSuggestion? @relation("ValidatedSuggestion", fields: [validatedSuggestionId], references: [id], onDelete: SetNull)
+  createdAt             DateTime             @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@index([tripId])
 }

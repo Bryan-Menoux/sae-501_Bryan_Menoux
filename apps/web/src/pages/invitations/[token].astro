@@ -1,0 +1,29 @@
+---
+import Poster from "../../components/trips/Poster.astro";
+import PosterLayout from "../../layouts/PosterLayout.astro";
+
+const token = Astro.params.token ?? "";
+if (!/^[\w-]{1,200}$/.test(token)) {
+  return Astro.redirect("/invitations");
+}
+---
+
+<PosterLayout title="Invitation · Etavia" exit={{ href: "/trips", label: "Mes voyages" }}>
+  <div class="flex flex-col gap-6" data-token={token}>
+    <h1 class="uppercase">Vous êtes <span class="title-highlight">invité</span></h1>
+    <p role="status" data-message>Vérification du lien…</p>
+    <button type="button" class="btn-primary" data-action="/trips/invitations/accept" data-body={JSON.stringify({ token })} hidden>Rejoindre ce voyage</button>
+  </div>
+
+  <Poster slot="poster" class="min-h-72 w-full">
+    <p data-trip-title class="notch notch-on-frame notch-bottom-start frame-label absolute bottom-0 left-0 max-w-[88%] pt-4 pr-6 pb-6 pl-6 text-3xl break-words empty:hidden lg:pt-7 lg:pr-9 lg:pb-10 lg:pl-10 lg:text-6xl"></p>
+  </Poster>
+</PosterLayout>
+
+<script>
+  import { initApiForms } from "../../scripts/api-forms";
+  import { initInvitationPreview } from "../../scripts/invitation-link";
+
+  initApiForms();
+  initInvitationPreview();
+</script>

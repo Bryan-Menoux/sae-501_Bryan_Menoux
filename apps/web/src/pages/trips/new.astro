@@ -1,0 +1,132 @@
+---
+import FormError from "../../components/auth/FormError.astro";
+import SubmitButton from "../../components/auth/SubmitButton.astro";
+import Field from "../../components/trips/Field.astro";
+import InvitationLink from "../../components/trips/InvitationLink.astro";
+import Poster from "../../components/trips/Poster.astro";
+import TripImageInputs from "../../components/trips/TripImageInputs.astro";
+import TripPhoto from "../../components/trips/TripPhoto.astro";
+import Icon from "../../components/ui/Icon.astro";
+import PosterLayout from "../../layouts/PosterLayout.astro";
+import { getCurrentUser } from "../../lib/current-user";
+import { formatDay } from "../../lib/format";
+import { findTrip } from "../../lib/trips";
+import { apiBaseUrl } from "../../scripts/api-client";
+
+const steps = [
+  { article: "Le ", name: "voyage", intro: "Un nom suffit pour commencer. Le reste peut attendre." },
+  { article: "Les ", name: "images", intro: "La bannière habille le voyage, la photo le rend facile à retrouver." },
+  { article: "Le ", name: "groupe", intro: "Envoyez ce lien à ceux qui partent avec vous. Il est valable 7 jours." },
+  { article: "Le ", name: "récapitulatif", intro: "Tout reste modifiable une fois le voyage ouvert." },
+];
+
+if ((await getCurrentUser(Astro.request)) === null) {
+  return Astro.redirect("/login");
+}
+const tripId = Astro.url.searchParams.get("trip");
+const trip = tripId === null ? null : await findTrip(Astro.request, tripId);
+if (tripId !== null && (trip?.role !== "OWNER")) {
+  return Astro.redirect("/trips");
+}
+const requestedStep = Number(Astro.url.searchParams.get("step"));
+const step: number = trip !== null && requestedStep >= 1 && requestedStep <= steps.length ? Math.trunc(requestedStep) : 1;
+const current = steps[step - 1];
+const tripUrl = `/trips/${trip?.id}`;
+const stepUrl = (number: number) => `/trips/new?trip=${trip?.id}&step=${number}`;
+const summary = [
+  { label: "Départ", value: trip?.departureAt ? formatDay(trip.departureAt) : null, step: 1 },
+  { label: "Images", value: trip?.bannerPath || trip?.avatarPath ? "Ajoutées" : null, step: 2 },
+];
+---
+
+<PosterLayout title="Nouveau voyage · Etavia" exit={{ href: trip ? tripUrl : "/trips", label: trip ? "Terminer plus tard" : "Annuler" }}>
+  <header class="flex flex-col gap-4">
+    <ol class="flex gap-2" aria-label="Étapes de création">
+      {
+        steps.map((item, index) => (
+          <li class="flex-1">
+            <a
+              href={trip ? stepUrl(index + 1) : undefined}
+              aria-current={index + 1 === step ? "step" : undefined}
+              aria-label={`${index + 1}. ${item.name}`}
+              class:list={["flex h-6 items-center before:h-2 before:w-full before:rounded-full", index < step ? "before:bg-primary" : "before:bg-border"]}
+            />
+          </li>
+        ))
+      }
+    </ol>
+    <p class="hint">Étape {step} sur {steps.length}</p>
+    <h1 class="text-[length:var(--text-h2-size)] leading-[var(--text-h2-leading)] uppercase">
+      {current?.article}<span class="title-highlight">{current?.name}</span>
+    </h1>
+    <p class="text-muted-foreground">{current?.intro}</p>
+  </header>
+
+  {
+    step === 1 && (
+      <form class="flex flex-col gap-5" data-api={trip ? tripUrl : "/trips"} data-method={trip ? "PUT" : "POST"} data-redirect={trip ? stepUrl(2) : "/trips/new?trip=:id&step=2"}>
+        <Field id="title" name="title" label="Nom du voyage" required maxlength="150" pattern=".*\S.*" value={trip?.title} autofocus />
+        <Field id="departureAt" name="departureAt" label="Date de départ (facultatif)" type="datetime-local" data-type="datetime" data-datetime={trip?.departureAt} />
+        <Field id="description" name="description" label="Description (facultatif)" multiline maxlength="2000" data-type="nullable" value={trip?.description ?? ""} />
+        <FormError />
+        <SubmitButton>Continuer</SubmitButton>
+      </form>
+    )
+  }
+
+  {step === 2 && <TripImageInputs trip={trip} />}
+
+  {step === 3 && <InvitationLink tripUrl={tripUrl} />}
+
+  {
+    step === 4 && (
+      <dl>
+        {summary.map((item) => (
+          <div class="panel-row">
+            <dt class="w-24 shrink-0 text-muted-foreground">{item.label}</dt>
+            <dd class="min-w-0 flex-1 font-semibold break-words">{item.value ?? "À compléter"}</dd>
+            <a href={stepUrl(item.step)} class="link-underline font-semibold">{item.value ? "Modifier" : "Ajouter"}</a>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+
+  {
+    step > 1 && (
+      <nav class="flex gap-3" aria-label="Navigation entre les étapes">
+        <a href={stepUrl(step - 1)} class="btn-cancel btn-icon size-12! rounded-lg!" aria-label="Étape précédente">
+          <Icon name="chevron-left" />
+        </a>
+        <a href={step === steps.length ? tripUrl : stepUrl(step + 1)} class="btn-primary grow">
+          {step === steps.length ? "Ouvrir le voyage" : "Continuer"}
+        </a>
+      </nav>
+    )
+  }
+
+  <Poster slot="poster" class="min-h-72 w-full" image={trip?.bannerPath ? `${apiBaseUrl}${trip.bannerPath}` : null}>
+    <p class="notch notch-on-frame notch-top-end frame-label absolute top-0 right-0 max-w-[60%] pt-6 pr-6 pb-4 pl-6 text-xl lg:pt-10 lg:pr-10 lg:pb-7 lg:pl-8 lg:text-3xl">
+      <span data-poster="departureAt" data-placeholder="Date à préciser">
+        {trip?.departureAt ? formatDay(trip.departureAt) : "Date à préciser"}
+      </span>
+    </p>
+    <div class="notch notch-on-frame notch-bottom-start frame-label absolute bottom-0 left-0 flex max-w-[88%] items-center gap-4 pt-4 pr-6 pb-6 pl-6 text-2xl lg:pt-7 lg:pr-9 lg:pb-10 lg:pl-10 lg:text-5xl">
+      {trip && <TripPhoto trip={trip} class="size-14 text-3xl lg:size-24 lg:text-5xl" />}
+      <span class="min-w-0">
+        <span data-poster="title" data-placeholder="Votre voyage" class="line-clamp-3 break-words">
+          {trip?.title ?? "Votre voyage"}
+        </span>
+      </span>
+    </div>
+  </Poster>
+</PosterLayout>
+
+<script>
+  import { fillLocalDates, initApiForms } from "../../scripts/api-forms";
+  import { initLivePoster } from "../../scripts/trip-wizard";
+
+  initApiForms();
+  fillLocalDates();
+  initLivePoster();
+</script>

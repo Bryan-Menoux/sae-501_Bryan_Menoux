@@ -1,9 +1,13 @@
 import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import type { FastifyBaseLogger } from 'fastify';
 import { errorSchema } from '../auth/auth.schemas.js';
+import { verifyPassword } from '../auth/password.js';
+import { sessionCookieName } from '../auth/session.js';
 import type { Database } from '../db.js';
+import { Type } from 'typebox';
 import multipart from '@fastify/multipart';
 import {
+  deleteAccountBodySchema,
   imageSchema,
   imageUploadedSchema,
   profileSchema,
@@ -22,6 +26,10 @@ const notLoggedInMessage = 'Vous devez être connecté.';
 const accountMissingMessage = 'Ce compte n’existe plus. Reconnectez-vous.';
 const displayNameRequiredMessage = 'Le nom affiché est obligatoire.';
 const unknownPreferenceMessage = 'Une préférence sélectionnée est inconnue.';
+const deleteAccountRateLimit = { max: 10, timeWindow: '15 minutes' };
+const wrongPasswordMessage = 'Mot de passe incorrect.';
+const ownedTripsMessage = 'Transférez ou supprimez d’abord les voyages dont vous êtes propriétaire.';
+const deleteErrorMessage = 'Impossible de supprimer le compte.';
 const loadErrorMessage = 'Impossible de charger le profil.';
 const userNotFoundMessage = 'Utilisateur introuvable.';
 const saveErrorMessage = 'Impossible d’enregistrer le profil.';
@@ -161,6 +169,41 @@ export const profileRoutes: FastifyPluginAsyncTypebox<ProfileRoutesOptions> = as
         return reply.send(profile);
       } catch (error) {
         return reply.code(500).send(serverErrorBody(request.log, loadErrorMessage, error));
+      }
+    },
+  );
+
+  app.delete(
+    '/',
+    {
+      config: { rateLimit: deleteAccountRateLimit },
+      schema: {
+        body: deleteAccountBodySchema,
+        response: { 204: Type.Null(), 401: errorSchema, 403: errorSchema, 409: errorSchema, 500: errorSchema },
+      },
+    },
+    async (request, reply) => {
+      const userId = request.session.userId;
+      if (userId === undefined) {
+        return reply.code(401).send({ error: notLoggedInMessage });
+      }
+      try {
+        const account = await database.user.findUnique({
+          where: { id: userId },
+          select: { passwordHash: true, _count: { select: { ownedTrips: true } } },
+        });
+        if (account === null || !(await verifyPassword(request.body.password, account.passwordHash))) {
+          return reply.code(403).send({ error: wrongPasswordMessage });
+        }
+        if (account._count.ownedTrips > 0) {
+          return reply.code(409).send({ error: ownedTripsMessage });
+        }
+        await database.user.delete({ where: { id: userId } });
+        await request.session.destroy();
+        reply.clearCookie(sessionCookieName, { path: '/' });
+        return reply.code(204).send(null);
+      } catch (error) {
+        return reply.code(500).send(serverErrorBody(request.log, deleteErrorMessage, error));
       }
     },
   );

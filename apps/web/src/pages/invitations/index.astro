@@ -1,0 +1,30 @@
+---
+import SubmitButton from "../../components/auth/SubmitButton.astro";
+import Field from "../../components/trips/Field.astro";
+import Poster from "../../components/trips/Poster.astro";
+import PosterLayout from "../../layouts/PosterLayout.astro";
+import { getCurrentUser } from "../../lib/current-user";
+
+if ((await getCurrentUser(Astro.request)) === null) {
+  return Astro.redirect("/login");
+}
+---
+
+<PosterLayout title="Rejoindre un voyage · Etavia" exit={{ href: "/trips", label: "Mes voyages" }}>
+  <h1 class="uppercase">Rejoindre un <span class="title-highlight">voyage</span></h1>
+  <form class="flex flex-col gap-5" data-invitation-form>
+    <Field id="link" label="Collez le lien reçu" type="url" required />
+    <p class="notice notice-urgent" role="alert" hidden>Ce lien n’est pas une invitation Etavia. Demandez-en un nouveau à la personne qui organise.</p>
+    <SubmitButton>Continuer</SubmitButton>
+  </form>
+
+  <Poster slot="poster" class="min-h-72 w-full">
+    <p class="notch notch-on-frame notch-bottom-end frame-label absolute right-0 bottom-0 pt-4 pr-6 pb-6 pl-6 text-xl lg:pt-7 lg:pr-10 lg:pb-10 lg:text-4xl">Un itinéraire<br />partagé</p>
+  </Poster>
+</PosterLayout>
+
+<script>
+  import { initInvitationForm } from "../../scripts/invitation-link";
+
+  initInvitationForm();
+</script>

@@ -1,0 +1,108 @@
+---
+import TripPhoto from "../../components/trips/TripPhoto.astro";
+import Poster from "../../components/trips/Poster.astro";
+import ActiveFilters from "../../components/ui/ActiveFilters.astro";
+import Icon from "../../components/ui/Icon.astro";
+import Pagination from "../../components/ui/Pagination.astro";
+import SearchForm from "../../components/ui/SearchForm.astro";
+import Layout from "../../layouts/Layout.astro";
+import { getCurrentUser } from "../../lib/current-user";
+import { formatDay, formatRoute, roleLabels } from "../../lib/format";
+import { readPage, readSearch } from "../../lib/lists";
+import { requireFromApi, type TripPage } from "../../lib/trips";
+import { apiBaseUrl } from "../../scripts/api-client";
+
+if ((await getCurrentUser(Astro.request)) === null) {
+  return Astro.redirect("/login");
+}
+const search = readSearch(Astro.url);
+const requestedPage = readPage(Astro.url);
+const listUrl = (page: number) => `/trips?${new URLSearchParams({ ...(search && { search }), page: String(page) })}`;
+const { trips, page, pageCount, total } = await requireFromApi<TripPage>(Astro.request, listUrl(requestedPage));
+const hasNoTrip = total === 0 && search === "";
+---
+
+<Layout title="Mes voyages · Etavia">
+  {
+    hasNoTrip ? (
+      <main class="grid min-h-[calc(100dvh-5.5rem)] lg:grid-cols-[calc(100%-var(--frame-share))_var(--frame-share)]">
+        <section class="flex flex-col items-start justify-center gap-6 px-6 py-10 md:px-12">
+          <h1 class="uppercase">
+            Votre premier <span class="title-highlight">voyage</span>
+          </h1>
+          <p class="max-w-md">Donnez-lui un nom, placez vos étapes sur la carte et invitez ceux qui partent avec vous.</p>
+          <a href="/trips/new" class="btn-primary w-full md:w-fit">Créer mon premier voyage</a>
+          <a href="/invitations" class="link-underline font-semibold">J’ai reçu une invitation</a>
+        </section>
+        <Poster class="min-h-72">
+          <p class="notch notch-on-frame notch-top-end frame-label absolute top-0 right-0 pt-6 pr-6 pb-4 pl-6 text-xl lg:pt-10 lg:pr-10 lg:pb-7 lg:pl-8 lg:text-3xl">
+            Itinéraire
+            <br />
+            et budget
+          </p>
+          <p class="notch notch-on-frame notch-bottom-start frame-label absolute bottom-0 left-0 pt-4 pr-6 pb-6 pl-6 text-xl lg:pt-7 lg:pr-8 lg:pb-10 lg:pl-10 lg:text-4xl">
+            Seul ou
+            <br />à plusieurs
+          </p>
+        </Poster>
+      </main>
+    ) : (
+      <main id="liste" class="page flex flex-col gap-8 pt-6 pb-16 md:pt-10">
+        <header class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <h1 class="uppercase">
+            Mes <span class="title-highlight">voyages</span>
+          </h1>
+          <div class="flex flex-col gap-4 md:flex-row md:items-center md:gap-6">
+            <a href="/invitations" class="link-underline w-fit font-semibold max-lg:order-last">J’ai reçu une invitation</a>
+            <a href="/trips/new" class="btn-primary gap-2">
+              <Icon name="plus" />
+              Nouveau voyage
+            </a>
+          </div>
+        </header>
+
+        <SearchForm label="Rechercher un voyage ou une étape" placeholder="Un voyage ou une étape" />
+        <ActiveFilters count={total} noun="voyage" />
+
+        <ul class="flex flex-col gap-5">
+          {trips.map((trip) => (
+            <li>
+              <a href={`/trips/${trip.id}`} class="link-card grid rounded-(--frame-radius) p-3 md:grid-cols-[2fr_3fr] md:gap-4">
+                <span class="relative block h-44 md:h-52">
+                  <span class="absolute inset-0 overflow-hidden rounded-(--frame-radius) bg-secondary">
+                    {trip.bannerPath ? (
+                      <img src={`${apiBaseUrl}${trip.bannerPath}`} alt="" loading="lazy" class="size-full object-cover" />
+                    ) : (
+                      <span class="frame-label line-clamp-2 p-5 text-5xl break-words md:text-4xl lg:text-6xl">{trip.stopNames.at(-1)}</span>
+                    )}
+                  </span>
+                  <span class="notch notch-short notch-on-card notch-bottom-start frame-label absolute bottom-0 left-0 pt-3 pr-5 pb-1 pl-2 text-2xl">
+                    {trip.departureAt ? formatDay(trip.departureAt) : "Date à préciser"}
+                  </span>
+                </span>
+                <span class="flex min-w-0 flex-col justify-between gap-5 px-2 pt-4 pb-2 md:p-4">
+                  <span class="flex min-w-0 flex-col gap-2">
+                    <span class="line-clamp-2 font-heading text-4xl leading-none font-black break-words uppercase md:text-5xl">{trip.title}</span>
+                    <span class="text-muted-foreground">
+                      {formatRoute(trip.stopNames) ?? "Itinéraire à construire"}
+                      {trip.stopNames.length > 2 && `, ${trip.stopNames.length} étapes`}
+                    </span>
+                  </span>
+                  <span class="flex items-center gap-3">
+                    <TripPhoto trip={trip} class="size-11 text-xl" />
+                    <span class="text-sm font-semibold">
+                      {roleLabels[trip.role]}
+                      <span class="block font-normal text-muted-foreground">{trip.memberCount > 1 ? `${trip.memberCount} personnes` : "En solo"}</span>
+                    </span>
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <Pagination page={page} pageCount={pageCount} toUrl={listUrl} />
+      </main>
+    )
+  }
+</Layout>

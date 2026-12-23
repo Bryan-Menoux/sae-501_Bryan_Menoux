@@ -1,0 +1,11 @@
+---
+interface Props {
+  name: string;
+  class?: string;
+}
+
+const icons = import.meta.glob<string>("../../assets/svg/*.svg", { query: "?raw", import: "default", eager: true });
+const { name, class: className = "size-5" } = Astro.props;
+---
+
+<span class:list={["inline-block shrink-0", className]} aria-hidden="true" set:html={icons[`../../assets/svg/${name}.svg`]} />

@@ -1,0 +1,162 @@
+@property --notch-opening {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 1;
+}
+
+@layer components {
+    .notch {
+        --notch-color: var(--background);
+        --notch-inset: 0px;
+        --notch-bleed: -1px;
+        --notch-size: var(--frame-radius);
+        --notch-radius: calc(var(--notch-size) * var(--notch-opening));
+        --notch-closed: calc(100% * (1 - var(--notch-opening)));
+        --notch-overlap: min(var(--notch-radius), 1px);
+        --notch-reach: calc(var(--notch-closed) - var(--notch-radius));
+        --notch-stops: transparent calc(var(--notch-radius) - 0.5px), var(--notch-color) calc(var(--notch-radius) + 0.5px);
+        isolation: isolate;
+    }
+
+    .notch::before,
+    .notch::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        pointer-events: none;
+    }
+
+    .notch::before {
+        background-color: var(--notch-color);
+    }
+
+    .notch::after {
+        background-image:
+            radial-gradient(circle at var(--notch-first-center), var(--notch-stops)),
+            radial-gradient(circle at var(--notch-second-center), var(--notch-stops));
+        background-repeat: no-repeat;
+        background-size: calc(var(--notch-radius) + var(--notch-overlap)) calc(var(--notch-radius) + var(--notch-overlap));
+    }
+
+    .notch-short {
+        --notch-size: 1rem;
+    }
+
+    @media (min-width: 48rem) {
+        .notch-short {
+            --notch-size: 1.25rem;
+        }
+    }
+
+    .notch-on-frame {
+        --notch-color: var(--accent);
+        --notch-inset: var(--frame-thickness);
+        --notch-bleed: 0px;
+    }
+
+    .notch-on-card {
+        --notch-color: var(--card);
+    }
+
+    .notch-top-end {
+        --notch-first-center: 0 calc(100% - var(--notch-overlap));
+        --notch-second-center: var(--notch-overlap) 100%;
+    }
+
+    .notch-top-end::before {
+        inset: var(--notch-bleed) var(--notch-bleed) var(--notch-closed) var(--notch-closed);
+        border-bottom-left-radius: var(--notch-radius);
+    }
+
+    .notch-top-end::after {
+        inset: var(--notch-inset) var(--notch-inset) var(--notch-reach) var(--notch-reach);
+        background-position: 0 0, 100% 100%;
+    }
+
+    .notch-around-close {
+        --notch-size: var(--sheet-inner-radius);
+        padding: 0 0 var(--sheet-inset) var(--sheet-inset);
+    }
+
+    .notch-around-close::before {
+        border-bottom-left-radius: calc(1.375rem + var(--sheet-inset));
+    }
+
+    .notch-bottom-start {
+        --notch-first-center: calc(100% - var(--notch-overlap)) 0;
+        --notch-second-center: 100% var(--notch-overlap);
+    }
+
+    .notch-bottom-start::before {
+        inset: var(--notch-closed) var(--notch-closed) var(--notch-bleed) var(--notch-bleed);
+        border-top-right-radius: var(--notch-radius);
+    }
+
+    .notch-bottom-start::after {
+        inset: var(--notch-reach) var(--notch-reach) var(--notch-inset) var(--notch-inset);
+        background-position: 0 0, 100% 100%;
+    }
+
+    .notch-around-photo {
+        --notch-photo: 4.5rem;
+        --notch-radius: var(--notch-size);
+        --notch-closed: calc((100% - var(--notch-photo)) * (1 - var(--notch-opening)));
+    }
+
+    .notch-around-photo::before {
+        top: 0;
+    }
+
+    .notch-around-photo::after {
+        top: calc(0px - var(--notch-radius));
+    }
+
+    @media (min-width: 48rem) {
+        .notch-around-photo {
+            --notch-photo: 7.5rem;
+        }
+    }
+
+    .notch-bottom-end {
+        --notch-first-center: var(--notch-overlap) 0;
+        --notch-second-center: 0 var(--notch-overlap);
+    }
+
+    .notch-bottom-end::before {
+        inset: var(--notch-closed) var(--notch-bleed) var(--notch-bleed) var(--notch-closed);
+        border-top-left-radius: var(--notch-radius);
+    }
+
+    .notch-bottom-end::after {
+        inset: var(--notch-reach) var(--notch-inset) var(--notch-inset) var(--notch-reach);
+        background-position: 100% 0, 0 100%;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        [data-entrance] .notch {
+            animation: notch-open 0.8s cubic-bezier(0.76, 0, 0.24, 1) 0.35s backwards;
+        }
+
+        [data-entrance] .notch-text {
+            animation: notch-text 0.45s ease-out 1.15s backwards;
+        }
+
+        [data-entrance="waiting"] .notch,
+        [data-entrance="waiting"] .notch-text {
+            animation-play-state: paused;
+        }
+    }
+
+    @keyframes notch-open {
+        from {
+            --notch-opening: 0;
+        }
+    }
+
+    @keyframes notch-text {
+        from {
+            opacity: 0;
+            transform: translateY(0.75rem);
+        }
+    }
+}

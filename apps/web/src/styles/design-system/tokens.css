@@ -53,6 +53,16 @@
     --chart-4: var(--etavia-vermillon);
     --chart-5: color-mix(in oklab, var(--etavia-nuit) 55%, var(--etavia-fond));
 
+    --member-1: #2f74b5;
+    --member-2: #d0701a;
+    --member-3: #2f8f4e;
+    --member-4: #82265c;
+    --member-5: #d6518f;
+    --member-6: #12908f;
+    --member-7: #7b4fc0;
+    --member-8: #8f8a00;
+    --member-9: #2e3a8c;
+
     --sidebar: var(--etavia-neige);
     --sidebar-foreground: var(--etavia-nuit);
     --sidebar-primary: var(--etavia-nuit);

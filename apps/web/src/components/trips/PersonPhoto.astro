@@ -1,0 +1,16 @@
+---
+import { apiBaseUrl } from "../../scripts/api-client";
+
+interface Props {
+  name?: string | null | undefined;
+  photoPath?: string | null | undefined;
+  class: string;
+}
+
+const { name, photoPath, class: className } = Astro.props;
+---
+
+<span data-person-photo class:list={["relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary font-heading font-black text-secondary-foreground uppercase", className]} aria-hidden="true">
+  <span data-initial>{name?.charAt(0) ?? "?"}</span>
+  <img src={photoPath ? `${apiBaseUrl}${photoPath}` : undefined} alt="" hidden={!photoPath} class="absolute inset-0 size-full object-cover" />
+</span>

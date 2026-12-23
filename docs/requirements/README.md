@@ -9,6 +9,10 @@ Cette documentation reprend mot pour mot des passages du PDF de consignes, répa
 - [Backend et API](backend.md) : attentes concernant la base de données, le serveur web et les API.
 - [Frontend et évaluation](frontend.md) : attentes et critères d’évaluation du frontend.
 
+## Décisions du projet
+
+- [Décisions produit](decisions.md) : choix arrêtés en complément du sujet (rôles, invitations, itinéraire, budgets, équipements). Ce document n'est pas un extrait du PDF.
+
 ## Source
 
 PDF : *Planificateur de voyage personnel - 2026*, SAE 501 MMI DEV3.

@@ -1,0 +1,15 @@
+---
+import type { Trip } from "../../lib/trips";
+import { apiBaseUrl } from "../../scripts/api-client";
+
+interface Props {
+  trip: Trip | null;
+  class: string;
+}
+
+const { trip, class: className } = Astro.props;
+---
+
+<span data-avatar-frame class:list={["flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary font-heading font-black text-accent uppercase", className]} aria-hidden="true">
+  {trip?.avatarPath ? <img src={`${apiBaseUrl}${trip.avatarPath}`} alt="" class="size-full object-cover" /> : (trip?.title.charAt(0) ?? "?")}
+</span>
