@@ -193,12 +193,15 @@ export function canOrganize(trip: Trip): boolean {
   return trip.role !== "MEMBER";
 }
 
-export type MapPoint = Place & { name: string; kind: "stop" | "activity" | "accommodation" };
+export type MapPoint = Place & { id: string; name: string; kind: "stop" | "activity" | "accommodation"; href?: string | undefined };
 
-export function toMapPoints(stops: Stop[]): MapPoint[] {
-  return stops.flatMap((stop) => [
-    { name: stop.name, latitude: stop.latitude, longitude: stop.longitude, kind: "stop" as const },
-    ...stop.activities.map((activity) => ({ name: activity.title, latitude: activity.latitude, longitude: activity.longitude, kind: "activity" as const })),
-    ...stop.accommodations.map((item) => ({ name: item.name, latitude: item.latitude, longitude: item.longitude, kind: "accommodation" as const })),
-  ]);
+export function toMapPoints(stops: Stop[], tripUrl?: string): MapPoint[] {
+  return stops.flatMap((stop) => {
+    const toHref = (id: string) => tripUrl && `${tripUrl}/stops/${stop.id}#${id}`;
+    return [
+      { id: stop.id, name: stop.name, latitude: stop.latitude, longitude: stop.longitude, kind: "stop" as const },
+      ...stop.activities.map(({ id, title, latitude, longitude }) => ({ id, name: title, latitude, longitude, kind: "activity" as const, href: toHref(id) })),
+      ...stop.accommodations.map(({ id, name, latitude, longitude }) => ({ id, name, latitude, longitude, kind: "accommodation" as const, href: toHref(id) })),
+    ];
+  });
 }

@@ -1,0 +1,39 @@
+---
+import { formatCount } from "../../lib/format";
+import type { StopPlaceGroup } from "../../lib/stop-places";
+import Icon from "../ui/Icon.astro";
+import PlaceItem from "./PlaceItem.astro";
+
+interface Props {
+  group: StopPlaceGroup;
+  stopUrl: string;
+}
+
+const { group, stopUrl } = Astro.props;
+const shownLimit = 3;
+const texts = {
+  activity: { noun: "activité", empty: "Aucune activité" },
+  accommodation: { noun: "hébergement", empty: "Aucun hébergement" },
+};
+const { noun, empty } = texts[group.kind];
+const isEmpty = group.items.length === 0;
+---
+
+<section class="border-t border-border p-2">
+  <h3 class:list={["flex items-center gap-4 p-2 font-sans", isEmpty ? "text-base font-normal text-muted-foreground" : "text-lg font-extrabold"]}>
+    <span class="flex w-11 shrink-0 justify-center">
+      <span class="map-badge" data-kind={group.kind}><Icon name={group.icon} class="size-full" /></span>
+    </span>
+    {isEmpty ? empty : formatCount(group.items.length, noun)}
+  </h3>
+  <ul>
+    {group.items.slice(0, shownLimit).map((place) => <li class="flex"><PlaceItem place={place} href={`${stopUrl}#${place.id}`} class="pl-17" /></li>)}
+  </ul>
+  {
+    group.items.length > shownLimit && (
+      <a href={`${stopUrl}#${group.kind}`} class="link-underline my-2 ml-17 inline-block text-sm font-semibold">
+        Voir les {formatCount(group.items.length, noun)}
+      </a>
+    )
+  }
+</section>
